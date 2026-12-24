@@ -208,6 +208,8 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
   })
  }
  rack(-1.95,.65,Math.PI/2,0);rack(1.95,.65,-Math.PI/2,1);rack(-5.38,.6,Math.PI/2,2);rack(5.38,.6,-Math.PI/2,3)
+ // Checkout queue floor markers
+ for(const z of [-1.57,-.22,1.13])part(-3.36,.006,z,.58,.006,.045,'#ccad72')
  // Register and counter
  block(-3.25,-2.56,3.65,1)
  let register:Target

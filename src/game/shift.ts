@@ -24,7 +24,7 @@ export function lesson(level:number,n:number,items:number[],total:number):Task{
  {question:'返品とまでは申しませんが、包装の破れが気になりまして。',answers:['恐れ入ります。交換をご希望でしょうか。','直ちに返金処理をいたします。','開封後は一切お断りしております。']}
 }
 type Point=[number,number]
-export const slots:Point[]=[[-3.36,-1.57],[-3.36,-.62],[-3.36,.33]]
+export const slots:Point[]=[[-3.36,-1.57],[-3.36,-.22],[-3.36,1.13]]
 export function shopper(id:number){
  const items=[[3,2],[0,1],[3,0],[2,1]][id%4]
  return {id,items,x:.63,z:-6.7,angle:0,step:0,wait:0,walking:true,holding:false,ready:false,exit:false,
@@ -66,6 +66,11 @@ export class Shift{
  tell(s:string){this.note=s;this.noteUntil=performance.now()+2300;this.render()}
  toggle(){this.open=!this.open;this.spawn=0;this.tell(this.open?'OPEN • Customers arriving':'CLOSED • Finish serving the queue')}
  update(dt:number){
+  if(dt>.05&&this.stage==='walk'){
+   const steps=Math.ceil(dt/.05)
+   for(let i=0;i<steps;i++)this.update(dt/steps)
+   return
+  }
   if(this.stage==='reply')this.elapsed+=dt
   if(this.stage==='summary')return
   const minute=Math.floor(this.minutes)
@@ -79,7 +84,7 @@ export class Shift{
    else if(tenth!==Math.ceil(this.seconds*10))this.render()
   }
   this.spawn-=dt
-  if(this.open&&this.spawn<=0&&this.queue.length<3){
+  if(this.open&&this.spawn<=0&&this.queue.length<3&&this.people.every(p=>Math.hypot(p.x-.63,p.z+6.7)>.8)){
    this.people.push(shopper(this.serial++));this.spawn=6;this.render()
   }
   const q=this.queue
@@ -87,7 +92,7 @@ export class Shift{
    if(!p.route.length&&!p.exit&&!p.holding){
     p.angle=Math.PI/2;p.walking=false;p.wait+=dt
     if(p.wait<1.4)continue
-    p.holding=true;p.route=[[.45,.38],[.1,-1.38],[-2.81,-1.38]];this.render()
+    p.holding=true;p.route=[[.45,.38],[.1,-1.38],[-2.65,-1.38],[-2.65,slots[q.indexOf(p)][1]]];this.render()
    }
    if(!p.route.length&&p.exit)continue
    const [x,z]=p.route[0]||slots[q.indexOf(p)]
@@ -100,7 +105,14 @@ export class Shift{
    }else{
     p.ready=false;p.walking=true;p.angle=Math.atan2(dx,dz)
     const move=Math.min(d,dt*1.7)
-    p.x+=move*dx/d;p.z+=move*dz/d;p.step+=move*7
+    const nextX=p.x+move*dx/d,nextZ=p.z+move*dz/d
+    const obstructed=this.people.some(other=>{
+     if(other===p)return false
+     const fraction=Math.max(0,Math.min(move,((other.x-p.x)*dx+(other.z-p.z)*dz)/d))
+     return Math.hypot(other.x-p.x-fraction*dx/d,other.z-p.z-fraction*dz/d)<.54
+    })
+    if(obstructed){p.walking=false;continue}
+    p.x=nextX;p.z=nextZ;p.step+=move*7
    }
   }
   const remain=this.people.filter(p=>!p.exit||p.route.length)
@@ -138,7 +150,7 @@ export class Shift{
   this.stats.approvals++
   if(this.change!==this.paid-this.total){this.beep(false);this.tell(this.change>this.paid-this.total?'Too much • Reset or undo':'Not enough change');return}
   const p=this.customer!
-  p.exit=true;p.ready=false;p.holding=true;p.route=[[-2.7,-1.32],[-.66,-1.28],[-.68,-6.9]]
+  p.exit=true;p.ready=false;p.holding=true;p.route=[[-3.36,-1.94],[-.66,-1.94],[-.68,-6.9]]
   this.stats.served++;this.stats.exact++;this.balance+=this.total;this.stats.sales+=this.total
   this.xp+=25;this.coins+=10;this.stats.xp+=25;this.stats.coins+=10
   this.stage='walk';this.save();this.beep(true);this.tell('Sale complete   +25 XP   +10 coins')

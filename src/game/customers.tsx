@@ -2,7 +2,7 @@ import React,{useMemo,useRef,useState} from 'react'
 import {Html} from '@react-three/drei'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
-import {Avatar} from './avatar'
+import {Avatar,roleFor,warmCustomerModels} from './avatar'
 import {Shift,money,shopper,type Person} from './shift'
 type XYZ=[number,number,number]
 function Box({p,s,c}:{p:XYZ,s:XYZ,c:string}){
@@ -55,7 +55,7 @@ function Customer({p,s}:{p:Person,s:Shift}){
  })
  return <group ref={body}>
  <Avatar person={p} shift={s}/>
- <Printed p={[.12,1.29,.15]} w={.23} h={.08} value={['Grandma','Student','Salaryman','Manager'][p.id%4]} bg={['#813e60','#286685','#5f5450','#963f31'][p.id%4]}/>
+ <Printed p={[.12,1.29,.15]} w={.23} h={.08} value={roleFor(p.id)} bg={['#813e60','#286685','#5f5450','#963f31'][p.id%4]}/>
  {paying&&<Printed p={[.3,1.24,.54]} value={'¥'+s.paid} w={.31} h={.13} bg="#eedbb0" ink="#473c50"/>}
  {!serving&&<group ref={basket} position={[.26,.85,.4]}><Box p={[0,0,0]} s={[.55,.215,.329]} c="#cd5035"/>
  {p.items.map((kind,j)=><group key={j} scale={.78} position={[(j-.5)*.248,.145,0]}><Product kind={kind}/></group>)}</group>}
@@ -77,6 +77,7 @@ function Cash({value,i,choose}:{value:number,i:number,choose:()=>void}){
 }
 const clerk={...shopper(0),id:-2,walking:false}
 export function Scene({s,choose}:{s:Shift,choose:(v:number)=>void}){
+ React.useEffect(()=>{warmCustomerModels()},[])
  return <>
  <group position={[-4.79,0,-3.67]} rotation-y={.36}><Avatar person={clerk} shift={s}/><Printed p={[.11,1.28,.16]} value="店員" w={.17} h={.08}/></group>
  {s.people.map(p=><Customer key={p.id} p={p} s={s}/>)}

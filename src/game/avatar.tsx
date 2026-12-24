@@ -1,16 +1,39 @@
-import {useEffect,useMemo,useRef} from 'react'
+import {useEffect,useMemo,useRef,useSyncExternalStore} from 'react'
 import {useFrame} from '@react-three/fiber'
 import {useGLTF} from '@react-three/drei'
+import {GLTFLoader,type GLTF} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {SkeletonUtils} from 'three-stdlib'
 import * as T from 'three'
 import type {Person,Shift} from './shift'
 
 const url='/models/customer.vrm'
 useGLTF.preload(url)
+const roles=['grandma','student','salaryman','manager','angry','casual'] as const
+export const roleFor=(id:number)=>roles[id%roles.length]??'student'
+const salaryman='/models/salaryman.vrm',casual='/models/customer2.vrm'
+const models={student:url,salaryman,manager:salaryman,angry:salaryman,grandma:casual,casual}
+const loaded=new Map<string,GLTF>()
+const listeners=new Set<()=>void>()
+const subscribe=(notify:()=>void)=>{listeners.add(notify);return ()=>{listeners.delete(notify)}}
+let background:Promise<void>|undefined
+export function warmCustomerModels(){
+ background??=(async()=>{
+  const loader=new GLTFLoader(new T.LoadingManager())
+  for(const path of [salaryman,casual]){
+   try{
+    const model=await loader.loadAsync(path)
+    loaded.set(path,model)
+    listeners.forEach(notify=>notify())
+   }catch(error){console.warn('Customer model unavailable',path,error)}
+  }
+ })()
+}
 export const speech={customer:-1,token:0,greeting:0}
 type Bind={mesh:number,index:number,weight:number}
 export function Avatar({person:p,shift:s}:{person:Person,shift:Shift}){
- const asset=useGLTF(url)
+ const base=useGLTF(url)
+ const role=roleFor(p.id)
+ const asset=useSyncExternalStore(subscribe,()=>loaded.get(models[role]))??base
  const avatar=useMemo(()=>{
   const root=SkeletonUtils.clone(asset.scene)
   const original:T.Object3D[]=[],copies:T.Object3D[]=[]
@@ -64,7 +87,7 @@ export function Avatar({person:p,shift:s}:{person:Person,shift:Shift}){
   expr('a',talking?.38+.32*Math.sin(now*19):0);expr('o',talking?.18+.14*Math.sin(now*12):0)
   expr('joy',serving&&s.stage==='cash'||p.exit?.56:0)
   expr('sorrow',serving&&s.stage==='reply'&&s.tries>0?.54:0)
-  expr('angry',p.id%4===3&&p.ready&&!serving?.48:0)
+  expr('angry',(role==='angry'||role==='manager')&&p.ready&&!serving?.48:0)
  })
  return <primitive object={avatar.root} dispose={null}/>
 }
