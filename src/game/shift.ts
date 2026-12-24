@@ -244,13 +244,14 @@ export class Shift{
   if(front&&this.stage==='walk'&&(front.waiting+=dt)>23&&this.queue.length>1){
    this.leave(front);this.render()
   }
+  if(this.arrivals>=3&&this.queue.length<3)this.spawn=Math.min(this.spawn,this.rush?1:2)
   this.spawn-=dt
   if(this.open&&this.arrivals<10&&this.spawn<=0&&this.queue.length<3&&this.people.every(p=>Math.hypot(p.x-.63,p.z+6.7)>.8)){
    if(!this.order.length)this.order=deck(this.level)
    const arriving=shopper(this.serial++)
    arriving.card=this.order[this.arrivals++]
    if(this.level===4&&arriving.card%5===0)arriving.items=[3,2]
-   this.people.push(arriving);this.spawn=this.rush?8:18;this.render()
+   this.people.push(arriving);this.spawn=this.arrivals<3?6:this.rush?8:18;this.render()
   }
   const q=this.queue
   for(const p of this.people){
