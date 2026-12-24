@@ -5,6 +5,11 @@
     "day": 1
   },
   "signage": {
+    "checkout": "レジ",
+    "drinks": "飲料",
+    "coffee": "珈琲",
+    "lunch": "お弁当",
+    "office": "事務室",
     "open": "営業中",
     "closed": "閉店"
   },

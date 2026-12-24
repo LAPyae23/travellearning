@@ -5,6 +5,11 @@
     "day": 1
   },
   "signage": {
+    "checkout": "계산대",
+    "drinks": "음료",
+    "coffee": "커피",
+    "lunch": "도시락",
+    "office": "사무실",
     "open": "영업중",
     "closed": "마감"
   },

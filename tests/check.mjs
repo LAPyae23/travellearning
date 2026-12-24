@@ -75,6 +75,7 @@ assert(!study.passes(3,5))
 for(const lang of Object.keys(study.languages)){
  const {default:pack}=await import('../public/languages/'+lang+'.json',{with:{type:'json'}})
  assert.equal(pack.meta.lang,lang)
+ for(const field of ["open","closed","checkout","drinks","coffee","lunch","office"])assert(pack.signage[field])
  for(const rank of study.ranks){
   assert(pack.placementTest['N'+rank].length>=2)
   assert(pack.skipTests['N'+rank].length>=2)
@@ -84,3 +85,47 @@ const {authenticate}=await import('../src/services/authService.ts')
 const student=await authenticate('student@example.org','offline-test',true)
 assert.equal((await authenticate('Student@example.org','offline-test',false)).id,student.id)
 await assert.rejects(authenticate('student@example.org','incorrect',false))
+
+import {Shift,deck,duty,shiftMinutes,swap,Theft} from '../src/game/shift.ts'
+assert.deepEqual([0,105,210,220].map(t=>shiftMinutes(t)),[540,780,1020,1020])
+for(const rank of [5,4,3,2,1]){
+ const order=deck(rank)
+ assert.equal(order.length,10)
+ const prompts=order.map(i=>duty(rank,i,'抹茶',700,1000).question)
+ assert.equal(new Set(prompts).size,10)
+ assert(!prompts.some(q=>/[{}]/.test(q)))
+}
+assert.equal(swap('{time} {item} {reason}',{time:'14時',item:'茶',reason:'破損'}),'14時 茶 破損')
+const thief=new Theft()
+thief.tick(2.1)
+assert.equal(thief.phase,'run')
+assert(!thief.catch(thief.x,thief.z))
+thief.stop()
+thief.tick(1)
+assert(thief.z>0)
+assert(!thief.catch(5,4))
+assert(thief.catch(thief.x,thief.z))
+assert(!thief.catch(thief.x,thief.z))
+thief.tick(3)
+assert.equal(thief.phase,'gone')
+const escape=new Theft()
+escape.tick(3)
+escape.tick(3)
+assert.equal(escape.phase,'gone')
+
+const day=new Shift()
+day.storageKey='test:shift'
+day.open=true
+day.theft=new Theft()
+day.theft.stop()
+day.player.x=day.theft.x
+day.player.z=day.theft.z
+const before=day.balance
+day.bonk()
+day.bonk()
+assert.equal(day.balance,before+500)
+assert.deepEqual(day.vocab,['万引き'])
+for(let i=0;i<211;i++)day.update(1)
+assert.equal(day.stage,'summary')
+assert.equal(day.minutes,1020)
+assert(day.arrivals>=8&&day.arrivals<=10)

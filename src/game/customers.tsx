@@ -2,7 +2,7 @@ import React,{useMemo,useRef,useState} from 'react'
 import {Html} from '@react-three/drei'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
-import {Avatar,roleFor,warmCustomerModels} from './avatar'
+import {Avatar,roleFor} from './avatar'
 import {Shift,money,shopper,type Person} from './shift'
 type XYZ=[number,number,number]
 function Box({p,s,c}:{p:XYZ,s:XYZ,c:string}){
@@ -77,14 +77,80 @@ function Cash({value,i,choose}:{value:number,i:number,choose:()=>void}){
 }
 const clerk={...shopper(0),id:-2,walking:false}
 export function Scene({s,choose}:{s:Shift,choose:(v:number)=>void}){
- React.useEffect(()=>{warmCustomerModels()},[])
+
  return <>
  <group position={[-4.79,0,-3.67]} rotation-y={.36}><Avatar person={clerk} shift={s}/><Printed p={[.11,1.28,.16]} value="店員" w={.17} h={.08}/></group>
+ {s.theft&&<Suspect s={s}/>}
  {s.people.map(p=><Customer key={p.id} p={p} s={s}/>)}
  {s.stage==='scan'&&s.customer?.items.map((kind,i)=>!s.scanned.includes(i)&&<Stock key={i} kind={kind} index={i} s={s}/>)}
- {s.stage==='cash'&&<group position={[-3.51,1.1,-2.89]}>
- <Box p={[0,0,0]} s={[1.12,.105,.68]} c="#172333"/>
- {money.map((v,i)=><Cash key={v} value={v} i={i} choose={()=>choose(v)}/>)}
- </group>}
+ {s.stage==='cash'&&<Drawer s={s} choose={choose}/>}
  </>
+}
+
+function Tender({value,index}:{value:number,index:number}){
+ const ref=useRef<T.Group>(null!),age=useRef(0)
+ const i=money.indexOf(value)
+ useFrame((_,dt)=>{
+  age.current+=dt
+  const t=T.MathUtils.smoothstep(age.current,0,.48)
+  ref.current.position.set(
+   T.MathUtils.lerp((1-i%3)*.343,(index%4-1.5)*.148,t),
+   T.MathUtils.lerp(.15,.036+.009*Math.floor(index/4),t),
+   T.MathUtils.lerp(i<3?.146:-.146,.64+.105*(Math.floor(index/4)%2),t))
+ })
+ return <group ref={ref}>
+ {i===0?<Box p={[0,0,0]} s={[.205,.009,.096]} c="#b8d6df"/>:
+ <mesh><cylinderGeometry args={[.055,.055,.012,24]}/><meshStandardMaterial color={i===4?'#dc965e':'#efcd85'}/></mesh>}
+ <group rotation-y={Math.PI}><Printed flat p={[0,.008,0]} w={i?.08:.16} h={.045} value={'¥'+value}/></group>
+ </group>
+}
+function Drawer({s,choose}:{s:Shift,choose:(v:number)=>void}){
+ const slide=useRef<T.Group>(null!),age=useRef(0)
+ useFrame((_,dt)=>{
+  age.current+=dt
+  slide.current.position.z=.62*(1-T.MathUtils.smoothstep(age.current,0,.45))
+ })
+ return <group position={[-3.51,1.1,-3.08]}>
+ <group ref={slide}>
+ <Box p={[0,0,0]} s={[1.12,.105,.68]} c="#172333"/>
+ {money.map((v,i)=><Cash key={v} value={v} i={i} choose={()=>{if(age.current>=.45)choose(v)}}/>)}
+ </group>
+ <Box p={[0,0,.69]} s={[.81,.055,.38]} c="#007c69"/>
+ {s.drawer.map((v,i)=><Tender key={i+'-'+v} value={v} index={i}/>)}
+ </group>
+}
+
+function Suspect({s}:{s:Shift}){
+ const p=useMemo(()=>shopper(1),[])
+ const body=useRef<T.Group>(null!),broom=useRef<T.Group>(null!),stars=useRef<T.Group>(null!)
+ const item=useRef<T.Group>(null!)
+ const event=s.theft!
+ const caught=event.phase==='caught'
+ useFrame((_,dt)=>{
+  const {x,z,age,phase}=event
+  p.walking=phase==='run'||phase==='slow'
+  p.step+=dt*(phase==='run'?16:6)
+  body.current.position.set(x,0,z)
+  body.current.rotation.y=phase==='grab'?Math.PI/2:caught?0:Math.PI
+  item.current.position.set(.25,caught?Math.max(.13,1-age*3):1,phase==='grab'?.58-.3*Math.min(1,age):.28)
+  if(caught){
+   broom.current.rotation.z=-1.3+1.8*Math.sin(Math.min(1,age*3)*Math.PI)
+   stars.current.rotation.y=age*5
+   stars.current.scale.setScalar(Math.min(1,age*5))
+  }
+ })
+ return <group ref={body} onClick={()=>s.bonk()}>
+ <Avatar person={p} shift={s}/>
+ <Box p={[0,1.51,.12]} s={[.29,.085,.065]} c="#111327"/>
+ <group ref={item}><Product kind={2}/></group>
+ <Html center position={[0,2.1,0]} style={{pointerEvents:'none'}}><div className="bubble">{caught?'すみません！許してください！':'⚠️'}</div></Html>
+ {caught&&<>
+ <group ref={broom} position={[.56,.83,.3]}>
+ <Box p={[0,.4,0]} s={[.04,1,.04]} c="#91502c"/>
+ <Box p={[0,.96,0]} s={[.34,.22,.14]} c="#ffc046"/>
+ </group>
+ <group ref={stars} position={[0,1.84,0]}>
+ {Array.from({length:7},(_,i)=><Html key={i} center position={[.45*Math.cos(i*.9),.1*Math.sin(i*2),.45*Math.sin(i*.9)]} style={{pointerEvents:'none',color:'gold',fontSize:26}}>★</Html>)}
+ </group></>}
+ </group>
 }

@@ -5,6 +5,11 @@
     "day": 1
   },
   "signage": {
+    "checkout": "Checkout",
+    "drinks": "Drinks",
+    "coffee": "Coffee",
+    "lunch": "Bento",
+    "office": "Office",
     "open": "Open",
     "closed": "Closed"
   },

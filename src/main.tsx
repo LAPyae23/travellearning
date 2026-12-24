@@ -1,10 +1,10 @@
 import {AuthScreen} from './components/AuthScreen'
 import {key,record,save,type Profile} from './services/storageService'
 import {jobs} from './game/career'
-import {Interview,Rain,eligible} from './game/Workplace'
-import {Microphone} from './components/Microphone'
+import {Interview,OfficeDuty,Rain,eligible} from './game/Workplace'
+
 import {roleFor} from './game/avatar'
-import {predict} from './ml/engine'
+import {listen} from './services/speechService'
 import {Environment,useGLTF,useProgress} from '@react-three/drei'
 import {speech} from './game/avatar'
 import React,{useEffect,useMemo,useRef,useState} from 'react'
@@ -12,14 +12,14 @@ import {createRoot} from 'react-dom/client'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {FirstPerson} from './game/FirstPerson'
 import * as T from 'three'
-import {build,blocked,type Target} from './game/world'
+import {build,type Signs,type Target} from './game/world'
 import {Shift,rate} from './game/shift'
 import {Scene,Ruby} from './game/customers'
 import './style.css'
 import {Terminal} from './components/Terminal'
 import {licenses,packs,drills} from './ml/engine'
 
-const s=new Shift(),stack:number[]=[]
+const s=new Shift(),stack=s.drawer
 let student:Profile|undefined
 function start(p:Profile){
  student=p
@@ -76,11 +76,30 @@ function hints(){if(s.level>=4){s.hints=(s.hints+1)%3;s.render()}}
 function furigana(){if(s.level>=4){s.ruby=!s.ruby;s.render()}}
 function approve(){s.approve();if(s.stage==='walk')stack.length=0}
 function undo(){s.change-=stack.pop()||0;s.render()}
-function choose(v:number){if(s.stage==='cash'){stack.push(v);s.add(v)}}
+function choose(v:number){if(s.stage==='cash'){s.add(v)}}
+function voiceReply(){
+ const task=s.task
+ const normalize=(v:string)=>v.normalize('NFKC').replace(/[、。！？，.!?\s]/g,'')
+ window.speechSynthesis?.cancel()
+ listen('ja',text=>{
+  if(s.task!==task||s.stage!=='reply')return
+  const ok=normalize(text)===normalize(task.answers[0])
+  s.speechResult={accuracy:Number(ok),confidence:null}
+  s.answer(ok?s.correct:-2)
+ },()=>s.tell('Microphone unavailable · Choose a reply'))
+}
+function voiceStop(){
+ const event=s.theft
+ listen('ja',text=>{
+  if(!event||s.theft!==event)return
+  if(/待って|まって|お会計がまだ|止まって/.test(text)){event.stop();s.render()}
+  else s.tell('ちょっと待って！ と言ってみよう')
+ },()=>s.tell('Use the stop button'))
+}
 function stop(){s.end();document.exitPointerLock?.();window.speechSynthesis?.cancel()}
 const aim=new T.Object3D(),destination=new T.Vector3()
-function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>void,focus:(t:Target|null)=>void}){
- const store=useMemo(()=>build(-1,packs.slice(3).map((word,i)=>s.owned.includes(i+3)?word:''),drills.map(d=>d[0].split('」')[0].slice(1))),[s.owned])
+function Store({setLocked,focus,signage}:{signage?:Signs,setLocked:(b:boolean)=>void,focus:(t:Target|null)=>void}){
+ const store=useMemo(()=>build(-1,packs.slice(3).map((word,i)=>s.owned.includes(i+3)?word:''),drills.map(d=>d[0].split('」')[0].slice(1)),signage),[s.owned,signage])
  const zones=useMemo(()=>new Map<number,ReturnType<typeof build>>(),[])
  if(s.zone>=0&&!zones.has(s.zone))zones.set(s.zone,build(s.zone))
  const world=zones.get(s.zone)??store
@@ -98,6 +117,7 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
  const saved=useMemo(()=>new T.Object3D(),[]),view=useRef(false)
  useEffect(()=>{
   const interact=()=>{
+   if(s.theft?.phase==='slow'){s.bonk();return}
    const t=hit.current
    if(!t||s.stage!=='walk')return
    if(t.name==='Office PC'||t.name.startsWith('Practice ')){
@@ -125,6 +145,8 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
    if(e.code==='KeyL')changeLevel()
    if(e.code==='KeyH')hints()
    if(e.code==='KeyF')furigana()
+   if(e.code==='KeyV'&&s.stage==='reply'){voiceReply();return}
+   if(e.code==='KeyV'&&s.theft&&s.stage==='walk'){voiceStop();return}
    if(e.code==='KeyV'&&s.stage!=='reply'){s.voice=!s.voice;if(!s.voice)window.speechSynthesis?.cancel();s.render()}
    if(e.code==='KeyR'&&s.checkout)s.speak(s.question)
    if(e.code==='Space'){e.preventDefault();approve()}
@@ -143,8 +165,9 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
   if(prev.current!==s.zone){
    prev.current=s.zone;view.current=false;
    if(s.zone>=0){pos.set(0,1.62,3.6);camera.rotation.set(-.08,0,0)}
-   else{pos.set(3.53,1.62,2.84);camera.rotation.set(-.14,Math.PI,0,'YXZ')}
+   else{s.player.x=3.53;s.player.z=2.84;pos.set(3.53,1.62,2.84);camera.rotation.set(-.14,Math.PI,0,'YXZ')}
   }
+  world.update(dt,s.stage==="cash")
   if(s.pc){
    if(s.drill<0){
     const f=1-Math.exp(-Math.min(delta,.5)*7)
@@ -154,7 +177,7 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
    }
    return
   }
-  if(s.zone<0&&(locked||s.checkout)&&!document.hidden)s.update(Math.min(.5,delta))
+  if(s.zone<0&&(s.checkout||s.open||s.people.length)&&!document.hidden)s.update(Math.min(.5,delta))
   if(s.stage==='summary'){world.close();if(document.pointerLockElement)document.exitPointerLock();return}
   if(s.checkout){
    const cash=s.stage==='cash',f=1-Math.exp(-Math.min(delta,.5)*8)
@@ -170,8 +193,6 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
    pos.lerp(destination,f);camera.quaternion.slerp(aim.quaternion,f)
   }else if(view.current){
    pos.copy(saved.position);camera.quaternion.copy(saved.quaternion);view.current=false
-  }else{
-   world.update(dt)
   }
   const a=(s.minutes/720-.5)*Math.PI,day=T.MathUtils.clamp(Math.sin(a)*1.5+.1,0,1)
   light.current.position.set(7*Math.cos(a),4+day*5,-7);light.current.intensity=day*2.4
@@ -179,6 +200,7 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
   ;(scene.background as T.Color).set('#1c2349').lerp(new T.Color('#91d8ff'),day)
   camera.updateMatrixWorld()
   ray.setFromCamera(center,camera)
+  ray.far=2.65+(s.zone<0&&s.third?Math.hypot(pos.x-s.player.x,pos.z-s.player.z):0)
   const intersection=!s.pc&&!s.checkout?ray.intersectObject(world.group,true)[0]:null
   const next=intersection?(intersection.object.userData.hit??intersection.object.userData.targets?.[intersection.instanceId!]??null):null
   if(next!==hit.current){hit.current?.parts.forEach(f=>f(false));next?.parts.forEach((f:(b:boolean)=>void)=>f(true));hit.current=next;focus(next)}
@@ -206,7 +228,18 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  const [,refresh]=useState(0)
  s.render=()=>refresh(n=>n+1)
  const career=s.interviewing
- const rush=useMemo(()=>(predict(s.logs,s.width)??0)>=.7,[s.logs.length,s.width]);s.rush=rush&&Math.floor(s.minutes)%60>=30
+ const [activeLangPack,setPack]=useState<{signage:Signs}>()
+ const language=student?.lang
+ useEffect(()=>{
+  if(!language)return
+  const controller=new AbortController()
+  fetch('/languages/'+language+'.json',{signal:controller.signal})
+   .then(r=>r.json()).then(pack=>{if(!controller.signal.aborted)setPack(pack)})
+   .catch(()=>{if(!controller.signal.aborted)setPack(undefined)})
+  return ()=>controller.abort()
+ },[language,sign?.open])
+ const signage=activeLangPack?.signage??sign
+
  useEffect(()=>{
   if(!career&&s.level>1&&s.zone<0&&s.stage==='walk'&&!s.pc&&(student?.id==='demo_n2'&&s.level===2?student.interview:eligible(s))&&!s.offered.includes(s.level)&&!s.promotions.includes(s.level)){
    if(student)student.interview=false
@@ -220,32 +253,36 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  <React.Suspense fallback={null}>
  <CustomerAssets/>
  <Environment files="/lighting/lebombo_1k.hdr" environmentIntensity={.34}/>
- <Store {...{locked,setLocked,focus}}/>{s.zone<0&&s.rain()&&<Rain/>}
+ <Store signage={signage} {...{setLocked,focus}}/>{s.zone<0&&s.rain()&&<Rain/>}
  </React.Suspense>
  </Canvas><Loading/>
  {career&&<div className="absolute inset-0 z-30 bg-black/35"><Interview s={s}/></div>}
- {s.pc&&<Terminal s={s}/>}
+ {s.pc&&(s.drill<0&&s.level<=2&&!s.officeDone?<OfficeDuty s={s}/>:<Terminal s={s}/>)}
  <div hidden={s.pc} className="pointer-events-none absolute inset-0 z-10 text-sm font-medium">
  <aside hidden={cash} className={style+' absolute right-4 top-4 min-w-52 tabular-nums'}>
  <div className="flex justify-between items-center gap-6"><b className="text-xl text-amber-300">¥{s.balance.toLocaleString()}</b>Day {s.day}　{String(Math.floor(s.minutes/60)).padStart(2,'0')}:{String(Math.floor(s.minutes%60)).padStart(2,'0')}</div>
  <div className="flex justify-between my-2 text-xs"><button disabled={!walk} onClick={changeLevel}>JLPT N{s.level} {jobs[s.level]} {walk?'[L]':''}</button>{s.xp} XP</div><div className="bg-white/20 rounded h-1.5"><div className="bg-emerald-400 h-full rounded transition-all" style={{width:(s.xp%100||Number(s.xp>0)*100)+'%'}}/></div></aside>
+ {walk&&s.zone<0&&<div className={style+' pointer-events-auto absolute bottom-4 left-1/2 -translate-x-1/2'}>
+ {s.theft&&s.theft.phase!=='caught'&&<div className="text-amber-300">⚠️ 万引きイベント　{s.theft.phase==='slow'?<button onClick={()=>s.bonk()}>Chase · [E] ほうき</button>:<button onClick={()=>{s.theft?.stop();s.render()}}>[V] ちょっと待って！</button>}</div>}
+ <button onClick={stop}>End Shift [Enter]</button> · {s.arrivals}/10 {s.vocab.join(' ')}
+ </div>}
  {walk&&<>
- <div className={style+' absolute left-4 top-4'}>{s.zone>=0?<b>{licenses[s.zone]} · T to return</b>:<><b className={s.open?'text-emerald-300':'text-orange-300'}>{s.open?sign?.open||'OPEN':sign?.closed||'CLOSED'}</b>　{s.customer?'Serve at register':s.open||s.people.length?s.queue.length+' shopping / waiting':'Flip the door sign'}<div className="text-xs mt-1">{s.rain()?"☂ Rainy day · ":""}{s.rush?"Rush hour · ":""}Closes 22:00 • Enter to end shift · PC at rear desk</div></>}</div>
+ <div className={style+' absolute left-4 top-4'}>{s.zone>=0?<b>{licenses[s.zone]} · T to return</b>:<><b className={s.open?'text-emerald-300':'text-orange-300'}>{s.open?sign?.open||'OPEN':sign?.closed||'CLOSED'}</b>　{s.customer?'Serve at register':s.open||s.people.length?s.queue.length+' shopping / waiting':'Flip the door sign'}<div className="text-xs mt-1">{s.rain()?"☂ Rainy day · ":""}{s.rush?"Rush hour · ":""}Closes 17:00 · [C] Camera · {s.level<=2&&!s.officeDone?"Duty at rear PC":"PC at rear desk"}</div></>}</div>
  <div className={style+' absolute left-4 top-1/2 -translate-y-1/2 space-y-3'}>
  {target&&<b className="block text-emerald-300">{target.name}</b>}
  {!locked?<div><kbd>LMB</kbd>Click to look · right-drag fallback</div>:target?<><div><kbd>LMB</kbd>Interact</div><div><kbd>E</kbd>{target.name==='Register'&&s.customer?'Checkout':target.action}</div></>:<div><kbd>Mouse</kbd>Look around</div>}
- {!target&&<div><kbd>WASD / ↑↓←→</kbd>Move · E interact</div>}<div><kbd>ESC</kbd>Pause</div></div>
+ {!target&&<div><kbd>WASD / ↑↓←→</kbd>Move · E interact</div>}<div><kbd>ESC</kbd>Release mouse</div></div>
  <div className="absolute top-1/2 left-1/2 -translate-1/2 size-2 bg-white rounded-full ring-1 ring-black/60 shadow"/></>}
  {s.checkout&&!cash&&<div className={style+' kiosk absolute left-4 top-4'}>
  <b className="text-emerald-300">{s.stage==='scan'?'01   /   SCAN ITEMS':'02   /   RESPOND'}</b>
  <div className="mt-1">{s.stage==='scan'?s.scanned.length+' / 2  ·  Click each item':'Choose a reply'}</div>
  <div className="my-1 font-bold">Total ¥{s.total}</div>
- {s.listening&&<button onClick={()=>{s.listening=false;s.render()}}>Show text</button>} <button onClick={()=>s.speak(s.question)}>▶ Replay [R]</button>
+ <button onClick={()=>{s.subtitles=!s.subtitles;s.listening=!s.subtitles;s.render()}}>Subtitles {s.subtitles?'✓':'+'}</button> <button onClick={()=>s.speak(s.question)}>▶ Replay [R]</button>
  {s.level>=4&&<div><button onClick={furigana}>振り仮名 {s.ruby?'✓':'+'}</button> <button onClick={hints}>{['Hints off','English','မြန်မာ'][s.hints]} [H]</button></div>}
  </div>}
  {s.stage==='reply'&&<div className="replies">
- <Microphone target={s.options[s.correct]} result={(accuracy,confidence)=>{s.speechResult={accuracy,confidence};s.answer(accuracy>=.72?s.correct:-2)}}/>
- {s.level===1&&<div className="bg-black/50 h-2 rounded"><div className="h-full bg-orange-400 rounded" style={{width:s.seconds*5+'%'}}/></div>}
+ <button onClick={voiceReply}>🎙 [V] Speak</button>
+ {s.level<=3&&<div className="bg-black/50 h-2 rounded"><div className="h-full bg-orange-400 rounded" style={{width:s.seconds*5+'%'}}/></div>}
  {s.options.map((o,i)=><button key={i} lang="ja" onClick={()=>s.answer(i)}> <Ruby s={s} text={o}/></button>)}</div>}
  {cash&&<div className="approve"><button onClick={undo}>Undo</button> <button onClick={()=>{stack.length=0;s.change=0;s.render()}}>Reset</button><button onClick={approve}>Space • Approve change</button></div>}
  {s.lastSpeech&&<div className="absolute left-4 bottom-4 bg-slate-900 px-3 rounded">{s.lastSpeech}</div>}

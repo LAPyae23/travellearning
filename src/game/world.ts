@@ -6,7 +6,8 @@ const shape=new T.Shape()
 shape.moveTo(-.5,-.5);shape.lineTo(.5,-.5);shape.lineTo(0,.5);shape.closePath()
 const rice=new T.ExtrudeGeometry(shape,{depth:1,bevelThickness:.04,bevelSize:.04,bevelSegments:2}).center()
 const v=new T.Vector3()
-export function build(zone=-1,stock:string[]=[],words:string[]=[]){
+export type Signs=Partial<Record<"open"|"closed"|"checkout"|"drinks"|"coffee"|"lunch"|"office",string>>
+export function build(zone=-1,stock:string[]=[],words:string[]=[],signs:Signs={}){
  const group=new T.Group(),walls:number[][]=[],moving=new T.Group()
  let display:(total:number,paid:number,selected:number,cash:boolean)=>void=()=>{}
  const batches=new Map<T.BufferGeometry,{matrix:T.Matrix4,color:T.Color,target?:Target}[]>()
@@ -138,10 +139,10 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
  glass.position.set(0,1.57,-4.96);group.add(glass)
  part(.92,1.12,-4.81,.05,.57,.06,dark);part(0,.01,-4.19,2.1,.02,1.26,green)
  const glow=new T.PointLight('#ff4532',1,2);glow.position.set(0,1.98,-4.54);group.add(glow)
- item('Door sign','Switch sign',()=>{open=!open;sign.material.map=texture(open?'OPEN':'CLOSED','#102932',open?'#55ffb1':'#ff6554',3);glow.color.set(open?'#27ffac':'#ff4532');return open?'Open for business':'Closed for the day'},()=>{
+ item('Door sign','Switch sign',()=>{open=!open;sign.material.map=texture(open?signs.open||'OPEN':signs.closed||'CLOSED','#102932',open?'#55ffb1':'#ff6554',3);glow.color.set(open?'#27ffac':'#ff4532');return open?'Open for business':'Closed for the day'},()=>{
   for(const x of [-.39,.39])part(x,2.38,-4.82,.014,.55,.014,dark)
   part(0,1.93,-4.83,1.25,.47,.066,dark)
-  sign=label(0,1.93,-4.79,1.2,.4,'CLOSED','#102932','#ff6554')
+  sign=label(0,1.93,-4.79,1.2,.4,signs.closed||'CLOSED','#102932','#ff6554')
  })
  var sign:T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>
  // Street, shops, noren, pitched eaves, lamps, cherry trees and utility poles
@@ -273,9 +274,9 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
     const mat=new T.MeshStandardMaterial({color:c}),obj=new T.Mesh(cube,mat)
     obj.position.set(x,y,z);obj.scale.set(w,h,d);obj.userData.hit=t;moving.add(obj);mat.emissiveIntensity=.12;t.parts.push(on=>mat.emissive.set(on?'#84c79d':0))
    }
-   piece(0,0,0,.79,.048,.46,dark);piece(0,.048,.232,.81,.15,.025,'#425157')
+   piece(0,0,0,.79,.048,.46,dark);piece(0,.048,-.232,.81,.15,.025,'#425157')
    for(let i=-1;i<=1;i++){piece(i*.25,.05,0,.226,.05,.333,i?'#b1cd94':'#c9b0e2');piece(i*.25,.078,0,.13,.01,.051,cream)}
-   moving.position.set(-2.52,1.08,-2.51);group.add(moving)
+   moving.name="Drawer";moving.position.set(-2.52,1.08,-2.51);group.add(moving)
   })
  })
  // Desk faces the interior
@@ -287,7 +288,7 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
    part(0,.88,0,.56,.045,.34,dark);part(0,1.14,0,.088,.54,.085,dark);part(0,1.4,0,1.15,.66,.09,dark)
    part(0,.89,.35,.7,.06,.22,dark)
    for(let i=-5;i<=5;i++)part(i*.059,.925,.35,.05,.01,.14,'#75858a')
-   label(0,1.4,.05,1.065,.59,'木漏れ日|KOMOREBI   OS','#1d3048')
+   label(0,1.4,.05,1.065,.59,(signs.office||'事務室')+'|KOMOREBI   OS','#1d3048')
   })
  })
  
@@ -306,7 +307,7 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
   let x=s*2.63
   for(let dx of [-.78,.78])part(x+dx,3.14,-1.53,.02,.86,.02,dark)
   part(x,2.64,-1.53,2.13,.46,.07,wood)
-  label(x,2.64,-1.49,2.06,.4,s<0?'レジ   CHECKOUT':'飲料   DRINKS',s<0?red:green)
+  label(x,2.64,-1.49,2.06,.4,s<0?signs.checkout||'レジ':signs.drinks||'飲料',s<0?red:green)
   for(let z of [-3.4,1.5,3.7]){
    part(x,3.16,z,.025,.8,.025,dark);part(x,2.78,z,.45,.42,.45,gold,ball)
    part(x,2.92,z,.49,.22,.49,green,can)
@@ -317,7 +318,7 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
  local(-3.78,0,4.36,Math.PI,()=>{
   part(0,.49,0,3.1,.98,.95,green)
   part(0,1,0,3.15,.09,1.03,cream)
-  label(0,2.44,.07,2.87,.44,'珈琲  •  COFFEE', '#533526')
+  label(0,2.44,.07,2.87,.44,signs.coffee||'珈琲', '#533526')
   for(let x of [-.85,.05]){
    part(x,1.52,0,.71,.95,.56,dark)
    part(x,1.43,.29,.55,.5,.05,'#161819')
@@ -331,7 +332,7 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
  for(let x of [-4.9,-1.45,1.45,4.9])part(x,3.5,0,.15,.19,10,wood)
  for(const x of [-1.95,1.95]){
   part(x,1.8,2.264,.83,.265,.035,green)
-  label(x,1.8,2.29,.77,.225,x<0?'お弁当':'抹茶',green)
+  label(x,1.8,2.29,.77,.225,x<0?signs.lunch||'お弁当':signs.drinks||'抹茶',green)
   label(x,1.1,2.278,.69,.84,x<0?'本日|特売|SALE':'新茶|MATCHA',x<0?red:green)
   for(let y of [.31,1.61])part(x,y,2.271,.8,.04,.03,gold)
  }
@@ -383,7 +384,7 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
   })
   obj.castShadow=obj.receiveShadow=!ink;group.add(obj)
  }
- return {group,walls,display,close:()=>{if(open)sign.userData.hit.use()},update:(dt:number)=>{moving.position.z=T.MathUtils.damp(moving.position.z,drawer?-2.05:-2.51,12,dt)}}
+ return {group,walls,display,close:()=>{if(open)sign.userData.hit.use()},update:(dt:number,cash=false)=>{moving.visible=!cash;moving.position.z=T.MathUtils.damp(moving.position.z,drawer?-3.02:-2.51,12,dt)}}
 }
 
 export function blocked(x:number,z:number,walls:number[][]){

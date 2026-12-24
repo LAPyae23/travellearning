@@ -5,6 +5,11 @@
     "day": 1
   },
   "signage": {
+    "checkout": "收银台",
+    "drinks": "饮料",
+    "coffee": "咖啡",
+    "lunch": "便当",
+    "office": "办公室",
     "open": "营业中",
     "closed": "休息"
   },

@@ -59,3 +59,23 @@ export function Interview({s}:{s:Shift}){
  </>}
  </section>
 }
+
+const officeCases=[
+ ['本部・仕入先との交渉','本部は原価据え置きを希望していますが、仕入先は値上げを求めています。','発注量を保証する条件で単価の再交渉を提案します。','無断で契約を破棄します。'],
+ ['在庫発注','弁当の在庫は8個、明日の販売予測は30個です。廃棄を抑えるには？','不足分の22個を発注します。','30個を追加します。']
+]
+export function OfficeDuty({s}:{s:Shift}){
+ const [title,prompt,correct,wrong]=officeCases[s.level-1]
+ const [hint,setHint]=useState(false)
+ const [reverse]=useState(()=>Math.random()<.5)
+ return <section className="career-panel z-40">
+ <b>{title}</b><p>{prompt}</p>
+ {hint&&<p>もう少しです。{s.level===2?'在庫を引いてみましょう。':'双方の条件を考えましょう。'}</p>}
+ {(reverse?[wrong,correct]:[correct,wrong]).map(a=><button key={a} onClick={()=>{
+  s.record(3,a===correct)
+  if(a!==correct){setHint(true);return}
+  s.officeDone=true;s.save();s.render()
+ }}>{a}</button>)}
+ <button onClick={()=>{s.pc=false;s.render()}}>Exit</button>
+ </section>
+}

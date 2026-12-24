@@ -7,7 +7,7 @@ import * as T from 'three'
 import type {Person,Shift} from './shift'
 
 const url='/models/customer.vrm'
-useGLTF.preload(url)
+
 const roles=['grandma','student','salaryman','manager','angry','casual'] as const
 export const roleFor=(id:number)=>roles[id%roles.length]??'student'
 const salaryman='/models/salaryman.vrm',casual='/models/customer2.vrm'
@@ -15,24 +15,21 @@ const models={student:url,salaryman,manager:salaryman,angry:salaryman,grandma:ca
 const loaded=new Map<string,GLTF>()
 const listeners=new Set<()=>void>()
 const subscribe=(notify:()=>void)=>{listeners.add(notify);return ()=>{listeners.delete(notify)}}
-let background:Promise<void>|undefined
-export function warmCustomerModels(){
- background??=(async()=>{
-  const loader=new GLTFLoader(new T.LoadingManager())
-  for(const path of [salaryman,casual]){
-   try{
-    const model=await loader.loadAsync(path)
-    loaded.set(path,model)
-    listeners.forEach(notify=>notify())
-   }catch(error){console.warn('Customer model unavailable',path,error)}
-  }
- })()
+const requested=new Set<string>()
+function loadCustomer(path:string){
+ if(path===url||requested.has(path))return
+ requested.add(path)
+ new GLTFLoader(new T.LoadingManager()).loadAsync(path).then(model=>{
+  loaded.set(path,model)
+  listeners.forEach(notify=>notify())
+ }).catch(()=>requested.delete(path))
 }
 export const speech={customer:-1,token:0,greeting:0}
 type Bind={mesh:number,index:number,weight:number}
 export function Avatar({person:p,shift:s}:{person:Person,shift:Shift}){
  const base=useGLTF(url)
  const role=roleFor(p.id)
+ useEffect(()=>loadCustomer(models[role]),[role])
  const asset=useSyncExternalStore(subscribe,()=>loaded.get(models[role]))??base
  const avatar=useMemo(()=>{
   const root=SkeletonUtils.clone(asset.scene)
@@ -55,9 +52,20 @@ export function Avatar({person:p,shift:s}:{person:Person,shift:Shift}){
   const box=new T.Box3().setFromObject(root,true),scale=1.68/(box.max.y-box.min.y)
   root.scale.setScalar(scale);root.position.y=-box.min.y*scale
   root.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=true})
-  return {root,bones,expressions}
- },[asset])
- useEffect(()=>()=>{avatar.root.traverse(o=>{if(o instanceof T.SkinnedMesh)o.skeleton.dispose()})},[avatar])
+  const tinted:T.MeshStandardMaterial[]=[]
+  const tint=(mat:T.MeshStandardMaterial)=>{
+   if(!mat.color||!/cloth|shirt|jacket|uniform|wear|coat|tops|服/i.test(mat.name))return mat
+   const copy=mat.clone()
+   copy.color.multiply(new T.Color(['#96cbff','#ffb990','#afffd3','#e6acff'][Math.abs(p.id)%4]))
+   tinted.push(copy)
+   return copy
+  }
+  root.traverse(o=>{
+   if(o instanceof T.Mesh)o.material=Array.isArray(o.material)?o.material.map(tint):tint(o.material)
+  })
+  return {root,bones,expressions,tinted}
+ },[asset,p.id])
+ useEffect(()=>()=>{avatar.tinted.forEach(m=>m.dispose());avatar.root.traverse(o=>{if(o instanceof T.SkinnedMesh)o.skeleton.dispose()})},[avatar])
  const motion=useRef({age:0,blink:3+Math.random()*2,bow:-10,queued:false,leaving:false,greeting:speech.greeting})
  useFrame((_,dt)=>{
   const m=motion.current;m.age+=dt
