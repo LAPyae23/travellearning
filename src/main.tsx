@@ -1,3 +1,5 @@
+import {Environment,useGLTF,useProgress} from '@react-three/drei'
+import {speech} from './game/avatar'
 import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
@@ -34,6 +36,10 @@ s.speak=text=>{
  const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ja'))
  if(voice)u.voice=voice
  u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))s.tell('Install a Japanese system voice for audio')}
+ const token=++speech.token,customer=s.checkout?s.customer?.id:text==='いらっしゃいませ！'?-2:-1
+ speech.customer=-1
+ u.onstart=()=>{if(token===speech.token)speech.customer=customer??-1}
+ u.onend=()=>{if(token===speech.token)speech.customer=-1}
  speechSynthesis.speak(u)
 }
 function changeLevel(){if(s.stage==='walk'){s.level=s.level===1?5:s.level-1;s.render()}}
@@ -78,6 +84,7 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
     stack.length=0;s.start();document.exitPointerLock();return
    }
    const note=t.use()
+   if(t.name.startsWith('Aoi')){speech.greeting++;s.speak('いらっしゃいませ！')}
    if(t.name==='Door sign')s.toggle()
    else s.tell(note)
   }
@@ -155,7 +162,7 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
  <color attach="background" args={['#91d8ff']}/>
  <hemisphereLight ref={ambient} args={['#fff7ec','#dfb494',1.4]}/>
  <directionalLight ref={light} color="#ffdeab" castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={8} shadow-camera-bottom={-8} shadow-bias={-.0004} shadow-normalBias={.025}/>
- <pointLight position={[0,3,0]} color="#ffe6c2" intensity={19} distance={11}/>
+ <pointLight position={[0,3,0]} color="#fff6e8" intensity={21} distance={11}/>
  <pointLight position={[-3,2.97,-3]} color="#ffd79f" intensity={9} distance={6}/>
  <pointLight position={[3,2.97,3]} color="#ffe5bc" intensity={11} distance={7}/>
  <primitive object={world.group}/>
@@ -164,6 +171,11 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
  </>
 }
 const style='bg-slate-950/85 rounded-2xl border border-white/15 shadow-lg px-5 py-4'
+function Loading(){
+ const {active,progress}=useProgress()
+ return active?<div role="status" className="absolute inset-0 z-50 grid place-items-center bg-slate-950/95 text-white"><div>Opening Komorebi　{Math.round(progress)}%<progress className="block mt-3" max={100} value={progress}/></div></div>:null
+}
+function CustomerAssets(){useGLTF('/models/customer.vrm');return null}
 function Game(){
  const [locked,setLocked]=useState(false),[target,focus]=useState<Target|null>(null)
  const [,refresh]=useState(0)
@@ -171,9 +183,13 @@ function Game(){
  const d=s.stats,walk=s.stage==='walk'&&!s.pc,cash=s.stage==='cash'
  useEffect(()=>{if(!walk)setLocked(false);if(s.stage==="summary")window.speechSynthesis?.cancel()},[walk,s.stage])
  return <div className="h-dvh w-full select-none">
- <Canvas shadows="basic" dpr={[1,1.5]} camera={{position:[.36,1.62,4.08],rotation:[-.145,.065,0],fov:74,near:.045,far:85}} gl={{antialias:true,powerPreference:"high-performance",toneMapping:T.NoToneMapping}}>
+ <Canvas shadows="soft" dpr={[1,1.5]} camera={{position:[.36,1.62,4.08],rotation:[-.145,.065,0],fov:74,near:.045,far:85}} gl={{antialias:true,powerPreference:"high-performance",toneMapping:T.ACESFilmicToneMapping}}>
+ <React.Suspense fallback={null}>
+ <CustomerAssets/>
+ <Environment files="/lighting/lebombo_1k.hdr" environmentIntensity={.34}/>
  <Store {...{locked,setLocked,focus}}/>
- </Canvas>
+ </React.Suspense>
+ </Canvas><Loading/>
  {s.pc&&<Terminal s={s}/>}
  <div hidden={s.pc} className="pointer-events-none absolute inset-0 z-10 text-sm font-medium">
  <aside className={style+' absolute right-4 top-4 min-w-52 tabular-nums'}>

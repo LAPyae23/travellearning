@@ -45,7 +45,7 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
    mesh.geometry.dispose();mat.dispose()
    return mesh
   }
-  target?.parts.push(on=>mat.color.set(on?'#43ff74':'white'));group.add(mesh);return mesh
+  if(target?.name!=='Register')target?.parts.push(on=>mat.color.set(on?'#43ff74':'white'));group.add(mesh);return mesh
  }
  function item(name:string,action:string,use:()=>string,fn:()=>void){
   const prev=target;target={name,action,use,parts:[]};fn();target=prev
@@ -212,7 +212,11 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
  block(-3.25,-2.56,3.65,1)
  let register:Target
  item('Register','Open register',()=>{drawer=!drawer;register.action=drawer?'Close register':'Open register';return drawer?'Drawer open':'Drawer closed'},()=>{
-  register=target!;local(-3.25,0,-2.56,0,()=>{
+  register=target!
+   const outline=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(3.68,.105,1.05)),new T.LineBasicMaterial({color:'#92e4b8'}))
+   outline.position.set(-3.25,.99,-2.56);outline.visible=false;outline.raycast=()=>{}
+   group.add(outline);register.parts.push(on=>{outline.visible=on})
+   local(-3.25,0,-2.56,0,()=>{
    part(0,.48,0,3.5,.96,.91,wood)
    for(let i=-16;i<=16;i++)part(i*.1,.48,.46,.077,.93,.022,'#c98250')
    part(0,.99,0,3.67,.1,1.04,cream);label(-.71,.55,.49,1.52,.34,'木漏れ日   KOMOREBI')
@@ -224,7 +228,7 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
    const t=target!
    function piece(x:number,y:number,z:number,w:number,h:number,d:number,c:string){
     const mat=new T.MeshStandardMaterial({color:c}),obj=new T.Mesh(cube,mat)
-    obj.position.set(x,y,z);obj.scale.set(w,h,d);obj.userData.hit=t;moving.add(obj);t.parts.push(on=>mat.emissive.set(on?'#00ff62':0))
+    obj.position.set(x,y,z);obj.scale.set(w,h,d);obj.userData.hit=t;moving.add(obj);mat.emissiveIntensity=.12;t.parts.push(on=>mat.emissive.set(on?'#84c79d':0))
    }
    piece(0,0,0,.79,.048,.46,dark);piece(0,.048,.232,.81,.15,.025,'#425157')
    for(let i=-1;i<=1;i++){piece(i*.25,.05,0,.226,.05,.333,i?'#b1cd94':'#c9b0e2');piece(i*.25,.078,0,.13,.01,.051,cream)}
@@ -250,25 +254,10 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
  })
  // Clerk with apron, collar, cap and name badge
  block(-4.79,-3.67,.61,.55)
- item('Aoi  ·  店員','Greet',()=> 'いらっしゃいませ！  •  Welcome to Komorebi!',()=>local(-4.79,0,-3.67,.36,()=>{
-  const skin='#ffc297',hair='#382938'
-  for(const s of [-1,1]){
-   part(s*.115,.43,0,.18,.84,.23,dark)
-   part(s*.115,.085,.049,.2,.16,.33,hair)
-   part(s*.303,1.2,0,.175,.33,.26,cream,ball)
-   part(s*.317,.963,0,.135,.36,.14,skin,can)
-   part(s*.316,.81,0,.155,.2,.18,skin,ball)
-  }
-  part(0,1.06,0,.49,.64,.31,white);part(0,1,.165,.43,.54,.028,green)
-  part(.11,1.17,.19,.13,.058,.02,gold);part(0,1.43,0,.17,.22,.16,skin,can)
-  part(0,1.65,0,.52,.56,.48,skin,ball);part(0,1.71,-.068,.59,.595,.53,hair,ball)
-  part(0,1.89,0,.63,.22,.58,green,ball);part(0,1.84,.17,.61,.05,.43,green,ball)
-  for(let s of [-1,1]){
-   part(s*.097,1.651,.22,.043,.073,.032,hair,ball)
-   part(s*.137,1.585,.19,.066,.028,.03,'#fa8872',ball)
-  }
-  part(0,1.55,.221,.071,.022,.021,hair,ball)
- }))
+ item('Aoi  ·  店員','Greet',()=> 'いらっしゃいませ！  •  Welcome to Komorebi!',()=>{
+  const collider=new T.Mesh(new T.BoxGeometry(.57,1.72,.5),new T.MeshBasicMaterial({visible:false}))
+  collider.position.set(-4.79,.86,-3.67);collider.userData.hit=target;group.add(collider)
+ })
  // Suspended category signs and pendant lamps
  for(const s of [-1,1]){
   let x=s*2.63
@@ -331,6 +320,15 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
   })
  }
  }
+ if(zone<0){
+  for(let i=0;i<220;i++){
+   const x=Math.sin(i*31.2)*5.85,z=Math.cos(i*13.7)*4.85
+   part(x,.002,z,.1+.16*Math.abs(Math.sin(i)),.001,.003,'#c68f63')
+  }
+  for(let i=0;i<100;i++){
+   part(-3.25+1.79*Math.sin(i*67),1.041,-2.56+.49*Math.cos(i*39),.012,.001,.006,'#ddcfad')
+  }
+ }
  const mat=new T.MeshLambertMaterial()
  for(const [geo,list] of [...batches,...printed]){
   const ink=geo instanceof T.Texture
@@ -338,7 +336,7 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
   obj.userData.targets=list.map(p=>p.target)
   list.forEach(({matrix,color,target},i)=>{
    obj.setMatrixAt(i,matrix);obj.setColorAt(i,color)
-   target?.parts.push(on=>{obj.setColorAt(i,on?new T.Color(.05,3,.37):color);obj.instanceColor!.needsUpdate=true})
+   if(target?.name!=='Register')target?.parts.push(on=>{obj.setColorAt(i,on?new T.Color(.05,3,.37):color);obj.instanceColor!.needsUpdate=true})
   })
   obj.castShadow=obj.receiveShadow=!ink;group.add(obj)
  }

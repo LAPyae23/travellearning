@@ -2,21 +2,8 @@ import React,{useMemo,useRef,useState} from 'react'
 import {Html} from '@react-three/drei'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {VRMLoaderPlugin, VRMUtils, type VRM} from '@pixiv/three-vrm'
-
-let customerModel: Promise<VRM> | undefined
-function loadCustomerModel() {
- const loader = new GLTFLoader()
- loader.register(parser => new VRMLoaderPlugin(parser))
- return customerModel ??= loader.loadAsync('/models/customer.vrm').then(({userData}) => {
-  const vrm = userData.vrm as VRM
-  VRMUtils.rotateVRM0(vrm)
-  vrm.scene.updateMatrixWorld(true)
-  return vrm
- })
-}
-import {Shift,money,type Person} from './shift'
+import {Avatar} from './avatar'
+import {Shift,money,shopper,type Person} from './shift'
 type XYZ=[number,number,number]
 function Box({p,s,c}:{p:XYZ,s:XYZ,c:string}){
  return <mesh position={p} castShadow receiveShadow><boxGeometry args={s}/><meshStandardMaterial color={c}/></mesh>
@@ -49,36 +36,13 @@ export function Ruby({s,text=s.task.question}:{s:Shift,text?:string}){
  return reading?<ruby key={i}>{base}{s.ruby&&s.level>=4&&<rt>{reading.slice(0,-1)}</rt>}</ruby>:part
  })}</>
 }
-function Customer({p,s,useModel}:{p:Person,s:Shift,useModel:boolean}){
- const [model,setModel]=useState<VRM>()
- // Only one customer uses the shared VRM scene at a time.
- React.useEffect(()=>{
-  if(!useModel)return
-  let active=true
-  loadCustomerModel().then(vrm=>{if(active)setModel(vrm)}).catch(console.warn)
-  return ()=>{active=false}
- },[useModel])
- const basket=useRef<T.Group>(null!)
- const body=useRef<T.Group>(null!),legs=useRef<T.Group>(null!),arm=useRef<T.Group>(null!)
- const color=['#ae3e44','#317f97','#d59430','#734595'][p.id%4],skin=['#f6b880','#f1bf9b','#ba754e'][p.id%3],hair=['#342631','#773e22','#242335'][p.id%3]
+function Customer({p,s}:{p:Person,s:Shift}){
+ const basket=useRef<T.Group>(null!),body=useRef<T.Group>(null!)
  const paying=s.customer===p&&s.stage==='cash'
  const serving=s.customer===p&&s.checkout
- useFrame((_,delta)=>{
-  if(model&&useModel){
-   const rig=model.humanoid
-   const stride=p.walking?Math.sin(p.step)*.34:0
-   rig.getNormalizedBoneNode('leftUpperLeg')!.rotation.x=stride
-   rig.getNormalizedBoneNode('rightUpperLeg')!.rotation.x=-stride
-   const right=rig.getNormalizedBoneNode('rightUpperArm')!
-   right.rotation.z=1.1
-   right.rotation.y=paying?-.9:p.wait>0&&!p.holding?-.6:stride*.5
-   rig.getNormalizedBoneNode('leftUpperArm')!.rotation.z=-1.1
-   model.update(Math.min(delta,.05))
-  }
+ useFrame(()=>{
   const b=body.current
   b.position.set(p.x,p.walking?Math.abs(Math.sin(p.step))*.041:0,p.z);b.rotation.y=p.angle
-  legs.current.children.forEach((o,i)=>o.rotation.x=p.walking?Math.sin(p.step+i*Math.PI)*.5:0)
-  const reach=Math.min(1,p.wait/.35)
   if(basket.current){
    const tray=basket.current
    tray.visible=p.wait>0
@@ -88,28 +52,11 @@ function Customer({p,s,useModel}:{p:Person,s:Shift,useModel:boolean}){
     item.position.set((j-.5)*.248,.145+.16*Math.sin(t*Math.PI),.16*(1-t))
    }
   }
-  arm.current.rotation.x=paying?-1.42:p.wait>0&&!p.holding?-1.18*reach:p.holding?-.8:p.walking?Math.sin(p.step)*.43:0
  })
- const showModel=!!model&&useModel
  return <group ref={body}>
- {showModel&&<primitive object={model.scene}/>}
- {showModel&&paying&&<Printed p={[.3,1.24,.54]} value={'¥'+s.paid} w={.31} h={.13} bg="#eedbb0" ink="#473c50"/>}
- <group visible={!showModel}>
- <group ref={legs}>{[-1,1].map(i=><group key={i} position={[i*.11,.83,0]}><Box p={[0,-.37,0]} s={[.18,.74,.21]} c="#27354a"/><Box p={[0,-.755,.04]} s={[.19,.14,.29]} c="#eee5d5"/></group>)}</group>
- <Box p={[0,1.05,0]} s={[.49,.59,.32]} c={color}/>
- <Box p={[0,1.35,0]} s={[.17,.17,.17]} c={skin}/>
- <Round p={[0,1.58,0]} s={[.5,.54,.48]} c={skin}/>
- <Round p={[0,1.69,-.06]} s={[.55,.445,.52]} c={hair}/>
- <Round p={[-.103,1.76,.14]} s={[.34,.155,.19]} c={hair}/>
- {p.id%2===0&&<Round p={[0,1.75,-.29]} s={[.29,.29,.28]} c={hair}/>}
- {[-1,1].map(i=><group key={i}><Round p={[i*.095,1.59,.221]} s={[.046,.068,.032]} c="#272034"/>
- <Round p={[i*.129,1.527,.194]} s={[.059,.024,.024]} c="#df775c"/>
- <group ref={i===1?arm:undefined} position={[i*.303,1.29,0]}>
- <Box p={[0,-.19,0]} s={[.139,.43,.177]} c={color}/><Round p={[0,-.46,0]} s={[.15,.18,.15]} c={skin}/>
- {paying&&i===1&&<group position={[0,-.56,.02]} rotation-x={1.42}><Box p={[0,0,0]} s={[.34,.16,.01]} c="#dec59d"/><Printed p={[0,0,.008]} value={'¥'+s.paid} w={.31} h={.13} bg="#eedbb0" ink="#473c50"/></group>}
- </group></group>)}
- <Round p={[0,1.48,.218]} s={[.074,.017,.02]} c="#933d40"/>
- </group>
+ <Avatar person={p} shift={s}/>
+ <Printed p={[.12,1.29,.15]} w={.23} h={.08} value={['Grandma','Student','Salaryman','Manager'][p.id%4]} bg={['#813e60','#286685','#5f5450','#963f31'][p.id%4]}/>
+ {paying&&<Printed p={[.3,1.24,.54]} value={'¥'+s.paid} w={.31} h={.13} bg="#eedbb0" ink="#473c50"/>}
  {!serving&&<group ref={basket} position={[.26,.85,.4]}><Box p={[0,0,0]} s={[.55,.215,.329]} c="#cd5035"/>
  {p.items.map((kind,j)=><group key={j} scale={.78} position={[(j-.5)*.248,.145,0]}><Product kind={kind}/></group>)}</group>}
  {!p.exit&&(!s.checkout||serving)&&!paying&&<Html center position={[0,2.09,0]} zIndexRange={[5,1]} style={{pointerEvents:'none'}}>
@@ -128,9 +75,11 @@ function Cash({value,i,choose}:{value:number,i:number,choose:()=>void}){
  {i===0?<Box p={[0,.049,0]} s={[.295,.069,.167]} c={c}/>:<mesh position-y={.045}><cylinderGeometry args={[.119,.119,.075,32]}/><meshStandardMaterial color={c}/></mesh>}
  <group rotation-y={Math.PI}><Printed flat p={[0,.086,0]} w={i?.18:.255} h={.098} bg={c} ink="#13253a" value={'¥'+value}/></group></group>
 }
+const clerk={...shopper(0),id:-2,walking:false}
 export function Scene({s,choose}:{s:Shift,choose:(v:number)=>void}){
  return <>
- {s.people.map((p,index)=><Customer key={p.id} p={p} s={s} useModel={index===0}/>)}
+ <group position={[-4.79,0,-3.67]} rotation-y={.36}><Avatar person={clerk} shift={s}/><Printed p={[.11,1.28,.16]} value="店員" w={.17} h={.08}/></group>
+ {s.people.map(p=><Customer key={p.id} p={p} s={s}/>)}
  {s.stage==='scan'&&s.customer?.items.map((kind,i)=>!s.scanned.includes(i)&&<Stock key={i} kind={kind} index={i} s={s}/>)}
  {s.stage==='cash'&&<group position={[-3.36,1.1,-2.89]}>
  <Box p={[0,0,0]} s={[1.12,.105,.68]} c="#172333"/>
