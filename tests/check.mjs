@@ -129,3 +129,18 @@ for(let i=0;i<211;i++)day.update(1)
 assert.equal(day.stage,'summary')
 assert.equal(day.minutes,1020)
 assert(day.arrivals>=8&&day.arrivals<=10)
+
+const daily=study.profile('examiner','ja')
+assert.equal(study.dailyModal(daily.phase,'TV'),'review')
+for(const phase of ['COMMUTE_TO_WORK','KONBINI_SHIFT','COMMUTE_HOME','EVENING_APARTMENT']){
+ study.advanceDay(daily)
+ assert.equal(daily.phase,phase)
+}
+assert.equal(study.dailyModal(daily.phase,'TV'),'tv')
+assert.equal(study.dailyModal(daily.phase,''),null)
+study.advanceDay(daily)
+const slept=study.restore(daily.id,'ja')
+assert.equal(study.dailyModal(slept.phase,''),'sleep')
+assert.deepEqual([slept.day,slept.streak],[2,1])
+study.advanceDay(slept)
+assert.deepEqual([slept.phase,slept.day,slept.streak],['MORNING_APARTMENT',2,1])

@@ -1,5 +1,6 @@
 import {AuthScreen} from './components/AuthScreen'
-import {key,record,save,type Profile} from './services/storageService'
+import {DailyHud,Banner,type DailyPack} from './components/DailyHud'
+import {key,record,save,advanceDay,type Phase,type Profile} from './services/storageService'
 import {jobs} from './game/career'
 import {Interview,OfficeDuty,Rain,eligible} from './game/Workplace'
 
@@ -23,6 +24,7 @@ const s=new Shift(),stack=s.drawer
 let student:Profile|undefined
 function start(p:Profile){
  student=p
+ p.phase??="MORNING_APARTMENT"
  s.storageKey=key(p.id)+':shift'
  s.day=p.day
  s.level=s.workplace=p.level
@@ -228,7 +230,7 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  const [,refresh]=useState(0)
  s.render=()=>refresh(n=>n+1)
  const career=s.interviewing
- const [activeLangPack,setPack]=useState<{signage:Signs}>()
+ const [activeLangPack,setPack]=useState<DailyPack & {signage:Signs}>()
  const language=student?.lang
  useEffect(()=>{
   if(!language)return
@@ -241,14 +243,26 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  const signage=activeLangPack?.signage??sign
 
  useEffect(()=>{
-  if(!career&&s.level>1&&s.zone<0&&s.stage==='walk'&&!s.pc&&(student?.id==='demo_n2'&&s.level===2?student.interview:eligible(s))&&!s.offered.includes(s.level)&&!s.promotions.includes(s.level)){
+  if(student?.phase==="KONBINI_SHIFT"&&!career&&s.level>1&&s.zone<0&&s.stage==='walk'&&!s.pc&&(student?.id==='demo_n2'&&s.level===2?student.interview:eligible(s))&&!s.offered.includes(s.level)&&!s.promotions.includes(s.level)){
    if(student)student.interview=false
    s.offered.push(s.level);s.interviewing=true;s.save();document.exitPointerLock?.();s.render()
   }
- },[career,s.level,s.zone,s.stage,s.logs.length,s.pc,student?.interview])
+ },[student?.phase,career,s.level,s.zone,s.stage,s.logs.length,s.pc,student?.interview])
  const d=s.stats,walk=!career&&s.stage==='walk'&&!s.pc,cash=s.stage==='cash'
  useEffect(()=>{if(!walk)setLocked(false);if(s.stage==="summary")window.speechSynthesis?.cancel()},[walk,s.stage])
+ const p=student!
+ function jump(phase:Phase){
+  document.exitPointerLock?.()
+  if(phase==='SLEEP_REPORT'){
+   p.phase='EVENING_APARTMENT'
+   const day=p.day
+   stack.length=0;s.next();p.day=day;advanceDay(p);s.day=p.day
+  }else p.phase=phase
+  focus(null);setLocked(false);s.save();s.render()
+ }
+ if(p.phase!=='KONBINI_SHIFT')return <div className="relative h-dvh w-full bg-slate-900"><DailyHud key={p.phase} p={p} s={s} pack={activeLangPack} jump={jump}/></div>
  return <div className="h-dvh w-full select-none">
+ <Banner p={p} jump={jump}/>
  <Canvas shadows="soft" dpr={[1,1.5]} camera={{position:[.36,1.62,4.08],rotation:[-.145,.065,0],fov:74,near:.045,far:85}} gl={{antialias:true,powerPreference:"high-performance",toneMapping:T.ACESFilmicToneMapping}}>
  <React.Suspense fallback={null}>
  <CustomerAssets/>
@@ -290,7 +304,7 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  {s.stage==='summary'&&<div className="absolute inset-0 bg-black/50 grid place-items-center backdrop-blur-sm pointer-events-auto">
  <section className={style+' w-[min(420px,94vw)]'}><b className="text-amber-300">KOMOREBI　/　DAY {s.day}</b><h1 className="text-3xl font-bold my-4">Daily Statistics</h1>
  {Object.entries({'Customers served':d.served,'Sales':'¥'+d.sales,'Japanese accuracy':rate(d.right,d.replies),'Correct change':rate(d.exact,d.approvals),'XP earned':'+'+d.xp,'Coins earned':'+'+d.coins,'Store stamp':d.served?'✿ Day '+s.day:'Serve 1 customer'}).map(([k,v])=><div key={k} className="flex justify-between border-t border-white/15 py-2">{k}<b>{v}</b></div>)}
- <button className="w-full p-3 bg-emerald-600 rounded-lg mt-3" onClick={()=>{stack.length=0;s.next()}}>Start next day →</button></section></div>}
+ <button className="w-full p-3 bg-emerald-600 rounded-lg mt-3" onClick={()=>{stack.length=0;advanceDay(p);focus(null);s.render()}}>Walk home →</button></section></div>}
  </div></div>
 }
 createRoot(document.querySelector('#root')!).render(<AuthScreen start={start} rank={rank} game={sign=><Game sign={sign}/>}/>)

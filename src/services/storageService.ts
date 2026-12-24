@@ -40,6 +40,8 @@ export function profile(id: string, lang: Lang) {
     level,
     day: seeds[id] ? 6 - level : 0,
     mastery,
+    phase: phases[0] as Phase,
+    reviewed: {} as Record<string, number>,
     streak: 0,
     lastDay: 0,
     interview: false,
@@ -61,8 +63,9 @@ export function save(p: Profile) {
   localStorage.setItem(key(p.id), JSON.stringify(p))
 }
 export function restore(id: string, lang: Lang): Profile {
-  return (
-    JSON.parse(localStorage.getItem(key(id)) || 'null') ?? profile(id, lang)
+  return Object.assign(
+    profile(id, lang),
+    JSON.parse(localStorage.getItem(key(id)) || 'null'),
   )
 }
 export function record(
@@ -82,7 +85,6 @@ export function record(
   const now = new Date()
   const today =
     Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000
-  if (today !== p.lastDay) p.streak = today === p.lastDay + 1 ? p.streak + 1 : 1
   p.lastDay = today
   p.logs.push({
     user_id: p.id,
@@ -95,4 +97,27 @@ export function record(
   })
   if (p.logs.length > 1000) p.logs.shift()
   save(p)
+}
+
+export const phases = [
+  'MORNING_APARTMENT',
+  'COMMUTE_TO_WORK',
+  'KONBINI_SHIFT',
+  'COMMUTE_HOME',
+  'EVENING_APARTMENT',
+  'SLEEP_REPORT',
+] as const
+export type Phase = (typeof phases)[number]
+export function advanceDay(p: Profile) {
+  if (p.phase === 'EVENING_APARTMENT') {
+    p.day++
+    p.streak++
+  }
+  p.phase = phases[(phases.indexOf(p.phase) + 1) % phases.length]
+  save(p)
+}
+export function dailyModal(phase: Phase, prop: string) {
+  if (phase === 'SLEEP_REPORT') return 'sleep'
+  if (phase === 'EVENING_APARTMENT' && prop === 'TV') return 'tv'
+  return prop ? 'review' : null
 }

@@ -7,11 +7,12 @@ export const locales = {
   fr: 'fr-FR',
   es: 'es-ES',
 }
-export function speak(text: string, lang: Lang) {
+export function speak(text: string, lang: Lang, playbackRate = 1) {
   if (!window.speechSynthesis) return false
   speechSynthesis.cancel()
   const u = new SpeechSynthesisUtterance(text)
   u.lang = locales[lang]
+  u.rate = Math.min(1.15, Math.max(.8, playbackRate))
   speechSynthesis.speak(u)
   return true
 }
