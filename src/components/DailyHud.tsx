@@ -1,8 +1,11 @@
+import { ReadingDeskModal, type Passage } from './ReadingDeskModal'
+import type { Card } from './KanjiLabTab'
 import { useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { ApartmentScene, furniture } from '../game/ApartmentScene'
 import type { Shift } from '../game/shift'
 import {
+  gradeWord,
   advanceDay,
   phases,
   record,
@@ -17,7 +20,8 @@ import { speak } from '../services/speechService'
 export type DailyPack = {
   apartmentVocab?: unknown
   tvShows?: unknown
-  kanjiLab?: unknown
+  kanjiLab?: Card[]
+  readings?: Passage[]
 }
 const goals = [
   'Review gold markers, then use the front door',
@@ -135,7 +139,10 @@ export function DailyHud({
     { length: Math.min(3, items.length) },
     (_, i) => items[(p.day * 3 + i) % items.length],
   )
-  const due = items.filter(
+  const extras = Object.keys(p.glosses ?? {})
+    .filter(text => !items.some(v => v.text === text))
+    .map(text => ({text, meaning: p.glosses[text], name: 'Study Desk' as const}))
+  const due = [...extras, ...items].filter(
     (v) => p.cards[v.text] === 'Again' && p.reviewed?.[v.text] !== p.day,
   )
   const marked = [
@@ -228,6 +235,8 @@ export function DailyHud({
               <SleepReportModal p={p} wake={next} />
             ) : modal === 'tv' ? (
               <TvListeningModal p={p} shows={pack?.tvShows} close={close} />
+            ) : late && prop === 'Study Desk' ? (
+              <ReadingDeskModal p={p} pack={pack} enabled={s.ruby} close={close} />
             ) : (
               <>
                 <small>{prop}</small>
@@ -240,7 +249,7 @@ export function DailyHud({
                       <button
                         key={grade}
                         onClick={() => {
-                          p.cards[item.text] = grade
+                          gradeWord(p, item.text, item.meaning, grade)
                           p.reviewed = { ...p.reviewed, [item.text]: p.day }
                           record(
                             p,

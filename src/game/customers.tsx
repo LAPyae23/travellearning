@@ -1,3 +1,5 @@
+import {FuriganaText} from '../components/FuriganaText'
+import type {Profile} from '../services/storageService'
 import React,{useMemo,useRef,useState} from 'react'
 import {Html} from '@react-three/drei'
 import {useFrame} from '@react-three/fiber'
@@ -30,13 +32,7 @@ function Product({kind}:{kind:number}){
  <mesh position-y={tea?.16:.11}><cylinderGeometry args={tea?[.05,.05,.06,16]:[.133,.133,.025,24]}/><meshStandardMaterial color={white}/></mesh>
  <Printed value={tea?'茶':'麺'} p={[0,0,tea?.08:.122]} w={.108} h={.11} bg={tea?'#347348':'#c4371c'}/></group>
 }
-export function Ruby({s,text=s.task.question}:{s:Shift,text?:string}){
- return <>{text.split(/([一-龯]+\[[^\]]+\])/).map((part,i)=>{
- const [base,reading]=part.split('[')
- return reading?<ruby key={i}>{base}{s.ruby&&s.level>=4&&<rt>{reading.slice(0,-1)}</rt>}</ruby>:part
- })}</>
-}
-function Customer({p,s}:{p:Person,s:Shift}){
+function Customer({p,s,learner}:{p:Person,s:Shift,learner:Profile}){
  const basket=useRef<T.Group>(null!),body=useRef<T.Group>(null!)
  const paying=s.customer===p&&s.stage==='cash'
  const serving=s.customer===p&&s.checkout
@@ -60,7 +56,7 @@ function Customer({p,s}:{p:Person,s:Shift}){
  {!serving&&<group ref={basket} position={[.26,.85,.4]}><Box p={[0,0,0]} s={[.55,.215,.329]} c="#cd5035"/>
  {p.items.map((kind,j)=><group key={j} scale={.78} position={[(j-.5)*.248,.145,0]}><Product kind={kind}/></group>)}</group>}
  {!p.exit&&(!s.checkout||serving)&&!paying&&<Html center position={[0,2.09,0]} zIndexRange={[5,1]} style={{pointerEvents:'none'}}>
- <div className={'bubble '+(serving?'big':'')}>{serving?s.listening?"♫　聞いてください":<><Ruby s={s}/>{s.level>=4&&s.hints>0&&<div className="hint">{s.hints===1?s.task.en:s.task.my}</div>}</>:p.ready?'お願いします！':p.holding?'レジへ':'こんにちは！'}</div></Html>}
+ <div className={'bubble '+(serving?'big':'')}>{serving?s.listening?<FuriganaText p={learner} enabled={s.ruby} text="♫　聞いてください"/>:<><FuriganaText p={learner} enabled={s.ruby} text={s.task.question}/>{s.level>=4&&s.hints>0&&<div className="hint">{s.hints===1?s.task.en:s.task.my}</div>}</>:p.ready?<FuriganaText p={learner} enabled={s.ruby} text="お願いします！"/>:p.holding?'レジへ':'こんにちは！'}</div></Html>}
  </group>
 }
 function Stock({kind,index,s}:{kind:number,index:number,s:Shift}){
@@ -76,12 +72,12 @@ function Cash({value,i,choose}:{value:number,i:number,choose:()=>void}){
  <group rotation-y={Math.PI}><Printed flat p={[0,.086,0]} w={i?.18:.255} h={.098} bg={c} ink="#13253a" value={'¥'+value}/></group></group>
 }
 const clerk={...shopper(0),id:-2,walking:false}
-export function Scene({s,choose}:{s:Shift,choose:(v:number)=>void}){
+export function Scene({s,choose,learner}:{s:Shift,learner:Profile,choose:(v:number)=>void}){
 
  return <>
  <group position={[-4.79,0,-3.67]} rotation-y={.36}><Avatar person={clerk} shift={s}/><Printed p={[.11,1.28,.16]} value="店員" w={.17} h={.08}/></group>
  {s.theft&&<Suspect s={s}/>}
- {s.people.map(p=><Customer key={p.id} p={p} s={s}/>)}
+ {s.people.map(p=><Customer learner={learner} key={p.id} p={p} s={s}/>)}
  {s.stage==='scan'&&s.customer?.items.map((kind,i)=>!s.scanned.includes(i)&&<Stock key={i} kind={kind} index={i} s={s}/>)}
  {s.stage==='cash'&&<Drawer s={s} choose={choose}/>}
  </>

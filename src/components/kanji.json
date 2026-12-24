@@ -1,0 +1,272 @@
+{
+  "readings": {
+    "半額": "はんがく",
+    "税込": "ぜいこみ",
+    "温": "あたた",
+    "営業中": "えいぎょうちゅう",
+    "閉店": "へいてん",
+    "飲料": "いんりょう",
+    "珈琲": "コーヒー",
+    "弁当": "べんとう",
+    "事務室": "じむしつ",
+    "願": "ねが",
+    "聞": "き",
+    "円": "えん",
+    "明": "めい",
+    "日": "ひ",
+    "月": "つき",
+    "袋": "ふくろ",
+    "箸": "はし",
+    "支払": "しはら",
+    "客": "きゃく",
+    "様": "さま",
+    "大丈夫": "だいじょうぶ"
+  },
+  "cards": {
+    "明": [
+      "メイ・ミョウ",
+      "あかるい",
+      "bright · တောက်ပ",
+      "日 sun + 月 moon light the sky",
+      "明日・説明"
+    ],
+    "日": [
+      "ニチ・ジツ",
+      "ひ",
+      "sun · နေ",
+      "日 pictures the sun",
+      "日本・休日"
+    ],
+    "月": [
+      "ゲツ・ガツ",
+      "つき",
+      "moon · လ",
+      "月 curves like a crescent",
+      "月曜・今月"
+    ],
+    "円": [
+      "エン",
+      "まるい",
+      "yen · ယန်း",
+      "冂 encloses a coin",
+      "百円・円形"
+    ],
+    "半": [
+      "ハン",
+      "なかば",
+      "half · တစ်ဝက်",
+      "十 divides the shape in half",
+      "半額・半分"
+    ],
+    "額": [
+      "ガク",
+      "ひたい",
+      "amount · ပမာဏ",
+      "頁 head remembers the bill",
+      "半額・金額"
+    ],
+    "税": [
+      "ゼイ",
+      "—",
+      "tax · အခွန်",
+      "禾 grain paid as tax",
+      "税込・税金"
+    ],
+    "込": [
+      "—",
+      "こむ・こめる",
+      "include · ပါဝင်",
+      "辶 road leads 入 inside",
+      "税込・申込"
+    ],
+    "温": [
+      "オン",
+      "あたたかい",
+      "warm · နွေး",
+      "氵 water warms in the sun",
+      "温度・温泉"
+    ],
+    "営": [
+      "エイ",
+      "いとなむ",
+      "operate · လုပ်ကိုင်",
+      "口 voices inside a business",
+      "営業・経営"
+    ],
+    "業": [
+      "ギョウ・ゴウ",
+      "わざ",
+      "work · အလုပ်",
+      "木 timber for a job",
+      "営業・作業"
+    ],
+    "中": [
+      "チュウ",
+      "なか",
+      "inside · အတွင်း",
+      "丨 crosses the middle",
+      "営業中・中心"
+    ],
+    "閉": [
+      "ヘイ",
+      "しめる",
+      "close · ပိတ်",
+      "門 gate bars the way",
+      "閉店・閉会"
+    ],
+    "店": [
+      "テン",
+      "みせ",
+      "shop · ဆိုင်",
+      "广 roof shelters a shop",
+      "店員・閉店"
+    ],
+    "願": [
+      "ガン",
+      "ねがう",
+      "wish · ဆန္ဒ",
+      "頁 head bows to ask",
+      "願望・願書"
+    ],
+    "聞": [
+      "ブン・モン",
+      "きく",
+      "hear · ကြား",
+      "耳 ear at the gate",
+      "新聞・見聞"
+    ],
+    "飲": [
+      "イン",
+      "のむ",
+      "drink · သောက်",
+      "欠 open mouth takes a drink",
+      "飲料・飲食"
+    ],
+    "料": [
+      "リョウ",
+      "—",
+      "material · ပစ္စည်း",
+      "米 rice measured in a scoop",
+      "材料・飲料"
+    ],
+    "珈": [
+      "カ",
+      "—",
+      "ornament · အဆင်တန်ဆာ",
+      "王 jade adds decoration",
+      "珈琲"
+    ],
+    "琲": [
+      "ハイ",
+      "—",
+      "bead string · ပုတီးတွဲ",
+      "王 jade beads resemble beans",
+      "珈琲"
+    ],
+    "弁": [
+      "ベン",
+      "—",
+      "speech · စကား",
+      "廾 hands gesture during speech",
+      "弁当・弁論"
+    ],
+    "当": [
+      "トウ",
+      "あたる",
+      "hit · ထိ",
+      "Small rays hit a target",
+      "弁当・当日"
+    ],
+    "事": [
+      "ジ",
+      "こと",
+      "matter · ကိစ္စ",
+      "A hand handles a task",
+      "仕事・事務"
+    ],
+    "務": [
+      "ム",
+      "つとめる",
+      "duty · တာဝန်",
+      "力 effort fulfills a duty",
+      "事務・勤務"
+    ],
+    "室": [
+      "シツ",
+      "むろ",
+      "room · အခန်း",
+      "宀 roof over a room",
+      "事務室・教室"
+    ],
+    "袋": [
+      "タイ",
+      "ふくろ",
+      "bag · အိတ်",
+      "衣 cloth makes a bag",
+      "袋物・紙袋"
+    ],
+    "箸": [
+      "チョ",
+      "はし",
+      "chopsticks · တူ",
+      "竹 bamboo makes chopsticks",
+      "割箸・箸箱"
+    ],
+    "払": [
+      "フツ",
+      "はらう",
+      "pay · ပေးချေ",
+      "扌 hand gives money",
+      "支払・前払"
+    ],
+    "支": [
+      "シ",
+      "ささえる",
+      "support · ထောက်ပံ့",
+      "又 hand props up a branch",
+      "支払・支店"
+    ],
+    "客": [
+      "キャク",
+      "—",
+      "guest · ဧည့်သည်",
+      "宀 roof shelters a guest",
+      "客室・接客"
+    ],
+    "様": [
+      "ヨウ",
+      "さま",
+      "honorific · လေးစားစကား",
+      "木 tree stands tall in respect",
+      "皆様・様子"
+    ],
+    "何": [
+      "カ",
+      "なに・なん",
+      "what · ဘာ",
+      "亻 person asks what",
+      "何時・何人"
+    ],
+    "大": [
+      "ダイ",
+      "おおきい",
+      "big · ကြီး",
+      "Arms spread wide",
+      "大学・大小"
+    ],
+    "丈": [
+      "ジョウ",
+      "たけ",
+      "height · အမြင့်",
+      "A hand measures height",
+      "丈夫・身丈"
+    ],
+    "夫": [
+      "フ",
+      "おっと",
+      "husband · ခင်ပွန်း",
+      "大 person with a hairpin",
+      "夫婦・丈夫"
+    ]
+  }
+}

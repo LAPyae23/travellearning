@@ -45,8 +45,11 @@ export function profile(id: string, lang: Lang) {
     streak: 0,
     lastDay: 0,
     interview: false,
+    words: {} as Record<string, number>,
+    glosses: {} as Record<string, string>,
     cards: {} as Record<string, 'Again' | 'I know it'>,
     logs: [] as {
+      hint?: 'peek'
       user_id: string
       lang: Lang
       skill: Skill
@@ -120,4 +123,42 @@ export function dailyModal(phase: Phase, prop: string) {
   if (phase === 'SLEEP_REPORT') return 'sleep'
   if (phase === 'EVENING_APARTMENT' && prop === 'TV') return 'tv'
   return prop ? 'review' : null
+}
+
+export const labMode = (lang: Lang) => (lang === 'ja' ? 'kanji' : 'flashcards')
+export function masteryOf(p: Profile, word: string): number {
+  return p.words?.[word] ?? p.mastery.Kanji / 100
+}
+export function showRuby(p: Profile, word: string, enabled = true) {
+  return enabled && p.id !== 'demo_n1' && masteryOf(p, word) < 0.7
+}
+export function gradeWord(
+  p: Profile,
+  word: string,
+  meaning: string,
+  grade: 'Again' | 'I know it' | 'peek',
+) {
+  const prior = masteryOf(p, word)
+  const known = grade === 'I know it'
+  p.words ??= {}
+  p.glosses ??= {}
+  p.words[word] = known
+    ? Math.min(1, Math.max(0.7, prior + 0.1))
+    : Math.max(0, prior - 0.05)
+  p.cards[word] = known ? grade : 'Again'
+  p.glosses[word] = meaning
+  if (grade === 'peek') {
+    p.logs.push({
+      user_id: p.id,
+      lang: 'ja',
+      skill: 'Kanji',
+      hint: 'peek',
+      correct: false,
+      retries: 0,
+      response_time_ms: 0,
+      timestamp: new Date().toISOString(),
+    })
+    if (p.logs.length > 1000) p.logs.shift()
+  }
+  save(p)
 }

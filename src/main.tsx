@@ -15,7 +15,8 @@ import {FirstPerson} from './game/FirstPerson'
 import * as T from 'three'
 import {build,type Signs,type Target} from './game/world'
 import {Shift,rate} from './game/shift'
-import {Scene,Ruby} from './game/customers'
+import {FuriganaText} from './components/FuriganaText'
+import {Scene} from './game/customers'
 import './style.css'
 import {Terminal} from './components/Terminal'
 import {licenses,packs,drills} from './ml/engine'
@@ -215,7 +216,7 @@ function Store({setLocked,focus,signage}:{signage?:Signs,setLocked:(b:boolean)=>
  <pointLight position={[-3,2.97,-3]} color="#ffd79f" intensity={9} distance={6}/>
  <pointLight position={[3,2.97,3]} color="#ffe5bc" intensity={11} distance={7}/>
  <primitive object={world.group}/>
- {s.zone<0&&<Scene s={s} choose={choose}/>}
+ {s.zone<0&&<Scene learner={student!} s={s} choose={choose}/>}
  <FirstPerson s={s} walls={world.walls} setLocked={setLocked}/>
  </>
 }
@@ -251,6 +252,7 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  const d=s.stats,walk=!career&&s.stage==='walk'&&!s.pc,cash=s.stage==='cash'
  useEffect(()=>{if(!walk)setLocked(false);if(s.stage==="summary")window.speechSynthesis?.cancel()},[walk,s.stage])
  const p=student!
+ const hudText=(text:string)=>p.lang==='ja'?<FuriganaText p={p} enabled={s.ruby} text={text}/>:text
  function jump(phase:Phase){
   document.exitPointerLock?.()
   if(phase==='SLEEP_REPORT'){
@@ -281,10 +283,10 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  <button onClick={stop}>End Shift [Enter]</button> · {s.arrivals}/10 {s.vocab.join(' ')}
  </div>}
  {walk&&<>
- <div className={style+' absolute left-4 top-4'}>{s.zone>=0?<b>{licenses[s.zone]} · T to return</b>:<><b className={s.open?'text-emerald-300':'text-orange-300'}>{s.open?sign?.open||'OPEN':sign?.closed||'CLOSED'}</b>　{s.customer?'Serve at register':s.open||s.people.length?s.queue.length+' shopping / waiting':'Flip the door sign'}<div className="text-xs mt-1">{s.rain()?"☂ Rainy day · ":""}{s.rush?"Rush hour · ":""}Closes 17:00 · [C] Camera · {s.level<=2&&!s.officeDone?"Duty at rear PC":"PC at rear desk"}</div></>}</div>
+ <div className={style+' absolute left-4 top-4'}>{s.zone>=0?<b>{licenses[s.zone]} · T to return</b>:<><b className={s.open?'text-emerald-300':'text-orange-300'}>{hudText(s.open?signage?.open||'OPEN':signage?.closed||'CLOSED')}</b>　{s.customer?'Serve at register':s.open||s.people.length?s.queue.length+' shopping / waiting':'Flip the door sign'}<div className="text-xs mt-1">{s.rain()?"☂ Rainy day · ":""}{s.rush?"Rush hour · ":""}Closes 17:00 · [C] Camera · {s.level<=2&&!s.officeDone?"Duty at rear PC":"PC at rear desk"}</div></>}</div>
  <div className={style+' absolute left-4 top-1/2 -translate-y-1/2 space-y-3'}>
- {target&&<b className="block text-emerald-300">{target.name}</b>}
- {!locked?<div><kbd>LMB</kbd>Click to look · right-drag fallback</div>:target?<><div><kbd>LMB</kbd>Interact</div><div><kbd>E</kbd>{target.name==='Register'&&s.customer?'Checkout':target.action}</div></>:<div><kbd>Mouse</kbd>Look around</div>}
+ {target&&<b className="block text-emerald-300">{hudText(target.name)}</b>}
+ {!locked?<div><kbd>LMB</kbd>Click to look · right-drag fallback</div>:target?<><div><kbd>LMB</kbd>Interact</div><div><kbd>E</kbd>{target.name==='Register'&&s.customer?'Checkout':hudText(target.action)}</div></>:<div><kbd>Mouse</kbd>Look around</div>}
  {!target&&<div><kbd>WASD / ↑↓←→</kbd>Move · E interact</div>}<div><kbd>ESC</kbd>Release mouse</div></div>
  <div className="absolute top-1/2 left-1/2 -translate-1/2 size-2 bg-white rounded-full ring-1 ring-black/60 shadow"/></>}
  {s.checkout&&!cash&&<div className={style+' kiosk absolute left-4 top-4'}>
@@ -297,10 +299,10 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  {s.stage==='reply'&&<div className="replies">
  <button onClick={voiceReply}>🎙 [V] Speak</button>
  {s.level<=3&&<div className="bg-black/50 h-2 rounded"><div className="h-full bg-orange-400 rounded" style={{width:s.seconds*5+'%'}}/></div>}
- {s.options.map((o,i)=><button key={i} lang="ja" onClick={()=>s.answer(i)}> <Ruby s={s} text={o}/></button>)}</div>}
+ {s.options.map((o,i)=><button key={i} lang="ja" onClick={()=>s.answer(i)}> <FuriganaText p={p} enabled={s.ruby} text={o}/>　↵</button>)}</div>}
  {cash&&<div className="approve"><button onClick={undo}>Undo</button> <button onClick={()=>{stack.length=0;s.change=0;s.render()}}>Reset</button><button onClick={approve}>Space • Approve change</button></div>}
  {s.lastSpeech&&<div className="absolute left-4 bottom-4 bg-slate-900 px-3 rounded">{s.lastSpeech}</div>}
- {s.note&&<div className={style+' absolute right-4 bottom-5 max-w-60'}>{s.note}</div>}
+ {s.note&&<div className={style+' absolute right-4 bottom-5 max-w-60'}>{hudText(s.note)}</div>}
  {s.stage==='summary'&&<div className="absolute inset-0 bg-black/50 grid place-items-center backdrop-blur-sm pointer-events-auto">
  <section className={style+' w-[min(420px,94vw)]'}><b className="text-amber-300">KOMOREBI　/　DAY {s.day}</b><h1 className="text-3xl font-bold my-4">Daily Statistics</h1>
  {Object.entries({'Customers served':d.served,'Sales':'¥'+d.sales,'Japanese accuracy':rate(d.right,d.replies),'Correct change':rate(d.exact,d.approvals),'XP earned':'+'+d.xp,'Coins earned':'+'+d.coins,'Store stamp':d.served?'✿ Day '+s.day:'Serve 1 customer'}).map(([k,v])=><div key={k} className="flex justify-between border-t border-white/15 py-2">{k}<b>{v}</b></div>)}

@@ -144,3 +144,18 @@ assert.equal(study.dailyModal(slept.phase,''),'sleep')
 assert.deepEqual([slept.day,slept.streak],[2,1])
 study.advanceDay(slept)
 assert.deepEqual([slept.phase,slept.day,slept.streak],['MORNING_APARTMENT',2,1])
+
+const learner = study.profile('desk-test','ja')
+learner.words.明 = .699
+assert(study.showRuby(learner,'明'))
+assert(!study.showRuby(learner,'明',false))
+assert(!study.showRuby(study.profile('demo_n1','ja'),'明'))
+learner.words.明 = .70
+assert(!study.showRuby(learner,'明'))
+study.gradeWord(learner,'明','bright','peek')
+const peeked = study.restore(learner.id,'ja')
+assert.equal(peeked.logs.at(-1).hint,'peek')
+assert.equal(peeked.cards.明,'Again')
+assert(peeked.words.明 < .70)
+for (const lang of Object.keys(study.languages))
+  assert.equal(study.labMode(lang),lang==='ja'?'kanji':'flashcards')

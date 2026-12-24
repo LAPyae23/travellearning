@@ -197,6 +197,30 @@
     {
       "text": "予約",
       "meaning": "booking"
+    },
+    {
+      "level": 5,
+      "text": "おにぎりは１００円です。しかし、いまは半額です。",
+      "keyword": "しかし",
+      "keySentence": "しかし、いまは半額です。",
+      "question": "いま、いくらですか？",
+      "choices": [
+        "１００円",
+        "５０円"
+      ],
+      "answer": "５０円",
+      "meaning": "しかし means “however”. Half of ¥100 is ¥50.",
+      "my": "သို့သော် အခု ဈေးတစ်ဝက်ဆိုတော့ ယန်း ၅၀ ပါ။",
+      "words": [
+        {
+          "text": "円",
+          "meaning": "yen"
+        },
+        {
+          "text": "半額",
+          "meaning": "half price"
+        }
+      ]
     }
   ],
   "kanjiLab": [
@@ -211,6 +235,33 @@
     {
       "text": "期限",
       "meaning": "deadline"
+    },
+    {
+      "text": "明",
+      "reading": "めい",
+      "parts": [
+        "日",
+        "月"
+      ],
+      "meaning": "bright"
+    },
+    {
+      "text": "半額",
+      "reading": "はんがく",
+      "sign": true,
+      "meaning": "half price"
+    },
+    {
+      "text": "税込",
+      "reading": "ぜいこみ",
+      "sign": true,
+      "meaning": "tax included"
+    },
+    {
+      "text": "温め",
+      "reading": "あたため",
+      "sign": true,
+      "meaning": "heating"
     }
   ],
   "tvShows": [
