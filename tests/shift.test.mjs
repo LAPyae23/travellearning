@@ -1,4 +1,4 @@
-import {Shift,rate,money} from './shift.ts'
+import {Shift,rate,money} from '../src/game/shift.ts'
 import assert from 'node:assert/strict'
 for(let level=1;level<=5;level++){
  const s=new Shift()

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import {place,predict,clusters,transition,mastery,recommend} from './engine.ts'
-import {Shift} from './shift.ts'
+import {place,predict,clusters,transition,mastery,recommend} from '../src/ml/engine.ts'
+import {Shift} from '../src/game/shift.ts'
 for(let i=0;i<=6;i++)assert.equal(place(Array.from({length:6},(_,j)=>+(j<i))),Math.min(5,7-i))
 const a=Array.from({length:16},(_,i)=>({level:i%2?4:5,seconds:i%2?15:2,skill:i%2,ok:!(i%2),retry:0}))
 assert.equal(transition(a,5).p,1)

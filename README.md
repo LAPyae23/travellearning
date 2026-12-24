@@ -4,7 +4,7 @@
 
 Desktop first-person Japanese practice in an original procedural konbini. Built with Vite, React, TypeScript, Three.js, React Three Fiber, drei and Tailwind.
 
-Use Node 24. Run `npm ci`, then `npm run dev`. Run `node check.mjs` for store interaction and collision tests, `node shift.test.mjs` for shift tests, and `npm run build` to produce dist. Deploy dist as static files or import this folder as a Vite project on Vercel.
+Use Node 24. Run `npm ci`, then `npm run dev`. Run `node tests/check.mjs` for store interaction and collision tests, `node tests/shift.test.mjs` for shift tests, and `npm run build` to produce dist. Deploy dist as static files or import this folder as a Vite project on Vercel.
 
 ## Play a shift
 

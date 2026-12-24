@@ -3,12 +3,12 @@ import {createRoot} from 'react-dom/client'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {PointerLockControls} from '@react-three/drei'
 import * as T from 'three'
-import {build,blocked,type Target} from './world'
-import {Shift,rate} from './shift'
-import {Scene,Ruby} from './customers'
+import {build,blocked,type Target} from './game/world'
+import {Shift,rate} from './game/shift'
+import {Scene,Ruby} from './game/customers'
 import './style.css'
-import {Terminal} from './Terminal'
-import {licenses,packs,drills} from './engine'
+import {Terminal} from './components/Terminal'
+import {licenses,packs,drills} from './ml/engine'
 
 const s=new Shift(),stack:number[]=[]
 s.load()

@@ -1,4 +1,4 @@
-import type {Log} from "./engine"
+import type {Log} from "../ml/engine"
 export const goods=['おにぎり','ラーメン','抹茶','お弁当']
 export const prices=[150,240,180,520]
 export const money=[1000,500,100,50,10,1]

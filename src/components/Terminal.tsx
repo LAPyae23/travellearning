@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react'
-import {Shift} from './shift'
-import {clusters,coin,cost,drills,licenses,mastery,packs,place,predict,recommend,transition} from './engine'
+import {Shift} from '../game/shift'
+import {clusters,coin,cost,drills,licenses,mastery,packs,place,predict,recommend,transition} from '../ml/engine'
 const test=[
  ['「水」を読みましょう。','みず','ひ','き'],
  ['お弁当は三百円です。','¥300','¥3,000','¥30'],
