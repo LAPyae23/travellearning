@@ -37,3 +37,15 @@ for(let k=0;k<3;k++)for(let i=0;i<5;i++){
  assert.equal((hit.object.userData.hit??hit.object.userData.targets[hit.instanceId]).name,'Practice '+(i+3+k*5))
 }
 console.log('Three travel counters and five shelves passed')
+
+import {workplaceSpawn,workplaceWalls} from '../src/game/world.ts'
+for(const level of [5,4,3,2,1]){
+ const spawn=workplaceSpawn(level),layout=level===5?walls:workplaceWalls(level)
+ assert(!blocked(spawn.x,spawn.z,layout))
+ assert(!blocked(spawn.x,spawn.z-.3,layout))
+ if(level!==5){
+  assert(blocked(0,-.4,layout))
+  assert(blocked(-3,-2,layout))
+  assert(!blocked(0,1.2,layout))
+ }
+}

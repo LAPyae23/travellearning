@@ -8,7 +8,7 @@ import {speech} from './game/avatar'
 import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
-import {PointerLockControls} from '@react-three/drei'
+import {FirstPerson} from './game/FirstPerson'
 import * as T from 'three'
 import {build,blocked,type Target} from './game/world'
 import {Shift,rate} from './game/shift'
@@ -20,7 +20,7 @@ import {licenses,packs,drills} from './ml/engine'
 const s=new Shift(),stack:number[]=[]
 s.load()
 window.addEventListener('pagehide',()=>s.save())
-const keys=new Set<string>(),ray=new T.Raycaster(),center=new T.Vector2(),dir=new T.Vector3(),right=new T.Vector3()
+const ray=new T.Raycaster(),center=new T.Vector2()
 ray.far=2.65
 let audio:AudioContext|undefined
 function sound(){
@@ -75,14 +75,12 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
   }})}
  },[store])
  const camera=useThree(st=>st.camera)
- useEffect(()=>{camera.position.set(.36,1.62,4.08);camera.rotation.set(-.145,.065,0)},[camera])
  const hit=useRef<Target|null>(null),light=useRef<T.DirectionalLight>(null!),ambient=useRef<T.HemisphereLight>(null!)
- const velocity=useRef(new T.Vector3()),desired=useMemo(()=>new T.Vector3(),[])
  const saved=useMemo(()=>new T.Object3D(),[]),view=useRef(false)
  useEffect(()=>{
   const interact=()=>{
    const t=hit.current
-   if(!document.pointerLockElement||!t||s.stage!=='walk')return
+   if(!t||s.stage!=='walk')return
    if(t.name==='Office PC'||t.name.startsWith('Practice ')){
     saved.position.copy(camera.position);saved.quaternion.copy(camera.quaternion);view.current=true
     t.parts.forEach(f=>f(false));hit.current=null;focus(null)
@@ -112,20 +110,16 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
    if(e.code==='KeyR'&&s.checkout)s.speak(s.question)
    if(e.code==='Space'){e.preventDefault();approve()}
    if(e.code==='Backspace'&&s.stage==='cash')undo()
-   if(e.code==='KeyE')interact()
-   keys.add(e.code)
   }
-  function up(e:KeyboardEvent){keys.delete(e.code)}
-  function click(e:MouseEvent){sound();if(e.button===0)interact()}
-  function reset(){keys.clear();velocity.current.set(0,0,0)}
-  window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('mousedown',click);window.addEventListener('blur',reset);document.addEventListener('pointerlockchange',reset)
-  return ()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('mousedown',click);window.removeEventListener('blur',reset);document.removeEventListener('pointerlockchange',reset)}
+  function activate(){sound();interact()}
+  window.addEventListener('keydown',down);window.addEventListener('store-interact',activate)
+  return ()=>{window.removeEventListener('keydown',down);window.removeEventListener('store-interact',activate)}
  },[])
  useFrame(({scene},delta)=>{
   const dt=Math.min(delta,.095),pos=camera.position
   if(s.note&&performance.now()>s.noteUntil){s.note='';s.render()}
   if(prev.current!==s.zone){
-   prev.current=s.zone;view.current=false;velocity.current.set(0,0,0);keys.clear()
+   prev.current=s.zone;view.current=false;
    if(s.zone>=0){pos.set(0,1.62,3.6);camera.rotation.set(-.08,0,0)}
    else{pos.set(3.53,1.62,2.84);camera.rotation.set(-.14,Math.PI,0,'YXZ')}
   }
@@ -148,15 +142,7 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
    pos.lerp(destination,f);camera.quaternion.slerp(aim.quaternion,f)
   }else if(view.current){
    pos.copy(saved.position);camera.quaternion.copy(saved.quaternion);view.current=false
-  }else if(locked){
-   camera.getWorldDirection(dir);dir.y=0;dir.normalize();right.crossVectors(dir,camera.up)
-   const key=(k:string)=>Number(keys.has('Key'+k))
-   desired.copy(dir).multiplyScalar(key('W')-key('S')).addScaledVector(right,key('D')-key('A')).normalize().multiplyScalar(3)
-   velocity.current.lerp(desired,1-Math.exp(-18*dt))
-   for(const axis of ['x','z'] as const){
-    const old=pos[axis];pos[axis]+=velocity.current[axis]*dt
-    if(blocked(pos.x,pos.z,world.walls))pos[axis]=old
-   }
+  }else{
    world.update(dt)
   }
   const a=(s.minutes/720-.5)*Math.PI,day=T.MathUtils.clamp(Math.sin(a)*1.5+.1,0,1)
@@ -165,7 +151,7 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
   ;(scene.background as T.Color).set('#1c2349').lerp(new T.Color('#91d8ff'),day)
   camera.updateMatrixWorld()
   ray.setFromCamera(center,camera)
-  const intersection=locked&&!s.checkout?ray.intersectObject(world.group,true)[0]:null
+  const intersection=!s.pc&&!s.checkout?ray.intersectObject(world.group,true)[0]:null
   const next=intersection?(intersection.object.userData.hit??intersection.object.userData.targets?.[intersection.instanceId!]??null):null
   if(next!==hit.current){hit.current?.parts.forEach(f=>f(false));next?.parts.forEach((f:(b:boolean)=>void)=>f(true));hit.current=next;focus(next)}
  })
@@ -178,7 +164,7 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
  <pointLight position={[3,2.97,3]} color="#ffe5bc" intensity={11} distance={7}/>
  <primitive object={world.group}/>
  {s.zone<0&&<Scene s={s} choose={choose}/>}
- {!s.pc&&s.stage==='walk'&&<PointerLockControls selector="canvas" onLock={()=>setLocked(true)} onUnlock={()=>setLocked(false)} minPolarAngle={.12} maxPolarAngle={3.02}/>}
+ <FirstPerson s={s} walls={world.walls} setLocked={setLocked}/>
  </>
 }
 const style='bg-slate-950/85 rounded-2xl border border-white/15 shadow-lg px-5 py-4'
@@ -205,21 +191,21 @@ function Game(){
  <React.Suspense fallback={null}>
  <CustomerAssets/>
  <Environment files="/lighting/lebombo_1k.hdr" environmentIntensity={.34}/>
- {career?<Workplace key={s.workplace+'-'+s.interviewing} s={s}/>:<><Store {...{locked,setLocked,focus}}/>{s.zone<0&&s.rain()&&<Rain/>}</>}
+ {career?<Workplace key={s.workplace+'-'+s.interviewing} s={s} setLocked={setLocked}/>:<><Store {...{locked,setLocked,focus}}/>{s.zone<0&&s.rain()&&<Rain/>}</>}
  </React.Suspense>
  </Canvas><Loading/>
- {!locked&&s.stage==='walk'&&!s.pc&&<label className="job-selector">Workplace <select value={s.workplace} onChange={e=>switchJob(Number(e.target.value))}>{[5,4,3,2,1].map(l=><option key={l} value={l}>N{l} · {jobs[l]}</option>)}</select></label>}
+ {!locked&&s.stage==='walk'&&!s.pc&&<label className="job-selector">Workplace <select value={s.workplace} onChange={e=>{const level=Number(e.target.value);e.currentTarget.blur();focus(null);switchJob(level)}}>{[5,4,3,2,1].map(l=><option key={l} value={l}>N{l} · {jobs[l]}</option>)}</select></label>}
  {s.pc&&<Terminal s={s}/>}
- <div hidden={s.pc||career} className="pointer-events-none absolute inset-0 z-10 text-sm font-medium">
+ <div hidden={s.pc} className="pointer-events-none absolute inset-0 z-10 text-sm font-medium">
  <aside className={style+' absolute right-4 top-4 min-w-52 tabular-nums'}>
  <div className="flex justify-between items-center gap-6"><b className="text-xl text-amber-300">¥{s.balance.toLocaleString()}</b>Day {s.day}　{String(Math.floor(s.minutes/60)).padStart(2,'0')}:{String(Math.floor(s.minutes%60)).padStart(2,'0')}</div>
  <div className="flex justify-between my-2 text-xs"><button disabled={!walk} onClick={changeLevel}>JLPT N{s.level} {walk?'[L]':''}</button>{s.xp} XP</div><div className="bg-white/20 rounded h-1.5"><div className="bg-emerald-400 h-full rounded transition-all" style={{width:(s.xp%100||Number(s.xp>0)*100)+'%'}}/></div></aside>
  {walk&&<>
- <div className={style+' absolute left-4 top-4'}>{s.zone>=0?<b>{licenses[s.zone]} · T to return</b>:<><b className={s.open?'text-emerald-300':'text-orange-300'}>{s.open?'OPEN':'CLOSED'}</b>　{s.customer?'Serve at register':s.open||s.people.length?s.queue.length+' shopping / waiting':'Flip the door sign'}<div className="text-xs mt-1">{s.rain()?"☂ Rainy day · ":""}{s.rush?"Rush hour · ":""}Closes 22:00 • Enter to end shift · PC at rear desk</div></>}</div>
+ <div className={style+' absolute left-4 top-4'}>{career?<b>{jobs[s.workplace]} · Shift in progress</b>:s.zone>=0?<b>{licenses[s.zone]} · T to return</b>:<><b className={s.open?'text-emerald-300':'text-orange-300'}>{s.open?'OPEN':'CLOSED'}</b>　{s.customer?'Serve at register':s.open||s.people.length?s.queue.length+' shopping / waiting':'Flip the door sign'}<div className="text-xs mt-1">{s.rain()?"☂ Rainy day · ":""}{s.rush?"Rush hour · ":""}Closes 22:00 • Enter to end shift · PC at rear desk</div></>}</div>
  <div className={style+' absolute left-4 top-1/2 -translate-y-1/2 space-y-3'}>
  {target&&<b className="block text-emerald-300">{target.name}</b>}
- {!locked?<div><kbd>LMB</kbd>Click to play</div>:target?<><div><kbd>LMB</kbd>Interact</div><div><kbd>E</kbd>{target.name==='Register'&&s.customer?'Checkout':target.action}</div></>:<div><kbd>Mouse</kbd>Look around</div>}
- {!target&&<div><kbd>WASD</kbd>Move</div>}<div><kbd>ESC</kbd>Pause</div></div>
+ {!locked?<div><kbd>LMB</kbd>Click to look · right-drag fallback</div>:target?<><div><kbd>LMB</kbd>Interact</div><div><kbd>E</kbd>{target.name==='Register'&&s.customer?'Checkout':target.action}</div></>:<div><kbd>Mouse</kbd>Look around</div>}
+ {!target&&<div><kbd>WASD / ↑↓←→</kbd>Move · E interact</div>}<div><kbd>ESC</kbd>Pause</div></div>
  <div className="absolute top-1/2 left-1/2 -translate-1/2 size-2 bg-white rounded-full ring-1 ring-black/60 shadow"/></>}
  {s.checkout&&<div className={style+' kiosk absolute left-4 top-4'}>
  <b className="text-emerald-300">{cash?'03   /   GIVE CHANGE':s.stage==='scan'?'01   /   SCAN ITEMS':'02   /   RESPOND'}</b>

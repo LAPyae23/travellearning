@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node tests/check.mjs && node tests/shift.test.mjs && node tests/engine.test.mjs",
+    "test": "node tests/check.mjs && node tests/shift.test.mjs && node tests/engine.test.mjs && node tests/ml.test.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "check": "node tests/check.mjs"

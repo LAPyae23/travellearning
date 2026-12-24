@@ -348,3 +348,23 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
 export function blocked(x:number,z:number,walls:number[][]){
  return Math.abs(x)>5.59||Math.abs(z)>4.59||walls.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)
 }
+
+export function workplaceSpawn(level:number){
+ return level===5?{x:.36,y:1.62,z:4.08,yaw:.065}:{x:0,y:1.62,z:3.35,yaw:0}
+}
+
+export function workplaceWalls(level:number){
+ const walls:number[][]=[]
+ const box=(x:number,z:number,w:number,d:number)=>walls.push([x-w/2-.24,x+w/2+.24,z-d/2-.24,z+d/2+.24])
+ box(0,-.4,4.65,1.13)
+ box(0,-1.45,.55,.4)
+ for(const x of [-3,3]){
+  box(x,-2,1.65,1)
+  if(level>=3)box(x,-1,.8,.6)
+ }
+ if(level===3)box(1.45,-2.8,2.6,.4)
+ box(2.2,-1.5,.65,.18)
+ box(-4.3,0,.16,12);box(4.3,0,.16,12)
+ box(0,-4.4,12,.16);box(0,5.4,12,.16)
+ return walls
+}
