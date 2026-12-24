@@ -1,0 +1,225 @@
+{
+  "meta": {
+    "lang": "zh",
+    "pack": "Starter Pack",
+    "day": 1
+  },
+  "signage": {
+    "open": "营业中",
+    "closed": "休息"
+  },
+  "placementTest": {
+    "N5": [
+      {
+        "text": "水",
+        "meaning": "water"
+      },
+      {
+        "text": "面包",
+        "meaning": "bread"
+      },
+      {
+        "text": "牛奶",
+        "meaning": "milk"
+      }
+    ],
+    "N4": [
+      {
+        "text": "袋子",
+        "meaning": "bag"
+      },
+      {
+        "text": "零钱",
+        "meaning": "change"
+      },
+      {
+        "text": "收据",
+        "meaning": "receipt"
+      }
+    ],
+    "N3": [
+      {
+        "text": "退货",
+        "meaning": "return"
+      },
+      {
+        "text": "配送",
+        "meaning": "delivery"
+      },
+      {
+        "text": "预订",
+        "meaning": "booking"
+      }
+    ],
+    "N2": [
+      {
+        "text": "库存",
+        "meaning": "stock"
+      },
+      {
+        "text": "折扣",
+        "meaning": "discount"
+      },
+      {
+        "text": "期限",
+        "meaning": "deadline"
+      }
+    ],
+    "N1": [
+      {
+        "text": "赔偿",
+        "meaning": "compensation"
+      },
+      {
+        "text": "退款",
+        "meaning": "refund"
+      },
+      {
+        "text": "采购",
+        "meaning": "procurement"
+      }
+    ]
+  },
+  "skipTests": {
+    "N5": [
+      {
+        "text": "面包",
+        "meaning": "bread"
+      },
+      {
+        "text": "牛奶",
+        "meaning": "milk"
+      },
+      {
+        "text": "水",
+        "meaning": "water"
+      }
+    ],
+    "N4": [
+      {
+        "text": "零钱",
+        "meaning": "change"
+      },
+      {
+        "text": "收据",
+        "meaning": "receipt"
+      },
+      {
+        "text": "袋子",
+        "meaning": "bag"
+      }
+    ],
+    "N3": [
+      {
+        "text": "配送",
+        "meaning": "delivery"
+      },
+      {
+        "text": "预订",
+        "meaning": "booking"
+      },
+      {
+        "text": "退货",
+        "meaning": "return"
+      }
+    ],
+    "N2": [
+      {
+        "text": "折扣",
+        "meaning": "discount"
+      },
+      {
+        "text": "期限",
+        "meaning": "deadline"
+      },
+      {
+        "text": "库存",
+        "meaning": "stock"
+      }
+    ],
+    "N1": [
+      {
+        "text": "退款",
+        "meaning": "refund"
+      },
+      {
+        "text": "采购",
+        "meaning": "procurement"
+      },
+      {
+        "text": "赔偿",
+        "meaning": "compensation"
+      }
+    ]
+  },
+  "apartmentVocab": [
+    {
+      "text": "水",
+      "meaning": "water"
+    },
+    {
+      "text": "面包",
+      "meaning": "bread"
+    },
+    {
+      "text": "牛奶",
+      "meaning": "milk"
+    }
+  ],
+  "konbiniScenarios": [
+    {
+      "text": "水",
+      "meaning": "water"
+    },
+    {
+      "text": "面包",
+      "meaning": "bread"
+    },
+    {
+      "text": "牛奶",
+      "meaning": "milk"
+    }
+  ],
+  "readings": [
+    {
+      "text": "水",
+      "meaning": "water"
+    },
+    {
+      "text": "面包",
+      "meaning": "bread"
+    },
+    {
+      "text": "牛奶",
+      "meaning": "milk"
+    }
+  ],
+  "kanjiLab": [
+    {
+      "text": "水",
+      "meaning": "water"
+    },
+    {
+      "text": "面包",
+      "meaning": "bread"
+    },
+    {
+      "text": "牛奶",
+      "meaning": "milk"
+    }
+  ],
+  "tvShows": [
+    {
+      "text": "水",
+      "meaning": "water"
+    },
+    {
+      "text": "面包",
+      "meaning": "bread"
+    },
+    {
+      "text": "牛奶",
+      "meaning": "milk"
+    }
+  ]
+}

@@ -41,19 +41,23 @@ export class Shift{
  rush=false
 
  pc=false;zone=-1;drill=-1;owned:number[]=[];logs:Log[]=[];width=6;audioOnly=false;listening=false;elapsed=0;tries=0;storageError=false
+ storageKey='komorebi3'
+ onRecord=(_skill:number,_ok:boolean,_seconds:number,_retries:number,_spoken:boolean)=>{}
+ onSave=()=>{}
  save(){
   if(typeof localStorage==='undefined')return
   const {owned,logs,width,level,xp,coins,balance,stamps,day,stats,serial,minutes}=this
-  try{localStorage.setItem('komorebi3',JSON.stringify({promotions:this.promotions,offered:this.offered,workplace:this.workplace,owned,logs,width,level,xp,coins,balance,stamps,day,stats,serial,minutes,ended:this.stage==='summary'}))}catch{this.storageError=true}
+  try{localStorage.setItem(this.storageKey,JSON.stringify({ruby:this.ruby,promotions:this.promotions,offered:this.offered,workplace:this.workplace,owned,logs,width,level,xp,coins,balance,stamps,day,stats,serial,minutes,ended:this.stage==='summary'}));this.onSave()}catch{this.storageError=true}
  }
  load(){
   try{
-   const data=JSON.parse(localStorage.getItem('komorebi3')||'null')
+   const data=JSON.parse(localStorage.getItem(this.storageKey)||'null')
    if(data){const {ended,...rest}=data;Object.assign(this,rest);if(ended)this.stage='summary'}
   }catch{this.storageError=true}
  }
  record(skill:number,ok:boolean){
   const speech=this.speechResult
+  this.onRecord(skill,ok,this.elapsed,this.tries,!!speech)
   if(speech)this.lastSpeech='Speaking '+Math.round(speech.accuracy*100)+'% · Confidence '+(speech.confidence===null?'unavailable':Math.round(speech.confidence*100)+'%')
   this.logs.push({level:this.level,seconds:this.elapsed,responseTimeSec:this.elapsed,retries:this.tries,retry:this.tries++,skill,ok,isCorrect:ok,score:speech?.accuracy??Number(ok),speakingAccuracy:speech?.accuracy??null,confidence:speech?.confidence??null,skillTags:[['Grammar','Vocabulary','Listening','Politeness'][skill],...(speech?['Speaking']:[])]})
   this.speechResult=null

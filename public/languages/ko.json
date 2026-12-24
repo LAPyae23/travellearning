@@ -1,0 +1,225 @@
+{
+  "meta": {
+    "lang": "ko",
+    "pack": "Starter Pack",
+    "day": 1
+  },
+  "signage": {
+    "open": "영업중",
+    "closed": "마감"
+  },
+  "placementTest": {
+    "N5": [
+      {
+        "text": "물",
+        "meaning": "water"
+      },
+      {
+        "text": "빵",
+        "meaning": "bread"
+      },
+      {
+        "text": "우유",
+        "meaning": "milk"
+      }
+    ],
+    "N4": [
+      {
+        "text": "봉투",
+        "meaning": "bag"
+      },
+      {
+        "text": "거스름돈",
+        "meaning": "change"
+      },
+      {
+        "text": "영수증",
+        "meaning": "receipt"
+      }
+    ],
+    "N3": [
+      {
+        "text": "반품",
+        "meaning": "return"
+      },
+      {
+        "text": "배달",
+        "meaning": "delivery"
+      },
+      {
+        "text": "예약",
+        "meaning": "booking"
+      }
+    ],
+    "N2": [
+      {
+        "text": "재고",
+        "meaning": "stock"
+      },
+      {
+        "text": "할인",
+        "meaning": "discount"
+      },
+      {
+        "text": "기한",
+        "meaning": "deadline"
+      }
+    ],
+    "N1": [
+      {
+        "text": "보상",
+        "meaning": "compensation"
+      },
+      {
+        "text": "환불",
+        "meaning": "refund"
+      },
+      {
+        "text": "조달",
+        "meaning": "procurement"
+      }
+    ]
+  },
+  "skipTests": {
+    "N5": [
+      {
+        "text": "빵",
+        "meaning": "bread"
+      },
+      {
+        "text": "우유",
+        "meaning": "milk"
+      },
+      {
+        "text": "물",
+        "meaning": "water"
+      }
+    ],
+    "N4": [
+      {
+        "text": "거스름돈",
+        "meaning": "change"
+      },
+      {
+        "text": "영수증",
+        "meaning": "receipt"
+      },
+      {
+        "text": "봉투",
+        "meaning": "bag"
+      }
+    ],
+    "N3": [
+      {
+        "text": "배달",
+        "meaning": "delivery"
+      },
+      {
+        "text": "예약",
+        "meaning": "booking"
+      },
+      {
+        "text": "반품",
+        "meaning": "return"
+      }
+    ],
+    "N2": [
+      {
+        "text": "할인",
+        "meaning": "discount"
+      },
+      {
+        "text": "기한",
+        "meaning": "deadline"
+      },
+      {
+        "text": "재고",
+        "meaning": "stock"
+      }
+    ],
+    "N1": [
+      {
+        "text": "환불",
+        "meaning": "refund"
+      },
+      {
+        "text": "조달",
+        "meaning": "procurement"
+      },
+      {
+        "text": "보상",
+        "meaning": "compensation"
+      }
+    ]
+  },
+  "apartmentVocab": [
+    {
+      "text": "물",
+      "meaning": "water"
+    },
+    {
+      "text": "빵",
+      "meaning": "bread"
+    },
+    {
+      "text": "우유",
+      "meaning": "milk"
+    }
+  ],
+  "konbiniScenarios": [
+    {
+      "text": "물",
+      "meaning": "water"
+    },
+    {
+      "text": "빵",
+      "meaning": "bread"
+    },
+    {
+      "text": "우유",
+      "meaning": "milk"
+    }
+  ],
+  "readings": [
+    {
+      "text": "물",
+      "meaning": "water"
+    },
+    {
+      "text": "빵",
+      "meaning": "bread"
+    },
+    {
+      "text": "우유",
+      "meaning": "milk"
+    }
+  ],
+  "kanjiLab": [
+    {
+      "text": "물",
+      "meaning": "water"
+    },
+    {
+      "text": "빵",
+      "meaning": "bread"
+    },
+    {
+      "text": "우유",
+      "meaning": "milk"
+    }
+  ],
+  "tvShows": [
+    {
+      "text": "물",
+      "meaning": "water"
+    },
+    {
+      "text": "빵",
+      "meaning": "bread"
+    },
+    {
+      "text": "우유",
+      "meaning": "milk"
+    }
+  ]
+}

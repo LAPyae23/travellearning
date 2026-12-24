@@ -1,3 +1,5 @@
+import {AuthScreen} from './components/AuthScreen'
+import {key,record,save,type Profile} from './services/storageService'
 import {jobs} from './game/career'
 import {Interview,Rain,eligible} from './game/Workplace'
 import {Microphone} from './components/Microphone'
@@ -18,8 +20,27 @@ import {Terminal} from './components/Terminal'
 import {licenses,packs,drills} from './ml/engine'
 
 const s=new Shift(),stack:number[]=[]
-s.load()
-window.addEventListener('pagehide',()=>s.save())
+let student:Profile|undefined
+function start(p:Profile){
+ student=p
+ s.storageKey=key(p.id)+':shift'
+ s.day=p.day
+ s.level=s.workplace=p.level
+ s.ruby=p.level!==1
+ s.load()
+ s.onRecord=(skill,ok,seconds,retries,spoken)=>record(p,spoken?'Speaking':skill===2?'Listening':skill===1?'Vocab':'Reading',ok,seconds*1000,retries,'ja')
+ s.onSave=()=>{
+ const changed=p.level!==s.level
+ p.day=s.day;p.level=s.level;save(p)
+ if(changed)window.dispatchEvent(new Event('rank-change'))
+ }
+ window.addEventListener('pagehide',()=>{if(localStorage.getItem(key(p.id)))s.save()})
+ s.save()
+}
+function rank(n:number){
+ s.workplace=s.level=n
+ s.interviewing=false;s.ruby=n!==1;s.hints=1;s.lastSpeech='';s.save();s.render()
+}
 const ray=new T.Raycaster(),center=new T.Vector2()
 ray.far=2.65
 let audio:AudioContext|undefined
@@ -49,8 +70,7 @@ s.speak=text=>{
 }
 function changeLevel(){
  if(s.stage!=='walk'||s.interviewing)return
- s.workplace=s.level=s.level===1?5:s.level-1
- s.ruby=true;s.hints=1;s.lastSpeech='';s.save();s.render()
+ document.exitPointerLock?.();window.dispatchEvent(new Event('skip-test'))
 }
 function hints(){if(s.level>=4){s.hints=(s.hints+1)%3;s.render()}}
 function furigana(){if(s.level>=4){s.ruby=!s.ruby;s.render()}}
@@ -97,7 +117,7 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
    else s.tell(note)
   }
   function down(e:KeyboardEvent){
-   if(s.interviewing||e.repeat||s.stage==='summary')return
+   if(document.querySelector('.grove')||s.interviewing||e.repeat||s.stage==='summary')return
    if(s.pc){if(e.code==='Escape'){s.pc=false;s.drill=-1;s.render()}return}
    if(s.zone>=0&&e.code==='KeyT'){s.zone=-1;s.render();return}
    if(s.zone>=0&&e.code==='Enter')return
@@ -115,6 +135,7 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
   return ()=>{window.removeEventListener('keydown',down);window.removeEventListener('store-interact',activate)}
  },[])
  useFrame(({scene,size},delta)=>{
+  if(document.querySelector('.grove'))return
   if(s.interviewing)return
   world.display(s.total,s.paid,s.change,s.stage==='cash')
   const dt=Math.min(delta,.095),pos=camera.position
@@ -180,17 +201,18 @@ function Loading(){
  return active?<div role="status" className="absolute inset-0 z-50 grid place-items-center bg-slate-950/95 text-white"><div>Opening Komorebi　{Math.round(progress)}%<progress className="block mt-3" max={100} value={progress}/></div></div>:null
 }
 function CustomerAssets(){useGLTF('/models/customer.vrm');return null}
-function Game(){
+function Game({sign}:{sign?:{open:string,closed:string}}){
  const [locked,setLocked]=useState(false),[target,focus]=useState<Target|null>(null)
  const [,refresh]=useState(0)
  s.render=()=>refresh(n=>n+1)
  const career=s.interviewing
  const rush=useMemo(()=>(predict(s.logs,s.width)??0)>=.7,[s.logs.length,s.width]);s.rush=rush&&Math.floor(s.minutes)%60>=30
  useEffect(()=>{
-  if(!career&&s.level>1&&s.zone<0&&s.stage==='walk'&&!s.pc&&eligible(s)&&!s.offered.includes(s.level)&&!s.promotions.includes(s.level)){
+  if(!career&&s.level>1&&s.zone<0&&s.stage==='walk'&&!s.pc&&(student?.id==='demo_n2'&&s.level===2?student.interview:eligible(s))&&!s.offered.includes(s.level)&&!s.promotions.includes(s.level)){
+   if(student)student.interview=false
    s.offered.push(s.level);s.interviewing=true;s.save();document.exitPointerLock?.();s.render()
   }
- },[career,s.level,s.zone,s.stage,s.logs.length,s.pc])
+ },[career,s.level,s.zone,s.stage,s.logs.length,s.pc,student?.interview])
  const d=s.stats,walk=!career&&s.stage==='walk'&&!s.pc,cash=s.stage==='cash'
  useEffect(()=>{if(!walk)setLocked(false);if(s.stage==="summary")window.speechSynthesis?.cancel()},[walk,s.stage])
  return <div className="h-dvh w-full select-none">
@@ -208,7 +230,7 @@ function Game(){
  <div className="flex justify-between items-center gap-6"><b className="text-xl text-amber-300">¥{s.balance.toLocaleString()}</b>Day {s.day}　{String(Math.floor(s.minutes/60)).padStart(2,'0')}:{String(Math.floor(s.minutes%60)).padStart(2,'0')}</div>
  <div className="flex justify-between my-2 text-xs"><button disabled={!walk} onClick={changeLevel}>JLPT N{s.level} {jobs[s.level]} {walk?'[L]':''}</button>{s.xp} XP</div><div className="bg-white/20 rounded h-1.5"><div className="bg-emerald-400 h-full rounded transition-all" style={{width:(s.xp%100||Number(s.xp>0)*100)+'%'}}/></div></aside>
  {walk&&<>
- <div className={style+' absolute left-4 top-4'}>{s.zone>=0?<b>{licenses[s.zone]} · T to return</b>:<><b className={s.open?'text-emerald-300':'text-orange-300'}>{s.open?'OPEN':'CLOSED'}</b>　{s.customer?'Serve at register':s.open||s.people.length?s.queue.length+' shopping / waiting':'Flip the door sign'}<div className="text-xs mt-1">{s.rain()?"☂ Rainy day · ":""}{s.rush?"Rush hour · ":""}Closes 22:00 • Enter to end shift · PC at rear desk</div></>}</div>
+ <div className={style+' absolute left-4 top-4'}>{s.zone>=0?<b>{licenses[s.zone]} · T to return</b>:<><b className={s.open?'text-emerald-300':'text-orange-300'}>{s.open?sign?.open||'OPEN':sign?.closed||'CLOSED'}</b>　{s.customer?'Serve at register':s.open||s.people.length?s.queue.length+' shopping / waiting':'Flip the door sign'}<div className="text-xs mt-1">{s.rain()?"☂ Rainy day · ":""}{s.rush?"Rush hour · ":""}Closes 22:00 • Enter to end shift · PC at rear desk</div></>}</div>
  <div className={style+' absolute left-4 top-1/2 -translate-y-1/2 space-y-3'}>
  {target&&<b className="block text-emerald-300">{target.name}</b>}
  {!locked?<div><kbd>LMB</kbd>Click to look · right-drag fallback</div>:target?<><div><kbd>LMB</kbd>Interact</div><div><kbd>E</kbd>{target.name==='Register'&&s.customer?'Checkout':target.action}</div></>:<div><kbd>Mouse</kbd>Look around</div>}
@@ -234,4 +256,4 @@ function Game(){
  <button className="w-full p-3 bg-emerald-600 rounded-lg mt-3" onClick={()=>{stack.length=0;s.next()}}>Start next day →</button></section></div>}
  </div></div>
 }
-createRoot(document.querySelector('#root')!).render(<Game/>)
+createRoot(document.querySelector('#root')!).render(<AuthScreen start={start} rank={rank} game={sign=><Game sign={sign}/>}/>)

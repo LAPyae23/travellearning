@@ -1,0 +1,225 @@
+{
+  "meta": {
+    "lang": "ja",
+    "pack": "Full Pack",
+    "day": 1
+  },
+  "signage": {
+    "open": "営業中",
+    "closed": "閉店"
+  },
+  "placementTest": {
+    "N5": [
+      {
+        "text": "水",
+        "meaning": "water"
+      },
+      {
+        "text": "パン",
+        "meaning": "bread"
+      },
+      {
+        "text": "牛乳",
+        "meaning": "milk"
+      }
+    ],
+    "N4": [
+      {
+        "text": "袋",
+        "meaning": "bag"
+      },
+      {
+        "text": "釣り銭",
+        "meaning": "change"
+      },
+      {
+        "text": "領収書",
+        "meaning": "receipt"
+      }
+    ],
+    "N3": [
+      {
+        "text": "返品",
+        "meaning": "return"
+      },
+      {
+        "text": "配達",
+        "meaning": "delivery"
+      },
+      {
+        "text": "予約",
+        "meaning": "booking"
+      }
+    ],
+    "N2": [
+      {
+        "text": "在庫",
+        "meaning": "stock"
+      },
+      {
+        "text": "割引",
+        "meaning": "discount"
+      },
+      {
+        "text": "期限",
+        "meaning": "deadline"
+      }
+    ],
+    "N1": [
+      {
+        "text": "補償",
+        "meaning": "compensation"
+      },
+      {
+        "text": "払い戻し",
+        "meaning": "refund"
+      },
+      {
+        "text": "調達",
+        "meaning": "procurement"
+      }
+    ]
+  },
+  "skipTests": {
+    "N5": [
+      {
+        "text": "パン",
+        "meaning": "bread"
+      },
+      {
+        "text": "牛乳",
+        "meaning": "milk"
+      },
+      {
+        "text": "水",
+        "meaning": "water"
+      }
+    ],
+    "N4": [
+      {
+        "text": "釣り銭",
+        "meaning": "change"
+      },
+      {
+        "text": "領収書",
+        "meaning": "receipt"
+      },
+      {
+        "text": "袋",
+        "meaning": "bag"
+      }
+    ],
+    "N3": [
+      {
+        "text": "配達",
+        "meaning": "delivery"
+      },
+      {
+        "text": "予約",
+        "meaning": "booking"
+      },
+      {
+        "text": "返品",
+        "meaning": "return"
+      }
+    ],
+    "N2": [
+      {
+        "text": "割引",
+        "meaning": "discount"
+      },
+      {
+        "text": "期限",
+        "meaning": "deadline"
+      },
+      {
+        "text": "在庫",
+        "meaning": "stock"
+      }
+    ],
+    "N1": [
+      {
+        "text": "払い戻し",
+        "meaning": "refund"
+      },
+      {
+        "text": "調達",
+        "meaning": "procurement"
+      },
+      {
+        "text": "補償",
+        "meaning": "compensation"
+      }
+    ]
+  },
+  "apartmentVocab": [
+    {
+      "text": "水",
+      "meaning": "water"
+    },
+    {
+      "text": "パン",
+      "meaning": "bread"
+    },
+    {
+      "text": "牛乳",
+      "meaning": "milk"
+    }
+  ],
+  "konbiniScenarios": [
+    {
+      "text": "袋",
+      "meaning": "bag"
+    },
+    {
+      "text": "釣り銭",
+      "meaning": "change"
+    },
+    {
+      "text": "領収書",
+      "meaning": "receipt"
+    }
+  ],
+  "readings": [
+    {
+      "text": "返品",
+      "meaning": "return"
+    },
+    {
+      "text": "配達",
+      "meaning": "delivery"
+    },
+    {
+      "text": "予約",
+      "meaning": "booking"
+    }
+  ],
+  "kanjiLab": [
+    {
+      "text": "在庫",
+      "meaning": "stock"
+    },
+    {
+      "text": "割引",
+      "meaning": "discount"
+    },
+    {
+      "text": "期限",
+      "meaning": "deadline"
+    }
+  ],
+  "tvShows": [
+    {
+      "text": "補償",
+      "meaning": "compensation"
+    },
+    {
+      "text": "払い戻し",
+      "meaning": "refund"
+    },
+    {
+      "text": "調達",
+      "meaning": "procurement"
+    }
+  ]
+}

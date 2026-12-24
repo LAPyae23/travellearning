@@ -1,0 +1,225 @@
+{
+  "meta": {
+    "lang": "fr",
+    "pack": "Starter Pack",
+    "day": 1
+  },
+  "signage": {
+    "open": "Ouvert",
+    "closed": "Fermé"
+  },
+  "placementTest": {
+    "N5": [
+      {
+        "text": "eau",
+        "meaning": "water"
+      },
+      {
+        "text": "pain",
+        "meaning": "bread"
+      },
+      {
+        "text": "lait",
+        "meaning": "milk"
+      }
+    ],
+    "N4": [
+      {
+        "text": "sac",
+        "meaning": "bag"
+      },
+      {
+        "text": "monnaie",
+        "meaning": "change"
+      },
+      {
+        "text": "reçu",
+        "meaning": "receipt"
+      }
+    ],
+    "N3": [
+      {
+        "text": "retour",
+        "meaning": "return"
+      },
+      {
+        "text": "livraison",
+        "meaning": "delivery"
+      },
+      {
+        "text": "réservation",
+        "meaning": "booking"
+      }
+    ],
+    "N2": [
+      {
+        "text": "stock",
+        "meaning": "stock"
+      },
+      {
+        "text": "remise",
+        "meaning": "discount"
+      },
+      {
+        "text": "échéance",
+        "meaning": "deadline"
+      }
+    ],
+    "N1": [
+      {
+        "text": "indemnisation",
+        "meaning": "compensation"
+      },
+      {
+        "text": "remboursement",
+        "meaning": "refund"
+      },
+      {
+        "text": "approvisionnement",
+        "meaning": "procurement"
+      }
+    ]
+  },
+  "skipTests": {
+    "N5": [
+      {
+        "text": "pain",
+        "meaning": "bread"
+      },
+      {
+        "text": "lait",
+        "meaning": "milk"
+      },
+      {
+        "text": "eau",
+        "meaning": "water"
+      }
+    ],
+    "N4": [
+      {
+        "text": "monnaie",
+        "meaning": "change"
+      },
+      {
+        "text": "reçu",
+        "meaning": "receipt"
+      },
+      {
+        "text": "sac",
+        "meaning": "bag"
+      }
+    ],
+    "N3": [
+      {
+        "text": "livraison",
+        "meaning": "delivery"
+      },
+      {
+        "text": "réservation",
+        "meaning": "booking"
+      },
+      {
+        "text": "retour",
+        "meaning": "return"
+      }
+    ],
+    "N2": [
+      {
+        "text": "remise",
+        "meaning": "discount"
+      },
+      {
+        "text": "échéance",
+        "meaning": "deadline"
+      },
+      {
+        "text": "stock",
+        "meaning": "stock"
+      }
+    ],
+    "N1": [
+      {
+        "text": "remboursement",
+        "meaning": "refund"
+      },
+      {
+        "text": "approvisionnement",
+        "meaning": "procurement"
+      },
+      {
+        "text": "indemnisation",
+        "meaning": "compensation"
+      }
+    ]
+  },
+  "apartmentVocab": [
+    {
+      "text": "eau",
+      "meaning": "water"
+    },
+    {
+      "text": "pain",
+      "meaning": "bread"
+    },
+    {
+      "text": "lait",
+      "meaning": "milk"
+    }
+  ],
+  "konbiniScenarios": [
+    {
+      "text": "eau",
+      "meaning": "water"
+    },
+    {
+      "text": "pain",
+      "meaning": "bread"
+    },
+    {
+      "text": "lait",
+      "meaning": "milk"
+    }
+  ],
+  "readings": [
+    {
+      "text": "eau",
+      "meaning": "water"
+    },
+    {
+      "text": "pain",
+      "meaning": "bread"
+    },
+    {
+      "text": "lait",
+      "meaning": "milk"
+    }
+  ],
+  "kanjiLab": [
+    {
+      "text": "eau",
+      "meaning": "water"
+    },
+    {
+      "text": "pain",
+      "meaning": "bread"
+    },
+    {
+      "text": "lait",
+      "meaning": "milk"
+    }
+  ],
+  "tvShows": [
+    {
+      "text": "eau",
+      "meaning": "water"
+    },
+    {
+      "text": "pain",
+      "meaning": "bread"
+    },
+    {
+      "text": "lait",
+      "meaning": "milk"
+    }
+  ]
+}

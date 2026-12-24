@@ -1,0 +1,225 @@
+{
+  "meta": {
+    "lang": "en",
+    "pack": "Full Pack",
+    "day": 1
+  },
+  "signage": {
+    "open": "Open",
+    "closed": "Closed"
+  },
+  "placementTest": {
+    "N5": [
+      {
+        "text": "water",
+        "meaning": "💧"
+      },
+      {
+        "text": "bread",
+        "meaning": "🍞"
+      },
+      {
+        "text": "milk",
+        "meaning": "🥛"
+      }
+    ],
+    "N4": [
+      {
+        "text": "bag",
+        "meaning": "sack"
+      },
+      {
+        "text": "change",
+        "meaning": "coins"
+      },
+      {
+        "text": "receipt",
+        "meaning": "proof of purchase"
+      }
+    ],
+    "N3": [
+      {
+        "text": "return",
+        "meaning": "send back"
+      },
+      {
+        "text": "delivery",
+        "meaning": "shipment"
+      },
+      {
+        "text": "booking",
+        "meaning": "reservation"
+      }
+    ],
+    "N2": [
+      {
+        "text": "stock",
+        "meaning": "inventory"
+      },
+      {
+        "text": "discount",
+        "meaning": "reduction"
+      },
+      {
+        "text": "deadline",
+        "meaning": "due date"
+      }
+    ],
+    "N1": [
+      {
+        "text": "compensation",
+        "meaning": "recompense"
+      },
+      {
+        "text": "refund",
+        "meaning": "money back"
+      },
+      {
+        "text": "procurement",
+        "meaning": "sourcing"
+      }
+    ]
+  },
+  "skipTests": {
+    "N5": [
+      {
+        "text": "bread",
+        "meaning": "🍞"
+      },
+      {
+        "text": "milk",
+        "meaning": "🥛"
+      },
+      {
+        "text": "water",
+        "meaning": "💧"
+      }
+    ],
+    "N4": [
+      {
+        "text": "change",
+        "meaning": "coins"
+      },
+      {
+        "text": "receipt",
+        "meaning": "proof of purchase"
+      },
+      {
+        "text": "bag",
+        "meaning": "sack"
+      }
+    ],
+    "N3": [
+      {
+        "text": "delivery",
+        "meaning": "shipment"
+      },
+      {
+        "text": "booking",
+        "meaning": "reservation"
+      },
+      {
+        "text": "return",
+        "meaning": "send back"
+      }
+    ],
+    "N2": [
+      {
+        "text": "discount",
+        "meaning": "reduction"
+      },
+      {
+        "text": "deadline",
+        "meaning": "due date"
+      },
+      {
+        "text": "stock",
+        "meaning": "inventory"
+      }
+    ],
+    "N1": [
+      {
+        "text": "refund",
+        "meaning": "money back"
+      },
+      {
+        "text": "procurement",
+        "meaning": "sourcing"
+      },
+      {
+        "text": "compensation",
+        "meaning": "recompense"
+      }
+    ]
+  },
+  "apartmentVocab": [
+    {
+      "text": "water",
+      "meaning": "💧"
+    },
+    {
+      "text": "bread",
+      "meaning": "🍞"
+    },
+    {
+      "text": "milk",
+      "meaning": "🥛"
+    }
+  ],
+  "konbiniScenarios": [
+    {
+      "text": "bag",
+      "meaning": "sack"
+    },
+    {
+      "text": "change",
+      "meaning": "coins"
+    },
+    {
+      "text": "receipt",
+      "meaning": "proof of purchase"
+    }
+  ],
+  "readings": [
+    {
+      "text": "return",
+      "meaning": "send back"
+    },
+    {
+      "text": "delivery",
+      "meaning": "shipment"
+    },
+    {
+      "text": "booking",
+      "meaning": "reservation"
+    }
+  ],
+  "kanjiLab": [
+    {
+      "text": "stock",
+      "meaning": "inventory"
+    },
+    {
+      "text": "discount",
+      "meaning": "reduction"
+    },
+    {
+      "text": "deadline",
+      "meaning": "due date"
+    }
+  ],
+  "tvShows": [
+    {
+      "text": "compensation",
+      "meaning": "recompense"
+    },
+    {
+      "text": "refund",
+      "meaning": "money back"
+    },
+    {
+      "text": "procurement",
+      "meaning": "sourcing"
+    }
+  ]
+}

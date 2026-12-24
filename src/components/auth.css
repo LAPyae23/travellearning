@@ -1,0 +1,83 @@
+.grove {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 22% 0%, #547665, #123832 54%, #08241f);
+  z-index: 90;
+  color: white;
+}
+.study {
+  background: #102e29fa;
+  color: #f6f3df;
+  border: 1px solid #ffffff38;
+  border-radius: 20px;
+  padding: 28px;
+  width: min(400px, 94vw);
+  box-shadow: 0 18px 54px #001c1944;
+  font: 15px/1.55 system-ui;
+  max-height: 90vh;
+  overflow: auto;
+  pointer-events: auto;
+}
+.study h2 {
+  font: bold 32px/1.6 Georgia;
+  letter-spacing: 0.06em;
+  margin: 10px 0;
+}
+.study small,
+.study summary {
+  color: #ffdb86;
+}
+.study :is(button, select, input),
+.grove > button {
+  background: #265149;
+  color: white;
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin: 4px 3px;
+  cursor: pointer;
+  border: 1px solid #ffffff20;
+}
+.study input,
+.study .choice,
+.study progress {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  accent-color: #7ce2ac;
+}
+.study button:hover,
+.study form button,
+.grove form button:first-of-type {
+  background: #a4efbf;
+  color: #123832;
+}
+.viva {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: auto;
+  padding: 14px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.toolbar {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  width: max-content;
+  max-width: 94vw;
+  padding: 4px 8px;
+  font-size: 12px;
+  border-radius: 14px;
+}
+.toolbar :is(select, button) {
+  padding: 5px 8px;
+}
+.toolbar section {
+  padding: 14px;
+  max-width: 480px;
+}

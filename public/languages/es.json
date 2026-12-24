@@ -1,0 +1,225 @@
+{
+  "meta": {
+    "lang": "es",
+    "pack": "Starter Pack",
+    "day": 1
+  },
+  "signage": {
+    "open": "Abierto",
+    "closed": "Cerrado"
+  },
+  "placementTest": {
+    "N5": [
+      {
+        "text": "agua",
+        "meaning": "water"
+      },
+      {
+        "text": "pan",
+        "meaning": "bread"
+      },
+      {
+        "text": "leche",
+        "meaning": "milk"
+      }
+    ],
+    "N4": [
+      {
+        "text": "bolsa",
+        "meaning": "bag"
+      },
+      {
+        "text": "cambio",
+        "meaning": "change"
+      },
+      {
+        "text": "recibo",
+        "meaning": "receipt"
+      }
+    ],
+    "N3": [
+      {
+        "text": "devolución",
+        "meaning": "return"
+      },
+      {
+        "text": "entrega",
+        "meaning": "delivery"
+      },
+      {
+        "text": "reserva",
+        "meaning": "booking"
+      }
+    ],
+    "N2": [
+      {
+        "text": "inventario",
+        "meaning": "stock"
+      },
+      {
+        "text": "descuento",
+        "meaning": "discount"
+      },
+      {
+        "text": "plazo",
+        "meaning": "deadline"
+      }
+    ],
+    "N1": [
+      {
+        "text": "compensación",
+        "meaning": "compensation"
+      },
+      {
+        "text": "reembolso",
+        "meaning": "refund"
+      },
+      {
+        "text": "abastecimiento",
+        "meaning": "procurement"
+      }
+    ]
+  },
+  "skipTests": {
+    "N5": [
+      {
+        "text": "pan",
+        "meaning": "bread"
+      },
+      {
+        "text": "leche",
+        "meaning": "milk"
+      },
+      {
+        "text": "agua",
+        "meaning": "water"
+      }
+    ],
+    "N4": [
+      {
+        "text": "cambio",
+        "meaning": "change"
+      },
+      {
+        "text": "recibo",
+        "meaning": "receipt"
+      },
+      {
+        "text": "bolsa",
+        "meaning": "bag"
+      }
+    ],
+    "N3": [
+      {
+        "text": "entrega",
+        "meaning": "delivery"
+      },
+      {
+        "text": "reserva",
+        "meaning": "booking"
+      },
+      {
+        "text": "devolución",
+        "meaning": "return"
+      }
+    ],
+    "N2": [
+      {
+        "text": "descuento",
+        "meaning": "discount"
+      },
+      {
+        "text": "plazo",
+        "meaning": "deadline"
+      },
+      {
+        "text": "inventario",
+        "meaning": "stock"
+      }
+    ],
+    "N1": [
+      {
+        "text": "reembolso",
+        "meaning": "refund"
+      },
+      {
+        "text": "abastecimiento",
+        "meaning": "procurement"
+      },
+      {
+        "text": "compensación",
+        "meaning": "compensation"
+      }
+    ]
+  },
+  "apartmentVocab": [
+    {
+      "text": "agua",
+      "meaning": "water"
+    },
+    {
+      "text": "pan",
+      "meaning": "bread"
+    },
+    {
+      "text": "leche",
+      "meaning": "milk"
+    }
+  ],
+  "konbiniScenarios": [
+    {
+      "text": "agua",
+      "meaning": "water"
+    },
+    {
+      "text": "pan",
+      "meaning": "bread"
+    },
+    {
+      "text": "leche",
+      "meaning": "milk"
+    }
+  ],
+  "readings": [
+    {
+      "text": "agua",
+      "meaning": "water"
+    },
+    {
+      "text": "pan",
+      "meaning": "bread"
+    },
+    {
+      "text": "leche",
+      "meaning": "milk"
+    }
+  ],
+  "kanjiLab": [
+    {
+      "text": "agua",
+      "meaning": "water"
+    },
+    {
+      "text": "pan",
+      "meaning": "bread"
+    },
+    {
+      "text": "leche",
+      "meaning": "milk"
+    }
+  ],
+  "tvShows": [
+    {
+      "text": "agua",
+      "meaning": "water"
+    },
+    {
+      "text": "pan",
+      "meaning": "bread"
+    },
+    {
+      "text": "leche",
+      "meaning": "milk"
+    }
+  ]
+}

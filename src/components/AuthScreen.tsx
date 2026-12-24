@@ -1,0 +1,296 @@
+import React, { useEffect, useState } from 'react'
+import { authenticate, logout, type Account } from '../services/authService'
+import {
+  key,
+  languages,
+  seeds,
+  ranks,
+  save,
+  restore,
+  record,
+  skills,
+  type Lang,
+  type Profile,
+} from '../services/storageService'
+import { PlacementModal, type Pack } from './PlacementModal'
+import { speak } from '../services/speechService'
+import './auth.css'
+
+const roles = ['', '店長', '副店長', 'シフトリーダー', 'バイト', '新人バイト']
+export function AuthScreen({
+  start,
+  rank,
+  game,
+}: {
+  start: (p: Profile) => void
+  rank: (n: number) => void
+  game: (sign?: Pack['signage']) => React.ReactNode
+}) {
+  const [account, login] = useState<Account>()
+  const [p, user] = useState<Profile>()
+  const [chosen, choose] = useState(false)
+  const [lang, select] = useState<Lang>('ja')
+  const [pack, load] = useState<Pack>()
+  const [error, warn] = useState('')
+  const [busy, wait] = useState(false)
+  const [menu, open] = useState(false)
+  const [skip, test] = useState(false)
+  const [, refresh] = useState(0)
+  const [since, time] = useState(Date.now())
+  const update = () => refresh((n) => n + 1)
+  useEffect(() => {
+    let active = true
+    load(undefined)
+    const cache = 'pack:' + lang
+    fetch('/languages/' + lang + '.json')
+      .then((r) => r.json())
+      .then((data) => {
+        if (active) load(data)
+        localStorage.setItem(cache, JSON.stringify(data))
+      })
+      .catch(() => {
+        if (active) {
+          const data = localStorage.getItem(cache)
+          if (data) load(JSON.parse(data))
+          else warn('Pack unavailable. Reconnect or choose another language.')
+        }
+      })
+    return () => {
+      active = false
+    }
+  }, [lang])
+  useEffect(() => {
+    const request = () => {
+      if (p && p.day && p.level > 1) test(true)
+    }
+    window.addEventListener('skip-test', request)
+    window.addEventListener('rank-change', update)
+    return () => {
+      window.removeEventListener('skip-test', request)
+      window.removeEventListener('rank-change', update)
+    }
+  }, [p])
+
+  const flags = (
+    <select
+      aria-label="Study language"
+      value={lang}
+      onChange={(e) => {
+        const l = e.target.value as Lang
+        warn('')
+        choose(true)
+        select(l)
+        if (p) {
+          p.lang = l
+          save(p)
+        }
+      }}
+    >
+      {Object.entries(languages).map(([l, label], i) => (
+        <option key={l} value={l}>
+          {label} · {i < 2 ? 'Full Pack' : 'Starter Pack'}
+        </option>
+      ))}
+    </select>
+  )
+  function enter(a: Account) {
+    const data = restore(a.id, lang)
+    if (chosen) Object.assign(data, { lang })
+    save(data)
+    if (data.day) start(data)
+    login(a)
+    user(data)
+    select(data.lang)
+    warn('')
+  }
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const fields = new FormData(e.currentTarget)
+    wait(true)
+    try {
+      enter(
+        await authenticate(
+          String(fields.get('email')),
+          String(fields.get('password')),
+          (e.nativeEvent as SubmitEvent).submitter?.id === 'register',
+        ),
+      )
+    } catch (err) {
+      warn((err as Error).message)
+    } finally {
+      wait(false)
+    }
+  }
+  if (!account || !p)
+    return (
+      <main className="grove">
+        <form className="study" onSubmit={submit}>
+          <small>木漏れ日　 /　 LANGUAGE STUDIO</small>
+          <h2>KOMOREBI</h2>
+          {flags}
+          <input
+            name="email"
+            required
+            type="email"
+            placeholder="Student email"
+            aria-label="Email"
+          />
+          <input
+            name="password"
+            required
+            type="password"
+            minLength={6}
+            placeholder="Password · 6+ characters"
+            aria-label="Password"
+          />
+          <button disabled={busy}>Log in →</button>
+          <button disabled={busy} id="register">
+            Register
+          </button>
+          <p role="alert">{error}</p>
+        </form>
+        <details className="study viva">
+          <summary>Viva Quick-Login</summary>
+          {Object.entries(seeds).map(([id, value]) => (
+            <button
+              disabled={busy}
+              className="choice"
+              key={id}
+              onClick={() => enter({ id })}
+            >
+              {id}　
+              {id === 'examiner'
+                ? 'Rank controls'
+                : value
+                  ? roles[Number(id.slice(-1))] +
+                    ' · ' +
+                    value +
+                    '% ' +
+                    (value < 40
+                      ? 'Struggling'
+                      : value < 75
+                        ? 'Steady'
+                        : 'Fast-Track')
+                  : 'Day 0'}
+            </button>
+          ))}
+        </details>
+      </main>
+    )
+  function jump(n: number) {
+    if (!p) return
+    p.level = n
+    p.interview = false
+    if (!p.day) {
+      p.day = 1
+      start(p)
+    }
+    rank(n)
+    save(p)
+    test(false)
+    open(false)
+    update()
+  }
+  const leave = (remove = false) =>
+    logout(account, remove, () => {
+      localStorage.removeItem(key(account.id))
+      localStorage.removeItem(key(account.id) + ':shift')
+    }).catch((e) => warn(e.message))
+  const modal = !p.day || skip
+  return (
+    <>
+      {p.day > 0 && game(pack?.signage)}
+      <nav className="study toolbar" onKeyDown={(e) => e.stopPropagation()}>
+        {account.id === 'examiner' &&
+          ranks.map((n) => (
+            <button key={n} onClick={() => jump(n)}>
+              N{n}
+            </button>
+          ))}
+        {!modal && (
+          <button
+            onClick={() => {
+              open(!menu)
+              time(Date.now())
+            }}
+          >
+            Study · N{p.level}
+          </button>
+        )}
+        {flags}
+        {!modal && p.level > 1 && (
+          <button onClick={() => test(true)}>Skip ↑</button>
+        )}
+        {!modal && menu && (
+          <section>
+            <b>
+              {account.email || p.id} · {account.online ? 'Supabase' : 'Local'}{' '}
+              · {p.streak} day streak
+            </b>
+            <p>
+              {skills
+                .map((k) => k + ' ' + Math.round(p.mastery[k]) + '%')
+                .join(' · ')}
+            </p>
+            <h3>Kanji Lab · {pack?.meta.pack}</h3>
+            {pack?.kanjiLab.map((item) => {
+              const id = lang + ':' + item.text
+              return (
+                <div key={id}>
+                  <button onClick={() => speak(item.text, lang)}>
+                    {item.text} ▶
+                  </button>{' '}
+                  {item.meaning}
+                  {(['Again', 'I know it'] as const).map((label) => (
+                    <button
+                      key={label}
+                      onClick={() => {
+                        p.cards[id] = label
+                        record(
+                          p,
+                          'Kanji',
+                          label === 'I know it',
+                          Date.now() - since,
+                        )
+                        time(Date.now())
+                        update()
+                      }}
+                    >
+                      {p.cards[id] === label ? '✓ ' : ''}
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )
+            })}
+            <button onClick={() => leave()}>Log out</button>
+            <button
+              onClick={() => {
+                if (confirm('Delete this account and its saved progress?'))
+                  leave(true)
+              }}
+            >
+              Delete account
+            </button>
+          </section>
+        )}
+        {error && <p>{error}</p>}
+      </nav>
+      {modal && (
+        <main className="grove" onKeyDown={(e) => e.stopPropagation()}>
+          {pack ? (
+            <PlacementModal
+              key={lang}
+              p={p}
+              pack={pack}
+              finish={jump}
+              cancel={() => (skip ? test(false) : leave())}
+            />
+          ) : (
+            <button onClick={() => leave()}>Log out</button>
+          )}
+        </main>
+      )}
+    </>
+  )
+}
