@@ -82,7 +82,7 @@ export function Scene({s,choose}:{s:Shift,choose:(v:number)=>void}){
  <group position={[-4.79,0,-3.67]} rotation-y={.36}><Avatar person={clerk} shift={s}/><Printed p={[.11,1.28,.16]} value="店員" w={.17} h={.08}/></group>
  {s.people.map(p=><Customer key={p.id} p={p} s={s}/>)}
  {s.stage==='scan'&&s.customer?.items.map((kind,i)=>!s.scanned.includes(i)&&<Stock key={i} kind={kind} index={i} s={s}/>)}
- {s.stage==='cash'&&<group position={[-3.36,1.1,-2.89]}>
+ {s.stage==='cash'&&<group position={[-3.51,1.1,-2.89]}>
  <Box p={[0,0,0]} s={[1.12,.105,.68]} c="#172333"/>
  {money.map((v,i)=><Cash key={v} value={v} i={i} choose={()=>choose(v)}/>)}
  </group>}

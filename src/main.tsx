@@ -1,5 +1,5 @@
 import {jobs} from './game/career'
-import {Workplace,Rain,eligible} from './game/Workplace'
+import {Interview,Rain,eligible} from './game/Workplace'
 import {Microphone} from './components/Microphone'
 import {roleFor} from './game/avatar'
 import {predict} from './ml/engine'
@@ -47,12 +47,11 @@ s.speak=text=>{
  u.onend=()=>{if(token===speech.token)speech.customer=-1}
  speechSynthesis.speak(u)
 }
-function switchJob(level:number){
- document.exitPointerLock?.();window.speechSynthesis?.cancel()
- s.zone=-1;s.pc=false;s.stage='walk';s.open=false;s.people=[];s.spawn=0;s.interviewing=false
- s.workplace=s.level=level;s.ruby=true;s.hints=1;s.lastSpeech='';s.save();s.render()
+function changeLevel(){
+ if(s.stage!=='walk'||s.interviewing)return
+ s.workplace=s.level=s.level===1?5:s.level-1
+ s.ruby=true;s.hints=1;s.lastSpeech='';s.save();s.render()
 }
-function changeLevel(){if(s.stage==='walk')switchJob(s.workplace===1?5:s.workplace-1)}
 function hints(){if(s.level>=4){s.hints=(s.hints+1)%3;s.render()}}
 function furigana(){if(s.level>=4){s.ruby=!s.ruby;s.render()}}
 function approve(){s.approve();if(s.stage==='walk')stack.length=0}
@@ -98,7 +97,7 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
    else s.tell(note)
   }
   function down(e:KeyboardEvent){
-   if(e.repeat||s.stage==='summary')return
+   if(s.interviewing||e.repeat||s.stage==='summary')return
    if(s.pc){if(e.code==='Escape'){s.pc=false;s.drill=-1;s.render()}return}
    if(s.zone>=0&&e.code==='KeyT'){s.zone=-1;s.render();return}
    if(s.zone>=0&&e.code==='Enter')return
@@ -115,7 +114,9 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
   window.addEventListener('keydown',down);window.addEventListener('store-interact',activate)
   return ()=>{window.removeEventListener('keydown',down);window.removeEventListener('store-interact',activate)}
  },[])
- useFrame(({scene},delta)=>{
+ useFrame(({scene,size},delta)=>{
+  if(s.interviewing)return
+  world.display(s.total,s.paid,s.change,s.stage==='cash')
   const dt=Math.min(delta,.095),pos=camera.position
   if(s.note&&performance.now()>s.noteUntil){s.note='';s.render()}
   if(prev.current!==s.zone){
@@ -136,9 +137,15 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
   if(s.stage==='summary'){world.close();if(document.pointerLockElement)document.exitPointerLock();return}
   if(s.checkout){
    const cash=s.stage==='cash',f=1-Math.exp(-Math.min(delta,.5)*8)
-   destination.set(-3.36,cash?2.12:2.02,cash?-3.67:-3.77)
-   aim.rotation.set(cash?-1.37:s.stage==='reply'?-.05:-.29,Math.PI,0,'YXZ')
-   if(cash)aim.rotation.set(-.84,Math.PI,0,'YXZ')
+   if(cash){
+    // Pull back along the viewing axis on narrow screens.
+    const extra=Math.max(0,1.54*size.height/size.width-.99)
+    destination.set(-3.03,2.18+extra*.66,-3.66-extra*.75)
+    aim.rotation.set(-.78,Math.PI,0,'YXZ')
+   }else{
+    destination.set(-3.36,2.02,-3.77)
+    aim.rotation.set(s.stage==='reply'?-.05:-.29,Math.PI,0,'YXZ')
+   }
    pos.lerp(destination,f);camera.quaternion.slerp(aim.quaternion,f)
   }else if(view.current){
    pos.copy(saved.position);camera.quaternion.copy(saved.quaternion);view.current=false
@@ -177,49 +184,48 @@ function Game(){
  const [locked,setLocked]=useState(false),[target,focus]=useState<Target|null>(null)
  const [,refresh]=useState(0)
  s.render=()=>refresh(n=>n+1)
- const career=s.workplace!==5||s.interviewing
+ const career=s.interviewing
  const rush=useMemo(()=>(predict(s.logs,s.width)??0)>=.7,[s.logs.length,s.width]);s.rush=rush&&Math.floor(s.minutes)%60>=30
  useEffect(()=>{
-  if(!career&&s.stage==='walk'&&!s.pc&&eligible(s)&&!s.offered.includes(5)&&!s.promotions.includes(5)){
-   s.offered.push(5);s.interviewing=true;s.save();document.exitPointerLock?.();s.render()
+  if(!career&&s.level>1&&s.zone<0&&s.stage==='walk'&&!s.pc&&eligible(s)&&!s.offered.includes(s.level)&&!s.promotions.includes(s.level)){
+   s.offered.push(s.level);s.interviewing=true;s.save();document.exitPointerLock?.();s.render()
   }
- },[career,s.stage,s.logs.length,s.pc])
- const d=s.stats,walk=s.stage==='walk'&&!s.pc,cash=s.stage==='cash'
+ },[career,s.level,s.zone,s.stage,s.logs.length,s.pc])
+ const d=s.stats,walk=!career&&s.stage==='walk'&&!s.pc,cash=s.stage==='cash'
  useEffect(()=>{if(!walk)setLocked(false);if(s.stage==="summary")window.speechSynthesis?.cancel()},[walk,s.stage])
  return <div className="h-dvh w-full select-none">
  <Canvas shadows="soft" dpr={[1,1.5]} camera={{position:[.36,1.62,4.08],rotation:[-.145,.065,0],fov:74,near:.045,far:85}} gl={{antialias:true,powerPreference:"high-performance",toneMapping:T.ACESFilmicToneMapping}}>
  <React.Suspense fallback={null}>
  <CustomerAssets/>
  <Environment files="/lighting/lebombo_1k.hdr" environmentIntensity={.34}/>
- {career?<Workplace key={s.workplace+'-'+s.interviewing} s={s} setLocked={setLocked}/>:<><Store {...{locked,setLocked,focus}}/>{s.zone<0&&s.rain()&&<Rain/>}</>}
+ <Store {...{locked,setLocked,focus}}/>{s.zone<0&&s.rain()&&<Rain/>}
  </React.Suspense>
  </Canvas><Loading/>
- {!locked&&s.stage==='walk'&&!s.pc&&<label className="job-selector">Workplace <select value={s.workplace} onChange={e=>{const level=Number(e.target.value);e.currentTarget.blur();focus(null);switchJob(level)}}>{[5,4,3,2,1].map(l=><option key={l} value={l}>N{l} · {jobs[l]}</option>)}</select></label>}
+ {career&&<div className="absolute inset-0 z-30 bg-black/35"><Interview s={s}/></div>}
  {s.pc&&<Terminal s={s}/>}
  <div hidden={s.pc} className="pointer-events-none absolute inset-0 z-10 text-sm font-medium">
- <aside className={style+' absolute right-4 top-4 min-w-52 tabular-nums'}>
+ <aside hidden={cash} className={style+' absolute right-4 top-4 min-w-52 tabular-nums'}>
  <div className="flex justify-between items-center gap-6"><b className="text-xl text-amber-300">¥{s.balance.toLocaleString()}</b>Day {s.day}　{String(Math.floor(s.minutes/60)).padStart(2,'0')}:{String(Math.floor(s.minutes%60)).padStart(2,'0')}</div>
- <div className="flex justify-between my-2 text-xs"><button disabled={!walk} onClick={changeLevel}>JLPT N{s.level} {walk?'[L]':''}</button>{s.xp} XP</div><div className="bg-white/20 rounded h-1.5"><div className="bg-emerald-400 h-full rounded transition-all" style={{width:(s.xp%100||Number(s.xp>0)*100)+'%'}}/></div></aside>
+ <div className="flex justify-between my-2 text-xs"><button disabled={!walk} onClick={changeLevel}>JLPT N{s.level} {jobs[s.level]} {walk?'[L]':''}</button>{s.xp} XP</div><div className="bg-white/20 rounded h-1.5"><div className="bg-emerald-400 h-full rounded transition-all" style={{width:(s.xp%100||Number(s.xp>0)*100)+'%'}}/></div></aside>
  {walk&&<>
- <div className={style+' absolute left-4 top-4'}>{career?<b>{jobs[s.workplace]} · Shift in progress</b>:s.zone>=0?<b>{licenses[s.zone]} · T to return</b>:<><b className={s.open?'text-emerald-300':'text-orange-300'}>{s.open?'OPEN':'CLOSED'}</b>　{s.customer?'Serve at register':s.open||s.people.length?s.queue.length+' shopping / waiting':'Flip the door sign'}<div className="text-xs mt-1">{s.rain()?"☂ Rainy day · ":""}{s.rush?"Rush hour · ":""}Closes 22:00 • Enter to end shift · PC at rear desk</div></>}</div>
+ <div className={style+' absolute left-4 top-4'}>{s.zone>=0?<b>{licenses[s.zone]} · T to return</b>:<><b className={s.open?'text-emerald-300':'text-orange-300'}>{s.open?'OPEN':'CLOSED'}</b>　{s.customer?'Serve at register':s.open||s.people.length?s.queue.length+' shopping / waiting':'Flip the door sign'}<div className="text-xs mt-1">{s.rain()?"☂ Rainy day · ":""}{s.rush?"Rush hour · ":""}Closes 22:00 • Enter to end shift · PC at rear desk</div></>}</div>
  <div className={style+' absolute left-4 top-1/2 -translate-y-1/2 space-y-3'}>
  {target&&<b className="block text-emerald-300">{target.name}</b>}
  {!locked?<div><kbd>LMB</kbd>Click to look · right-drag fallback</div>:target?<><div><kbd>LMB</kbd>Interact</div><div><kbd>E</kbd>{target.name==='Register'&&s.customer?'Checkout':target.action}</div></>:<div><kbd>Mouse</kbd>Look around</div>}
  {!target&&<div><kbd>WASD / ↑↓←→</kbd>Move · E interact</div>}<div><kbd>ESC</kbd>Pause</div></div>
  <div className="absolute top-1/2 left-1/2 -translate-1/2 size-2 bg-white rounded-full ring-1 ring-black/60 shadow"/></>}
- {s.checkout&&<div className={style+' kiosk absolute left-4 top-4'}>
- <b className="text-emerald-300">{cash?'03   /   GIVE CHANGE':s.stage==='scan'?'01   /   SCAN ITEMS':'02   /   RESPOND'}</b>
- <div className="mt-1">{cash?'Click money in the tray':s.stage==='scan'?s.scanned.length+' / 2  ·  Click each item':'Choose a reply'}</div>
+ {s.checkout&&!cash&&<div className={style+' kiosk absolute left-4 top-4'}>
+ <b className="text-emerald-300">{s.stage==='scan'?'01   /   SCAN ITEMS':'02   /   RESPOND'}</b>
+ <div className="mt-1">{s.stage==='scan'?s.scanned.length+' / 2  ·  Click each item':'Choose a reply'}</div>
  <div className="my-1 font-bold">Total ¥{s.total}</div>
- {cash?<><div>Received ¥{s.paid}</div><div>Due ¥{s.paid-s.total}</div><div className="text-xl my-2 text-amber-300">Selected ¥{s.change}</div><button onClick={undo}>Undo</button> <button onClick={()=>{stack.length=0;s.change=0;s.render()}}>Reset</button></>:<>
  {s.listening&&<button onClick={()=>{s.listening=false;s.render()}}>Show text</button>} <button onClick={()=>s.speak(s.question)}>▶ Replay [R]</button>
- {s.level>=4&&<div><button onClick={furigana}>振り仮名 {s.ruby?'✓':'+'}</button> <button onClick={hints}>{['Hints off','English','မြန်မာ'][s.hints]} [H]</button></div>}</>}
+ {s.level>=4&&<div><button onClick={furigana}>振り仮名 {s.ruby?'✓':'+'}</button> <button onClick={hints}>{['Hints off','English','မြန်မာ'][s.hints]} [H]</button></div>}
  </div>}
  {s.stage==='reply'&&<div className="replies">
  <Microphone target={s.options[s.correct]} result={(accuracy,confidence)=>{s.speechResult={accuracy,confidence};s.answer(accuracy>=.72?s.correct:-2)}}/>
  {s.level===1&&<div className="bg-black/50 h-2 rounded"><div className="h-full bg-orange-400 rounded" style={{width:s.seconds*5+'%'}}/></div>}
  {s.options.map((o,i)=><button key={i} lang="ja" onClick={()=>s.answer(i)}> <Ruby s={s} text={o}/></button>)}</div>}
- {cash&&<button className="approve" onClick={approve}>Space　•　Approve change</button>}
+ {cash&&<div className="approve"><button onClick={undo}>Undo</button> <button onClick={()=>{stack.length=0;s.change=0;s.render()}}>Reset</button><button onClick={approve}>Space • Approve change</button></div>}
  {s.lastSpeech&&<div className="absolute left-4 bottom-4 bg-slate-900 px-3 rounded">{s.lastSpeech}</div>}
  {s.note&&<div className={style+' absolute right-4 bottom-5 max-w-60'}>{s.note}</div>}
  {s.stage==='summary'&&<div className="absolute inset-0 bg-black/50 grid place-items-center backdrop-blur-sm pointer-events-auto">

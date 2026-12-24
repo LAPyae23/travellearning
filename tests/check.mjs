@@ -2,7 +2,7 @@ import {build} from '../src/game/world.ts'
 import {Raycaster,Vector3} from 'three'
 import assert from 'node:assert/strict'
 global.document={createElement:()=>({getContext:()=>({fillRect(){},fillText(){}})})}
-const {group,walls}=build()
+const {group,walls,display}=build()
 group.updateMatrixWorld()
 function test(from,to,expected){
  let a=new Vector3(...from),d=new Vector3(...to).sub(a).normalize()
@@ -38,14 +38,20 @@ for(let k=0;k<3;k++)for(let i=0;i<5;i++){
 }
 console.log('Three travel counters and five shelves passed')
 
-import {workplaceSpawn,workplaceWalls} from '../src/game/world.ts'
-for(const level of [5,4,3,2,1]){
- const spawn=workplaceSpawn(level),layout=level===5?walls:workplaceWalls(level)
- assert(!blocked(spawn.x,spawn.z,layout))
- assert(!blocked(spawn.x,spawn.z-.3,layout))
- if(level!==5){
-  assert(blocked(0,-.4,layout))
-  assert(blocked(-3,-2,layout))
-  assert(!blocked(0,1.2,layout))
- }
-}
+import {workplaceSpawn} from '../src/game/world.ts'
+import {jobs} from '../src/game/career.ts'
+assert.deepEqual(jobs.slice(1).reverse(),['新人バイト','バイト','シフトリーダー','副店長','店長'])
+const spawn=workplaceSpawn()
+assert.deepEqual(spawn,{x:.36,y:1.62,z:4.08,yaw:.065})
+assert(!blocked(spawn.x,spawn.z,walls))
+assert(!blocked(spawn.x,spawn.z-.3,walls))
+const normal=group.getObjectByName('POS screen').getWorldDirection(new Vector3())
+assert(normal.z<-.8&&normal.y>0)
+test([-2.52,1.62,-3.6],[-2.47,1.57,-2.65],'Register')
+const texture=group.getObjectByName('POS screen').material.map
+display(730,1000,0,true)
+const version=texture.version
+display(730,1000,0,true)
+assert.equal(texture.version,version)
+display(730,1000,270,true)
+assert(texture.version>version)

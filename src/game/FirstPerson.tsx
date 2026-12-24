@@ -4,23 +4,15 @@ import * as T from 'three'
 import {blocked,workplaceSpawn} from './world'
 import type {Shift} from './shift'
 
-export function FirstPerson({s,walls,setLocked,career=false}:{s:Shift,walls:number[][],setLocked:(v:boolean)=>void,career?:boolean}){
- const {camera,gl,scene}=useThree(),canvas=gl.domElement
+export function FirstPerson({s,walls,setLocked}:{s:Shift,walls:number[][],setLocked:(v:boolean)=>void}){
+ const {camera,gl}=useThree(),canvas=gl.domElement
  const held=useRef(new Set<string>()),drag=useRef(false)
  const direction=useMemo(()=>new T.Vector3(),[]),side=useMemo(()=>new T.Vector3(),[])
- const enabled=()=>!s.pc&&s.stage==='walk'
+ const enabled=()=>!s.interviewing&&!s.pc&&s.stage==='walk'
  useEffect(()=>{
-  const spawn=workplaceSpawn(career?s.workplace===5?1:s.workplace:5)
+  const spawn=workplaceSpawn()
   camera.position.set(spawn.x,spawn.y,spawn.z);camera.rotation.set(-.12,spawn.yaw,0,'YXZ')
-  const ray=new T.Raycaster();ray.far=2.8
-  function interact(){
-   if(!career){window.dispatchEvent(new Event("store-interact"));return}
-   camera.updateMatrixWorld();ray.setFromCamera(new T.Vector2(),camera)
-   const hit=ray.intersectObjects(scene.children,true).find(h=>h.object instanceof T.Mesh&&h.object.visible)
-   for(let obj=hit?.object;obj;obj=obj.parent??undefined){
-    if(obj.userData.station){obj.userData.station();break}
-   }
-  }
+  function interact(){window.dispatchEvent(new Event("store-interact"))}
   function key(e:KeyboardEvent){
    if(!enabled()||e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement)return
    if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();held.current.add(e.code)}
@@ -53,7 +45,7 @@ export function FirstPerson({s,walls,setLocked,career=false}:{s:Shift,walls:numb
   canvas.addEventListener('pointerdown',down,opts);canvas.addEventListener('contextmenu',menu,opts)
   window.addEventListener('mousemove',move,opts);window.addEventListener('pointerup',release,opts)
   return ()=>{abort.abort();reset();setLocked(false)}
- },[camera,canvas,scene,s,career,setLocked])
+ },[camera,canvas,s,setLocked])
  useFrame((_,dt)=>{
   if(!enabled()||!held.current.size)return
   const has=(a:string,b:string)=>Number(held.current.has(a)||held.current.has(b))

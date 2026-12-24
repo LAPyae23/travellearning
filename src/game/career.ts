@@ -1,4 +1,4 @@
-export const jobs=['','Branch manager','Office staff','Hotel reception','Ramen hall','Konbini baito']
+export const jobs=['','店長','副店長','シフトリーダー','バイト','新人バイト']
 type Case={prompt:string,reply:string,wrong:string,item:number,hint?:string}
 const cases:Record<number,Case[]>={
  4:[

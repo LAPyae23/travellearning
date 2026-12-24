@@ -8,6 +8,7 @@ const rice=new T.ExtrudeGeometry(shape,{depth:1,bevelThickness:.04,bevelSize:.04
 const v=new T.Vector3()
 export function build(zone=-1,stock:string[]=[],words:string[]=[]){
  const group=new T.Group(),walls:number[][]=[],moving=new T.Group()
+ let display:(total:number,paid:number,selected:number,cash:boolean)=>void=()=>{}
  const batches=new Map<T.BufferGeometry,{matrix:T.Matrix4,color:T.Color,target?:Target}[]>()
  let base=new T.Matrix4(),target:Target|undefined
  function local(x:number,y:number,z:number,angle:number,fn:()=>void){
@@ -222,11 +223,51 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
    part(0,.48,0,3.5,.96,.91,wood)
    for(let i=-16;i<=16;i++)part(i*.1,.48,.46,.077,.93,.022,'#c98250')
    part(0,.99,0,3.67,.1,1.04,cream);label(-.71,.55,.49,1.52,.34,'木漏れ日   KOMOREBI')
-   part(.73,1.13,0,.84,.18,.53,dark)
-   part(.73,1.36,0,.1,.4,.1,dark)
-   part(.73,1.57,0,.72,.42,.08,dark)
-   label(.73,1.57,.043,.67,.37,'レジ  01    •    POS|お会計','#132f30','#79ffd0')
-   part(-.99,1.12,0,.48,.16,.42,dark);part(-.99,1.32,0,.35,.25,.26,white)
+   const pos=new T.Group()
+   pos.position.set(-2.47,1.57,-2.65)
+   pos.rotation.y=Math.PI
+   group.add(pos)
+   const casing=new T.MeshStandardMaterial({color:dark})
+   function hardware(w:number,h:number,d:number,y:number){
+    const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),casing)
+    mesh.position.y=y;mesh.userData.hit=register;pos.add(mesh)
+    return mesh
+   }
+   hardware(.84,.18,.53,-.44)
+   hardware(.1,.4,.1,-.21)
+   const bezel=hardware(.9,.59,.08,0)
+   bezel.rotation.x=-.49
+   const canvas=document.createElement('canvas')
+   canvas.width=840;canvas.height=530
+   const ctx=canvas.getContext('2d')!
+   const map=new T.CanvasTexture(canvas)
+   map.colorSpace=T.SRGBColorSpace
+   const screen=new T.Mesh(new T.PlaneGeometry(.84,.53),new T.MeshBasicMaterial({map,toneMapped:false}))
+   screen.name='POS screen';screen.position.z=.041;screen.userData.hit=register;bezel.add(screen)
+   let previous=''
+   display=(total,paid,selected,cash)=>{
+    const key=cash?[total,paid,selected].join('/'):'idle'
+    if(previous===key)return
+    previous=key
+    ctx.fillStyle='#081827';ctx.fillRect(0,0,840,530)
+    ctx.textAlign='left';ctx.font='bold 68px sans-serif';ctx.fillStyle='#6affd2'
+    ctx.fillText(cash?'03 / GIVE CHANGE':'レジ  01    •    POS',36,86)
+    if(cash){
+     const due=paid-total
+     const values=[total,paid,due,selected]
+     const labels=['Total','Received','Due','Selected']
+     ctx.font='bold 76px sans-serif'
+     labels.forEach((label,i)=>{
+      const y=193+i*100
+      ctx.fillStyle=i===3?(selected===due?'#63ffab':'#ffcb55'):'#ffffff'
+      ctx.textAlign='left';ctx.fillText(label,36,y)
+      ctx.textAlign='right';ctx.fillText('¥'+values[i],804,y)
+     })
+    }else ctx.fillText('お会計',36,310)
+    map.needsUpdate=true
+   }
+   display(0,0,0,false)
+   part(-1.22,1.12,0,.48,.16,.42,dark);part(-1.22,1.32,0,.35,.25,.26,white)
    const t=target!
    function piece(x:number,y:number,z:number,w:number,h:number,d:number,c:string){
     const mat=new T.MeshStandardMaterial({color:c}),obj=new T.Mesh(cube,mat)
@@ -342,29 +383,13 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[]){
   })
   obj.castShadow=obj.receiveShadow=!ink;group.add(obj)
  }
- return {group,walls,close:()=>{if(open)sign.userData.hit.use()},update:(dt:number)=>{moving.position.z=T.MathUtils.damp(moving.position.z,drawer?-2.05:-2.51,12,dt)}}
+ return {group,walls,display,close:()=>{if(open)sign.userData.hit.use()},update:(dt:number)=>{moving.position.z=T.MathUtils.damp(moving.position.z,drawer?-2.05:-2.51,12,dt)}}
 }
 
 export function blocked(x:number,z:number,walls:number[][]){
  return Math.abs(x)>5.59||Math.abs(z)>4.59||walls.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)
 }
 
-export function workplaceSpawn(level:number){
- return level===5?{x:.36,y:1.62,z:4.08,yaw:.065}:{x:0,y:1.62,z:3.35,yaw:0}
-}
-
-export function workplaceWalls(level:number){
- const walls:number[][]=[]
- const box=(x:number,z:number,w:number,d:number)=>walls.push([x-w/2-.24,x+w/2+.24,z-d/2-.24,z+d/2+.24])
- box(0,-.4,4.65,1.13)
- box(0,-1.45,.55,.4)
- for(const x of [-3,3]){
-  box(x,-2,1.65,1)
-  if(level>=3)box(x,-1,.8,.6)
- }
- if(level===3)box(1.45,-2.8,2.6,.4)
- box(2.2,-1.5,.65,.18)
- box(-4.3,0,.16,12);box(4.3,0,.16,12)
- box(0,-4.4,12,.16);box(0,5.4,12,.16)
- return walls
+export function workplaceSpawn(){
+ return {x:.36,y:1.62,z:4.08,yaw:.065}
 }

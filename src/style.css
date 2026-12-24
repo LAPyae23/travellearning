@@ -9,9 +9,9 @@ button:disabled{pointer-events:none}
 .hint{font-size:15px;color:#237163;margin-top:6px}
 .kiosk button{padding:5px 8px;border-radius:6px;background:#ffffff20;margin-top:6px}
 .replies,.approve{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);width:min(55%,690px);display:grid;gap:7px}
-.replies button,.approve{padding:11px 16px;font-size:clamp(15px,1.55vw,22px);background:#102137ef;border:1px solid #ffffff60;border-radius:12px;font-weight:700}
-.replies button:hover,.approve:hover{background:#087564}
-.approve{width:auto;white-space:nowrap}
+.replies button,.approve button{padding:11px 16px;font-size:clamp(15px,1.55vw,22px);background:#102137ef;border:1px solid #ffffff60;border-radius:12px;font-weight:700}
+.replies button:hover,.approve button:hover{background:#087564}
+.approve{display:flex;width:max-content;max-width:98vw}.approve button{padding:10px clamp(5px,1.5vw,16px);font-size:clamp(12px,3vw,18px)}
 @media(max-width:800px){aside,.kiosk{scale:.76;transform-origin:top left}aside{transform-origin:top right}.replies{width:76%}}
 .terminal{position:absolute;inset:7% 9%;z-index:30;border:8px solid #172328;border-radius:20px;background:radial-gradient(ellipse at 85% 105%,#faac74 0 12%,transparent 12.2%),linear-gradient(155deg,#073341,#156861 75%,#419885);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 70px #0009;animation:boot .32s .38s both;font:500 16px/1.55 system-ui;color:#f5fffb}
 @keyframes boot{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
@@ -32,8 +32,7 @@ button:disabled{pointer-events:none}
 .terminal strong,.terminal article b{color:#ffda96}
 .terminal small{color:#addace}
 .terminal .choice{width:100%;margin:8px 0;text-align:left}
-.job-selector,.career-panel{background:#102a34ed;color:#fff;border:1px solid #eabf8259;border-radius:12px;padding:10px 14px;font:500 14px/1.5 system-ui}
-.job-selector{position:absolute;z-index:22;right:16px;bottom:16px}.job-selector select{background:#183e4c;color:white;padding:6px;border-radius:6px}
+.career-panel{background:#102a34ed;color:#fff;border:1px solid #eabf8259;border-radius:12px;padding:10px 14px;font:500 14px/1.5 system-ui}
 .career-panel{pointer-events:auto;position:absolute;bottom:8%;left:3%;width:min(560px,80vw);box-shadow:0 5px 24px #0004}
 .career-panel button{background:#245260;color:white;border:1px solid #63808b;border-radius:6px;margin:3px;padding:5px 9px}.career-panel small{color:#ffe5af}.career-panel progress{display:block;width:100%}.career-panel .promotion{background:#a82e36;animation:seal .4s ease-out}@keyframes seal{from{transform:scale(1.7) rotate(-12deg)}to{transform:scale(1)}}
 .stamp-mark{display:inline-block;color:#ffadac;border:3px double currentColor;font-size:26px;letter-spacing:.12em;padding:0 7px;transform:rotate(-9deg);animation:seal .45s}
