@@ -1,3 +1,8 @@
+import {jobs} from './game/career'
+import {Workplace,Rain,eligible} from './game/Workplace'
+import {Microphone} from './components/Microphone'
+import {roleFor} from './game/avatar'
+import {predict} from './ml/engine'
 import {Environment,useGLTF,useProgress} from '@react-three/drei'
 import {speech} from './game/avatar'
 import React,{useEffect,useMemo,useRef,useState} from 'react'
@@ -32,17 +37,22 @@ s.beep=ok=>{
 s.speak=text=>{
  if(!s.voice||!window.speechSynthesis)return
  speechSynthesis.cancel()
- const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=s.level>=4?.87:1
+ const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=({grandma:.78,casual:.9,student:.98,salaryman:1.12,manager:1.05,angry:1.1})[roleFor(s.careerSpeaker>=0?s.careerSpeaker:s.customer?.id??1)]
  const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ja'))
  if(voice)u.voice=voice
  u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))s.tell('Install a Japanese system voice for audio')}
- const token=++speech.token,customer=s.checkout?s.customer?.id:text==='いらっしゃいませ！'?-2:-1
+ const token=++speech.token,customer=s.careerSpeaker>=0?s.careerSpeaker:s.checkout?s.customer?.id:text==='いらっしゃいませ！'?-2:-1
  speech.customer=-1
  u.onstart=()=>{if(token===speech.token)speech.customer=customer??-1}
  u.onend=()=>{if(token===speech.token)speech.customer=-1}
  speechSynthesis.speak(u)
 }
-function changeLevel(){if(s.stage==='walk'){s.level=s.level===1?5:s.level-1;s.render()}}
+function switchJob(level:number){
+ document.exitPointerLock?.();window.speechSynthesis?.cancel()
+ s.zone=-1;s.pc=false;s.stage='walk';s.open=false;s.people=[];s.spawn=0;s.interviewing=false
+ s.workplace=s.level=level;s.ruby=true;s.hints=1;s.lastSpeech='';s.save();s.render()
+}
+function changeLevel(){if(s.stage==='walk')switchJob(s.workplace===1?5:s.workplace-1)}
 function hints(){if(s.level>=4){s.hints=(s.hints+1)%3;s.render()}}
 function furigana(){if(s.level>=4){s.ruby=!s.ruby;s.render()}}
 function approve(){s.approve();if(s.stage==='walk')stack.length=0}
@@ -65,6 +75,7 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
   }})}
  },[store])
  const camera=useThree(st=>st.camera)
+ useEffect(()=>{camera.position.set(.36,1.62,4.08);camera.rotation.set(-.145,.065,0)},[camera])
  const hit=useRef<Target|null>(null),light=useRef<T.DirectionalLight>(null!),ambient=useRef<T.HemisphereLight>(null!)
  const velocity=useRef(new T.Vector3()),desired=useMemo(()=>new T.Vector3(),[])
  const saved=useMemo(()=>new T.Object3D(),[]),view=useRef(false)
@@ -97,7 +108,7 @@ function Store({locked,setLocked,focus}:{locked:boolean,setLocked:(b:boolean)=>v
    if(e.code==='KeyL')changeLevel()
    if(e.code==='KeyH')hints()
    if(e.code==='KeyF')furigana()
-   if(e.code==='KeyV'){s.voice=!s.voice;if(!s.voice)window.speechSynthesis?.cancel();s.render()}
+   if(e.code==='KeyV'&&s.stage!=='reply'){s.voice=!s.voice;if(!s.voice)window.speechSynthesis?.cancel();s.render()}
    if(e.code==='KeyR'&&s.checkout)s.speak(s.question)
    if(e.code==='Space'){e.preventDefault();approve()}
    if(e.code==='Backspace'&&s.stage==='cash')undo()
@@ -180,6 +191,13 @@ function Game(){
  const [locked,setLocked]=useState(false),[target,focus]=useState<Target|null>(null)
  const [,refresh]=useState(0)
  s.render=()=>refresh(n=>n+1)
+ const career=s.workplace!==5||s.interviewing
+ const rush=useMemo(()=>(predict(s.logs,s.width)??0)>=.7,[s.logs.length,s.width]);s.rush=rush&&Math.floor(s.minutes)%60>=30
+ useEffect(()=>{
+  if(!career&&s.stage==='walk'&&!s.pc&&eligible(s)&&!s.offered.includes(5)&&!s.promotions.includes(5)){
+   s.offered.push(5);s.interviewing=true;s.save();document.exitPointerLock?.();s.render()
+  }
+ },[career,s.stage,s.logs.length,s.pc])
  const d=s.stats,walk=s.stage==='walk'&&!s.pc,cash=s.stage==='cash'
  useEffect(()=>{if(!walk)setLocked(false);if(s.stage==="summary")window.speechSynthesis?.cancel()},[walk,s.stage])
  return <div className="h-dvh w-full select-none">
@@ -187,16 +205,17 @@ function Game(){
  <React.Suspense fallback={null}>
  <CustomerAssets/>
  <Environment files="/lighting/lebombo_1k.hdr" environmentIntensity={.34}/>
- <Store {...{locked,setLocked,focus}}/>
+ {career?<Workplace key={s.workplace+'-'+s.interviewing} s={s}/>:<><Store {...{locked,setLocked,focus}}/>{s.zone<0&&s.rain()&&<Rain/>}</>}
  </React.Suspense>
  </Canvas><Loading/>
+ {!locked&&s.stage==='walk'&&!s.pc&&<label className="job-selector">Workplace <select value={s.workplace} onChange={e=>switchJob(Number(e.target.value))}>{[5,4,3,2,1].map(l=><option key={l} value={l}>N{l} · {jobs[l]}</option>)}</select></label>}
  {s.pc&&<Terminal s={s}/>}
- <div hidden={s.pc} className="pointer-events-none absolute inset-0 z-10 text-sm font-medium">
+ <div hidden={s.pc||career} className="pointer-events-none absolute inset-0 z-10 text-sm font-medium">
  <aside className={style+' absolute right-4 top-4 min-w-52 tabular-nums'}>
  <div className="flex justify-between items-center gap-6"><b className="text-xl text-amber-300">¥{s.balance.toLocaleString()}</b>Day {s.day}　{String(Math.floor(s.minutes/60)).padStart(2,'0')}:{String(Math.floor(s.minutes%60)).padStart(2,'0')}</div>
  <div className="flex justify-between my-2 text-xs"><button disabled={!walk} onClick={changeLevel}>JLPT N{s.level} {walk?'[L]':''}</button>{s.xp} XP</div><div className="bg-white/20 rounded h-1.5"><div className="bg-emerald-400 h-full rounded transition-all" style={{width:(s.xp%100||Number(s.xp>0)*100)+'%'}}/></div></aside>
  {walk&&<>
- <div className={style+' absolute left-4 top-4'}>{s.zone>=0?<b>{licenses[s.zone]} · T to return</b>:<><b className={s.open?'text-emerald-300':'text-orange-300'}>{s.open?'OPEN':'CLOSED'}</b>　{s.customer?'Serve at register':s.open||s.people.length?s.queue.length+' shopping / waiting':'Flip the door sign'}<div className="text-xs mt-1">Closes 22:00 • Enter to end shift · PC at rear desk</div></>}</div>
+ <div className={style+' absolute left-4 top-4'}>{s.zone>=0?<b>{licenses[s.zone]} · T to return</b>:<><b className={s.open?'text-emerald-300':'text-orange-300'}>{s.open?'OPEN':'CLOSED'}</b>　{s.customer?'Serve at register':s.open||s.people.length?s.queue.length+' shopping / waiting':'Flip the door sign'}<div className="text-xs mt-1">{s.rain()?"☂ Rainy day · ":""}{s.rush?"Rush hour · ":""}Closes 22:00 • Enter to end shift · PC at rear desk</div></>}</div>
  <div className={style+' absolute left-4 top-1/2 -translate-y-1/2 space-y-3'}>
  {target&&<b className="block text-emerald-300">{target.name}</b>}
  {!locked?<div><kbd>LMB</kbd>Click to play</div>:target?<><div><kbd>LMB</kbd>Interact</div><div><kbd>E</kbd>{target.name==='Register'&&s.customer?'Checkout':target.action}</div></>:<div><kbd>Mouse</kbd>Look around</div>}
@@ -211,9 +230,11 @@ function Game(){
  {s.level>=4&&<div><button onClick={furigana}>振り仮名 {s.ruby?'✓':'+'}</button> <button onClick={hints}>{['Hints off','English','မြန်မာ'][s.hints]} [H]</button></div>}</>}
  </div>}
  {s.stage==='reply'&&<div className="replies">
+ <Microphone target={s.options[s.correct]} result={(accuracy,confidence)=>{s.speechResult={accuracy,confidence};s.answer(accuracy>=.72?s.correct:-2)}}/>
  {s.level===1&&<div className="bg-black/50 h-2 rounded"><div className="h-full bg-orange-400 rounded" style={{width:s.seconds*5+'%'}}/></div>}
  {s.options.map((o,i)=><button key={i} lang="ja" onClick={()=>s.answer(i)}> <Ruby s={s} text={o}/></button>)}</div>}
  {cash&&<button className="approve" onClick={approve}>Space　•　Approve change</button>}
+ {s.lastSpeech&&<div className="absolute left-4 bottom-4 bg-slate-900 px-3 rounded">{s.lastSpeech}</div>}
  {s.note&&<div className={style+' absolute right-4 bottom-5 max-w-60'}>{s.note}</div>}
  {s.stage==='summary'&&<div className="absolute inset-0 bg-black/50 grid place-items-center backdrop-blur-sm pointer-events-auto">
  <section className={style+' w-[min(420px,94vw)]'}><b className="text-amber-300">KOMOREBI　/　DAY {s.day}</b><h1 className="text-3xl font-bold my-4">Daily Statistics</h1>

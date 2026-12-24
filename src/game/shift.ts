@@ -34,11 +34,17 @@ export type Person=ReturnType<typeof shopper>
 function daily(){return {served:0,sales:0,replies:0,right:0,approvals:0,exact:0,xp:0,coins:0}}
 export const rate=(a:number,b:number)=>b?Math.round(100*a/b)+'%':'—'
 export class Shift{
+ workplace=5;interviewing=false;promotions:number[]=[];offered:number[]=[];careerSpeaker=-1
+ speechResult:{accuracy:number,confidence:number|null}|null=null
+ lastSpeech=''
+ rain(){return Math.floor(this.minutes)%60<30}
+ rush=false
+
  pc=false;zone=-1;drill=-1;owned:number[]=[];logs:Log[]=[];width=6;audioOnly=false;listening=false;elapsed=0;tries=0;storageError=false
  save(){
   if(typeof localStorage==='undefined')return
   const {owned,logs,width,level,xp,coins,balance,stamps,day,stats,serial,minutes}=this
-  try{localStorage.setItem('komorebi3',JSON.stringify({owned,logs,width,level,xp,coins,balance,stamps,day,stats,serial,minutes,ended:this.stage==='summary'}))}catch{this.storageError=true}
+  try{localStorage.setItem('komorebi3',JSON.stringify({promotions:this.promotions,offered:this.offered,workplace:this.workplace,owned,logs,width,level,xp,coins,balance,stamps,day,stats,serial,minutes,ended:this.stage==='summary'}))}catch{this.storageError=true}
  }
  load(){
   try{
@@ -47,7 +53,10 @@ export class Shift{
   }catch{this.storageError=true}
  }
  record(skill:number,ok:boolean){
-  this.logs.push({level:this.level,seconds:this.elapsed,retry:this.tries++,skill,ok})
+  const speech=this.speechResult
+  if(speech)this.lastSpeech='Speaking '+Math.round(speech.accuracy*100)+'% · Confidence '+(speech.confidence===null?'unavailable':Math.round(speech.confidence*100)+'%')
+  this.logs.push({level:this.level,seconds:this.elapsed,responseTimeSec:this.elapsed,retries:this.tries,retry:this.tries++,skill,ok,isCorrect:ok,score:speech?.accuracy??Number(ok),speakingAccuracy:speech?.accuracy??null,confidence:speech?.confidence??null,skillTags:[['Grammar','Vocabulary','Listening','Politeness'][skill],...(speech?['Speaking']:[])]})
+  this.speechResult=null
   this.elapsed=0
   if(this.logs.length>600){this.logs.shift();while(this.logs[0]?.retry)this.logs.shift()}
   this.save()
@@ -85,7 +94,7 @@ export class Shift{
   }
   this.spawn-=dt
   if(this.open&&this.spawn<=0&&this.queue.length<3&&this.people.every(p=>Math.hypot(p.x-.63,p.z+6.7)>.8)){
-   this.people.push(shopper(this.serial++));this.spawn=6;this.render()
+   const arriving=shopper(this.serial++);if(this.rain()&&arriving.id%2===0)arriving.items=[2,3];this.people.push(arriving);this.spawn=this.rush?3:6;this.render()
   }
   const q=this.queue
   for(const p of this.people){
@@ -124,6 +133,7 @@ export class Shift{
   this.listening=this.audioOnly;this.elapsed=this.tries=0;this.stage='scan';this.note='';this.change=0;this.scanned=[]
   this.total=p.items.reduce((a,i)=>a+prices[i],0);this.paid=p.id%2?5000:1000
   this.task=lesson(this.level,p.id,p.items,this.total)
+  if(this.level===5&&this.rain()&&p.id%2===0)this.task={question:'温[あたた]かいお茶[ちゃ]をください。',answers:['はい、温[あたた]かいお茶[ちゃ]ですね。','冷[つめ]たい水[みず]ですね。','袋[ふくろ]だけですね。'],en:'A hot tea, please.',my:'လက်ဖက်ရည်ပူ တစ်ခွက်ပေးပါ။'}
   this.correct=Math.floor(Math.random()*3);this.options=[...this.task.answers]
   this.options.splice(this.correct,0,this.options.shift()!)
   this.render();this.speak(this.question)

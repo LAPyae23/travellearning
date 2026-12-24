@@ -43,7 +43,7 @@ function Quiz({s}:{s:Shift}){
    s.record([3,1,0][s.drill]??1,j===0)
    if(j!==0){s.beep(false);note('Try again · '+s.tries);return}
    s.beep(true)
-  }else if(next.length===6){s.level=place(next);s.save();s.render()}
+  }else if(next.length===6){s.level=s.workplace=place(next);s.save();s.render()}
   set(next)
  }
  return <><p>{practice?msg||'Local practice':'Placement Test　/　'+(i+1)+' of 6'}</p><h2>{q[0]}</h2>
@@ -57,6 +57,7 @@ export function Terminal({s}:{s:Shift}){
  <header><button onClick={()=>open(-1)}>◈　KOMOREBI OS</button><span>N{s.level}　 ¥{s.balance.toLocaleString()}　● {s.coins}</span><button onClick={()=>leave()}>Exit　×</button></header>
  {s.storageError&&<p>Local saving unavailable.</p>}
  <main>
+ {s.drill<0&&mastery(s.logs.filter(r=>r.level===s.workplace))>=.8&&<button onClick={()=>{s.pc=false;s.interviewing=true;s.render()}}>面接 · Job interview</button>}
  {practice||app===0?<Quiz s={s}/>:app===1?<Lab s={s}/>:app===2?<><h2>Store & Japan Expansion</h2><p>Visit a counter to practice. Each pack adds three practice products beside the PC.</p>
  <div className="tiles">{[...licenses,...packs.slice(3)].map((name,i)=>{
  const owned=s.owned.includes(i),can=s.balance>=cost[i]&&s.coins>=coin[i]

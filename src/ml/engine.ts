@@ -1,5 +1,5 @@
 export const skills=['Grammar','Vocabulary','Listening','Politeness']
-export type Log={level:number,skill:number,seconds:number,retry:number,ok:boolean}
+export type Log={level:number,skill:number,seconds:number,retry:number,ok:boolean,score?:number,responseTimeSec?:number,retries?:number,skillTags?:string[],isCorrect?:boolean,speakingAccuracy?:number|null,confidence?:number|null}
 export const licenses=['Airport','Train Station','Ramen Shop']
 export const packs=['航空券','乗車券','替え玉','飲み物','お菓子','調味料','免税品','生鮮食品']
 export const cost=[3000,2500,2000,500,800,1100,1400,1700]
@@ -109,4 +109,16 @@ export function predict(data:Log[],width:number){
   })
  }
  return sigmoid(dot(z,hidden(rows.at(-1)!.v))+bias)
+}
+
+export function similarity(spoken:string,target:string){
+ const clean=(s:string)=>Array.from(s.replace(/\[[^\]]*\]/g,'').normalize('NFKC').replace(/[\p{P}\p{Z}\s]/gu,''))
+ const a=clean(spoken),b=clean(target)
+ let row=Array.from({length:b.length+1},(_,i)=>i)
+ for(const [i,c] of a.entries()){
+  const next=[i+1]
+  for(const [j,d] of b.entries())next.push(Math.min(next[j]+1,row[j+1]+1,row[j]+Number(c!==d)))
+  row=next
+ }
+ return Math.max(0,1-row[b.length]/Math.max(1,a.length,b.length))
 }

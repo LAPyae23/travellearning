@@ -85,9 +85,9 @@ export function Avatar({person:p,shift:s}:{person:Person,shift:Shift}){
   expr('blink',now>=m.blink?Math.sin(Math.PI*(now-m.blink)/.18):0)
   const talking=speech.customer===p.id&&window.speechSynthesis?.speaking
   expr('a',talking?.38+.32*Math.sin(now*19):0);expr('o',talking?.18+.14*Math.sin(now*12):0)
-  expr('joy',serving&&s.stage==='cash'||p.exit?.56:0)
+  expr('joy',serving&&s.stage==='cash'||p.exit?.56:role==='grandma'?.28:role==='student'?.22:0)
   expr('sorrow',serving&&s.stage==='reply'&&s.tries>0?.54:0)
-  expr('angry',(role==='angry'||role==='manager')&&p.ready&&!serving?.48:0)
+  expr('angry',(role==='angry'||role==='manager')&&(p.ready||s.careerSpeaker===p.id)&&!serving?.48:0)
  })
  return <primitive object={avatar.root} dispose={null}/>
 }

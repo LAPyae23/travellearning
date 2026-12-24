@@ -32,3 +32,8 @@ button:disabled{pointer-events:none}
 .terminal strong,.terminal article b{color:#ffda96}
 .terminal small{color:#addace}
 .terminal .choice{width:100%;margin:8px 0;text-align:left}
+.job-selector,.career-panel{background:#102a34ed;color:#fff;border:1px solid #eabf8259;border-radius:12px;padding:10px 14px;font:500 14px/1.5 system-ui}
+.job-selector{position:absolute;z-index:22;right:16px;bottom:16px}.job-selector select{background:#183e4c;color:white;padding:6px;border-radius:6px}
+.career-panel{pointer-events:auto;position:absolute;bottom:8%;left:3%;width:min(560px,80vw);box-shadow:0 5px 24px #0004}
+.career-panel button{background:#245260;color:white;border:1px solid #63808b;border-radius:6px;margin:3px;padding:5px 9px}.career-panel small{color:#ffe5af}.career-panel progress{display:block;width:100%}.career-panel .promotion{background:#a82e36;animation:seal .4s ease-out}@keyframes seal{from{transform:scale(1.7) rotate(-12deg)}to{transform:scale(1)}}
+.stamp-mark{display:inline-block;color:#ffadac;border:3px double currentColor;font-size:26px;letter-spacing:.12em;padding:0 7px;transform:rotate(-9deg);animation:seal .45s}
