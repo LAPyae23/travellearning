@@ -1,4 +1,5 @@
 import { skills, type Profile } from '../services/storageService'
+import { forecast } from '../ml/forecast'
 export function SleepReportModal({
   p,
   wake,
@@ -6,11 +7,10 @@ export function SleepReportModal({
   p: Profile
   wake: () => void
 }) {
+  const outlook = forecast(p)
   const weakest = skills.reduce((a, b) =>
-    p.mastery[a] <= p.mastery[b] ? a : b,
+    outlook.mastery[a] <= outlook.mastery[b] ? a : b,
   )
-  const average =
-    skills.reduce((sum, k) => sum + p.mastery[k], 0) / skills.length
   return (
     <>
       <small>
@@ -19,11 +19,7 @@ export function SleepReportModal({
       <h2>Sleep report</h2>
       <strong className="rounded-full bg-emerald-800 px-3 py-1">
         Learner cluster ·{' '}
-        {average >= 80
-          ? 'Advanced'
-          : average >= 45
-            ? 'Developing'
-            : 'Foundation'}
+        {outlook.cluster}
       </strong>
       <p>HMM mastery</p>
       {skills.map((k) => (
@@ -39,14 +35,15 @@ export function SleepReportModal({
           {k}
           <progress
             style={{ width: '100%', accentColor: '#54dfbd' }}
-            value={p.mastery[k]}
+            value={outlook.mastery[k] * 100}
             max={100}
           />
-          {Math.round(p.mastery[k])}%
+          {Math.round(outlook.mastery[k] * 100)}%
         </label>
       ))}
       <p className="text-amber-300">Weakest skill · {weakest}</p>
-      <small>Time to mastery · Forecast pending</small>
+      <p>Time to next rank · {outlook.daysToNextRank} practice days</p>
+      <small>JLPT ready (all five skills ≥ 80%) · {outlook.daysToJlptReady} practice days</small>
       <div>
         <button onClick={wake}>Wake Up Next Day</button>
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { record, type Profile } from '../services/storageService'
 import { speak } from '../services/speechService'
+import { adaptation } from '../ml/mlEngine'
 
 export function entries(value: unknown): unknown[] {
   return Array.isArray(value)
@@ -35,8 +36,8 @@ export function TvListeningModal({
   p,
   shows,
   close,
-  playbackRate = 1,
-  showSubtitles = true,
+  playbackRate,
+  showSubtitles,
 }: {
   p: Profile
   shows: unknown
@@ -44,6 +45,9 @@ export function TvListeningModal({
   playbackRate?: number
   showSubtitles?: boolean
 }) {
+  const learned = adaptation(p)
+  const rate = playbackRate ?? learned.playbackRate
+  const subtitles = showSubtitles ?? !(learned.cluster === 'Fast-Track' && learned.y_hat > 0.75)
   const list = entries(shows) as Show[]
   const show = list[p.day % list.length]
   const script = (show: Show) =>
@@ -79,7 +83,7 @@ export function TvListeningModal({
   const title = field(show, 'title', 'name') || 'Evening news'
   const [choice, set] = useState(-1)
   const start = useRef(Date.now())
-  const play = () => speak(line, p.lang, playbackRate)
+  const play = () => speak(line, p.lang, rate)
   useEffect(() => {
     if (line) play()
     return () => window.speechSynthesis?.cancel()
@@ -131,7 +135,7 @@ export function TvListeningModal({
             animation: 'broadcast 3s infinite alternate',
           }}
         />
-        {showSubtitles && <p>{line}</p>}
+        {subtitles && <p>{line}</p>}
       </div>
       {line ? (
         <>

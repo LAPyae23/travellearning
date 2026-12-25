@@ -1,5 +1,9 @@
 import {Shift,rate,money} from '../src/game/shift.ts'
 import assert from 'node:assert/strict'
+const cushioned=new Shift()
+cushioned.stage='scan';cushioned.replyCushion=5
+cushioned.scan(0);cushioned.scan(1)
+assert.equal(cushioned.seconds,25)
 for(let level=1;level<=5;level++){
  const s=new Shift()
  s.level=level;s.resetQuest()

@@ -4,6 +4,13 @@ export const prices=[150,240,180,520]
 export const money=[1000,500,100,50,10,1]
 type Task={question:string,answers:string[],en?:string,my?:string}
 type Card = [string,string,string,string]
+const burmeseHints: Record<string,string> = {
+ Checkout:'အော်ဒါတင်ခြင်း', Price:'စျေးနှုန်း', Bag:'အိတ်', Count:'အရေအတွက်', Receipt:'ပြေစာ',
+ Payment:'ငွေပေးချေခြင်း', Heat:'အပူပေးခြင်း', Change:'အမ်းငွေ', Points:'အမှတ်', Directions:'တည်နေရာ',
+ Parcel:'ပစ္စည်းပို့ခြင်း', 'Bill pay':'ဘေလ်ပေးဆောင်ခြင်း', 'Lunch rush':'အမြန်ဝန်ဆောင်မှု', Queue:'တန်းစီခြင်း',
+ Exchange:'လဲလှယ်ခြင်း', 'Junior guidance':'အလုပ်ညွှန်ကြားခြင်း', Apology:'တောင်းပန်ခြင်း',
+ 'クレーム対応':'တိုင်ကြားမှုကို ဖြေရှင်းခြင်း', '面接':'အလုပ်အင်တာဗျူး',
+}
 const cards:Record<number,Card[]>={
  5:[
   ['Checkout','{item}もお願いします。','はい、{item}ですね。','取り消しますね。'],
@@ -87,7 +94,7 @@ export function duty(level:number,index:number,item:string,total:number,paid:num
  const [title,q,a,b]=cards[level][index]
  const slots={item,total:String(total),paid:String(paid),change:String(paid-total),wrong:String(level===5?total+100:paid-total+100),
  reason:index<5?'包装が破れています':'中身が違います',time:index<5?'10時':'14時'}
- return {en:title,question:swap(q,slots),
+ return {en:title,my:burmeseHints[title.split(' · ')[0]] ?? 'ဖောက်သည်နှင့် စကားပြောပါ',question:swap(q,slots),
  answers:[swap(a,slots),swap(b,slots),'こちらは駐車場です。']}
 }
 export const shiftMinutes=(seconds:number,start=540)=>Math.min(17*60,start+seconds*480/210)
@@ -241,6 +248,8 @@ export class Shift{
  vocab:string[]=[]
  player={...shopper(1),id:-3,x:.36,z:4.08,walking:false}
  third=true;subtitles=true
+ replyCushion=0
+ shoplifterBoost=false
  drawer:number[]=[]
  officeDone=false
  bonk(){
@@ -321,7 +330,7 @@ export class Shift{
    this.theft.tick(dt)
    if(this.theft.phase==='gone')this.theft=this.nextDuty==='catch'?new Theft():undefined
    if(this.theft?.phase!==phase)this.render()
-  }else if(this.examiner&&this.open&&this.stage==='walk'&&!this.pc&&!this.interviewing&&(this.alarm-=dt)<=0){
+  }else if(this.examiner&&this.open&&this.stage==='walk'&&!this.pc&&!this.interviewing&&(this.alarm-=dt*(this.shoplifterBoost?1.5:1))<=0){
    this.theft=new Theft();this.alarm=42+Math.random()*38;this.render()
   }
   if(this.minutes>=17*60&&this.canEnd&&!this.checkout&&!this.dialogue){this.minutes=17*60;this.end();return}
@@ -392,12 +401,12 @@ export class Shift{
  scan(i:number){
   if(this.stage!=='scan'||this.scanned.includes(i)||![0,1].includes(i))return
   this.scanned.push(i);this.beep(true)
-  if(this.scanned.length===2){this.stage='reply';this.seconds=20}
+  if(this.scanned.length===2){this.stage='reply';this.seconds=20+this.replyCushion}
   this.render()
  }
  answer(i:number){
   if(this.stage!=='reply')return
-  this.stats.replies++;this.seconds=20
+  this.stats.replies++;this.seconds=20+this.replyCushion
   this.record(this.listening?2:this.level<=2?3:this.level===4?0:this.level===3?((this.first!.id%2)?0:1):1,i===this.correct)
   if(i!==this.correct){this.beep(false);this.tell((i<0?'Time up · ':'惜しい！ ')+ 'こう言ってみよう「'+this.task.answers[0]+'」');return}
   this.stats.right++;this.stage='cash';this.beep(true);this.tell('ありがとうございます！')

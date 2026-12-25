@@ -20,6 +20,7 @@ import {Scene} from './game/customers'
 import './style.css'
 import {Terminal} from './components/Terminal'
 import {packs,drills} from './ml/engine'
+import {adaptation} from './ml/mlEngine'
 
 const s=new Shift(),stack=s.drawer
 let student:Profile|undefined
@@ -34,7 +35,10 @@ function start(p:Profile){
  s.examiner=p.id==='examiner'
  if(s.level!==p.level){s.level=s.workplace=p.level;s.resetQuest()}
  if(!s.progress&&s.level<=3&&s.stage==='walk')s.open=true
- s.onRecord=(skill,ok,seconds,retries,spoken)=>record(p,spoken?'Speaking':skill===2?'Listening':skill===1?'Vocab':'Reading',ok,seconds*1000,retries,'ja')
+ s.onRecord=(skill,ok,seconds,retries,spoken)=>{
+  record(p,spoken?'Speaking':skill===2?'Listening':skill===1?'Vocab':'Reading',ok,seconds*1000,retries,p.lang)
+  s.shoplifterBoost=adaptation(p).shoplifterBoost
+ }
  s.onSave=()=>{
  const changed=p.level!==s.level
  p.day=s.day;p.level=s.level;save(p)
@@ -65,7 +69,7 @@ s.beep=ok=>{
 s.speak=text=>{
  if(!s.voice||!window.speechSynthesis)return
  speechSynthesis.cancel()
- const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=({grandma:.78,casual:.9,student:.98,salaryman:1.12,manager:1.05,angry:1.1})[roleFor(s.careerSpeaker>=0?s.careerSpeaker:s.customer?.id??1)]
+ const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=({grandma:.78,casual:.9,student:.98,salaryman:1.12,manager:1.05,angry:1.1})[roleFor(s.careerSpeaker>=0?s.careerSpeaker:s.customer?.id??1)]*(student?adaptation(student).playbackRate:1)
  const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ja'))
  if(voice)u.voice=voice
  u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))s.tell('Install a Japanese system voice for audio')}
@@ -79,7 +83,7 @@ function changeLevel(){
  if(!s.examiner||s.stage!=='walk'||s.interviewing)return
  document.exitPointerLock?.();window.dispatchEvent(new Event('skip-test'))
 }
-function hints(){if(s.level>=4){s.hints=(s.hints+1)%3;s.render()}}
+function hints(){if(student&&adaptation(student).hints==='my')s.hints=s.hints===2?1:2;else s.hints=(s.hints+1)%3;s.render()}
 function furigana(){if(s.level>=4){s.ruby=!s.ruby;s.render()}}
 function approve(){s.approve();if(s.stage==='walk')stack.length=0}
 function undo(){s.change-=stack.pop()||0;s.render()}
@@ -145,7 +149,9 @@ function Store({setLocked,focus,signage}:{signage?:Signs,setLocked:(b:boolean)=>
    if(t.name==='Register'&&s.customer&&s.nextDuty&&s.nextDuty!=='register'){s.tell('Next: Go to '+stations[s.nextDuty!][0]);return}
    if(t.name==='Register'&&s.customer){
     saved.position.copy(camera.position);saved.quaternion.copy(camera.quaternion);view.current=true
-    stack.length=0;s.start();document.exitPointerLock();return
+     stack.length=0
+     if(student){const model=adaptation(student);s.hints=model.hints==='off'?0:model.hints==='my'?2:1;s.replyCushion=model.replyCushionSeconds;s.shoplifterBoost=model.shoplifterBoost}
+     s.start();document.exitPointerLock();return
    }
    const note=t.use()
    if(t.name.startsWith('Aoi')){speech.greeting++;s.speak('いらっしゃいませ！')}
@@ -287,7 +293,7 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  </React.Suspense>
  </Canvas><Loading/>
  {career&&<div className="absolute inset-0 z-30 bg-black/35"><Interview s={s}/></div>}
- {s.pc&&(s.drill<0&&(s.nextDuty==='hq'||s.nextDuty==='order')?<OfficeDuty s={s}/>:<Terminal s={s}/>)}
+  {s.pc&&(s.drill<0&&(s.nextDuty==='hq'||s.nextDuty==='order')?<OfficeDuty s={s}/>:<Terminal s={s} p={p}/>)}
  <div hidden={s.pc} className="pointer-events-none absolute inset-0 z-10 text-sm font-medium">
  <aside hidden={cash} className={style+' absolute right-2 top-16 w-[30%] max-w-72 tabular-nums'}>
  <div className="flex justify-between items-center gap-6"><b className="text-xl text-amber-300">¥{s.balance.toLocaleString()}</b>Day {s.day}　{String(Math.floor(s.minutes/60)).padStart(2,'0')}:{String(Math.floor(s.minutes%60)).padStart(2,'0')}</div>
@@ -309,9 +315,10 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  {s.checkout&&!cash&&<div className={style+' kiosk absolute left-4 top-4'}>
  <b className="text-emerald-300">{s.stage==='scan'?'01   /   SCAN ITEMS':'02   /   RESPOND'}</b>
  <div className="mt-1">{s.stage==='scan'?s.scanned.length+' / 2  ·  Click each item':'Choose a reply'}</div>
- <div className="my-1 font-bold">Total ¥{s.total}</div>
+  <div className="my-1 font-bold">Total ¥{s.total}</div>
+  {s.hints===1&&s.task.en&&<p className="text-sky-200">Hint · {s.task.en}</p>}{s.hints===2&&<p className="text-amber-200">မြန်မာ · {s.task.my||'ဖောက်သည်နှင့် စကားပြောပါ'}</p>}
  <button onClick={()=>{s.subtitles=!s.subtitles;s.listening=!s.subtitles;s.render()}}>Subtitles {s.subtitles?'✓':'+'}</button> <button onClick={()=>s.speak(s.question)}>▶ Replay [R]</button>
- {s.level>=4&&<div><button onClick={furigana}>振り仮名 {s.ruby?'✓':'+'}</button> <button onClick={hints}>{['Hints off','English','မြန်မာ'][s.hints]} [H]</button></div>}
+  <div>{s.level>=4&&<button onClick={furigana}>振り仮名 {s.ruby?'✓':'+'}</button>} <button onClick={hints}>{['Hints off','English','မြန်မာ'][s.hints]} [H]</button></div>
  </div>}
  {s.stage==='reply'&&<div className="replies">
  <button onClick={voiceReply}>🎙 [V] Speak</button>

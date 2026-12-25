@@ -3,6 +3,7 @@ import {
   gradeWord,
   labMode,
   masteryOf,
+  reviewKey,
   record,
   type Profile,
 } from '../services/storageService'
@@ -116,7 +117,7 @@ export function ReadingDeskModal({
                       (w) =>
                         entry.text.includes(w.text) &&
                         (masteryOf(p, w.text) < 0.7 ||
-                          p.cards[w.text] === 'Again'),
+                          p.cards[reviewKey(p.lang, w.text)] === 'Again'),
                     ),
                   )
                   record(p, 'Reading', c === correct, Date.now() - start, step)

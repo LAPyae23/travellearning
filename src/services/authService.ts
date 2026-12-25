@@ -6,9 +6,19 @@ const url = env.VITE_SUPABASE_URL,
 const client =
   url && anon
     ? createClient(url, anon, {
-        auth: { persistSession: false, detectSessionInUrl: false },
+        auth: { persistSession: true, detectSessionInUrl: false },
       })
     : null
+export function getSupabaseClient() { return client }
+export async function isAdminAccount() {
+  if (!client) return false
+  try {
+    const { data } = await client.auth.getUser()
+    const user = data.user
+    const allow = (env.VITE_ADMIN_EMAILS ?? '').split(',').map(value => value.trim().toLowerCase()).filter(Boolean)
+    return !!user && (user.app_metadata?.role === 'admin' || user.user_metadata?.role === 'admin' || allow.includes((user.email ?? '').toLowerCase()))
+  } catch { return false }
+}
 export type Account = { id: string; email?: string; online?: boolean }
 async function verifier(password: string, salt: string) {
   const enc = new TextEncoder()
@@ -42,7 +52,7 @@ export async function authenticate(
   const cached = JSON.parse(localStorage.getItem(name) || 'null')
   let id = 'local:' + email
   let online = false
-  if (client && navigator.onLine && cached?.id !== id) {
+  if (client && typeof navigator !== 'undefined' && navigator.onLine) {
     const { data, error } = register
       ? await client.auth.signUp({ email, password })
       : await client.auth.signInWithPassword({ email, password })

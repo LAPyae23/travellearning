@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { record, labMode, type Profile } from '../services/storageService'
+import { record, gradeWord, labMode, type Profile } from '../services/storageService'
 import { speak } from '../services/speechService'
 import { FuriganaText } from './FuriganaText'
 
@@ -62,7 +62,8 @@ export function KanjiLabTab({ p, cards }: { p: Profile; cards: Card[] }) {
     if(answer)return
     pick(value)
     if(p.phase==='EVENING_APARTMENT')Object.assign(p,{labDay:p.day})
-    record(p,'Kanji',correct,Date.now()-start.current)
+    gradeWord(p, card?.text ?? value, card?.meaning ?? value, correct ? 'I know it' : 'Again')
+    record(p,japanese ? 'Kanji' : 'Vocab',correct,Date.now()-start.current)
   }
   const japanese = labMode(p.lang) === 'kanji'
   const deck = !japanese

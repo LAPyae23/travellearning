@@ -7,6 +7,8 @@ import {
   ranks,
   save,
   restore,
+  loadCloudProfile,
+  reviewKey,
   record,
   skills,
   type Lang,
@@ -61,7 +63,7 @@ export function AuthScreen({
   }, [lang])
   useEffect(() => {
     const request = () => {
-      if (p && p.day && p.level > 1) test(true)
+      if (p) test(true)
     }
     window.addEventListener('skip-test', request)
     window.addEventListener('rank-change', update)
@@ -93,8 +95,9 @@ export function AuthScreen({
       ))}
     </select>
   )
-  function enter(a: Account) {
-    const data = restore(a.id, lang)
+  async function enter(a: Account) {
+    let data = restore(a.id, lang)
+    if (a.online) data = await loadCloudProfile(data)
     if (chosen) Object.assign(data, { lang })
     save(data)
     if (data.day) start(data)
@@ -108,7 +111,7 @@ export function AuthScreen({
     const fields = new FormData(e.currentTarget)
     wait(true)
     try {
-      enter(
+      await enter(
         await authenticate(
           String(fields.get('email')),
           String(fields.get('password')),
@@ -156,7 +159,7 @@ export function AuthScreen({
               disabled={busy}
               className="choice"
               key={id}
-              onClick={() => enter({ id })}
+              onClick={() => void enter({ id })}
             >
               {id}　
               {id === 'examiner'
@@ -234,7 +237,7 @@ export function AuthScreen({
             </p>
             <h3>Kanji Lab · {pack?.meta.pack}</h3>
             {pack?.kanjiLab.map((item) => {
-              const id = lang + ':' + item.text
+              const id = reviewKey(lang, item.text)
               return (
                 <div key={id}>
                   <button onClick={() => speak(item.text, lang)}>
