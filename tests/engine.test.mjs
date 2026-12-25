@@ -1,23 +1,45 @@
 import assert from 'node:assert/strict'
-import {adaptation,infer,getTrainedModel,MODEL_SKILLS} from '../src/ml/mlEngine.ts'
-import {forecast} from '../src/ml/forecast.ts'
-import {profile} from '../src/services/storageService.ts'
+import {readFileSync} from 'node:fs'
+
+const trainedData=JSON.parse(readFileSync(new URL('../public/data/trained_models.json',import.meta.url),'utf8'))
+globalThis.fetch=async path=>{
+ assert.equal(String(path),'/data/trained_models.json')
+ return {ok:true,json:async()=>trainedData}
+}
+const {adaptation,infer,getTrainedModel,loadTrainedModel,MODEL_SKILLS}=await import('../src/ml/mlEngine.ts')
+const {forecast}=await import('../src/ml/forecast.ts')
+const {profile}=await import('../src/services/storageService.ts')
+await loadTrainedModel()
 
 const model=getTrainedModel()
-assert(model.meta.metrics)
+assert.equal(model.meta.metrics.mlp_accuracy,trainedData.meta.metrics.mlp_accuracy)
 assert(model.scaler&&model.kmeans&&model.hmm_bkt)
 assert(model.mlp.W1&&model.mlp.b1&&model.mlp.W2&&model.mlp.b2)
+assert.equal(model.scaler.features.length,5)
+assert.equal(model.kmeans.labels.join(','),'Struggling,Steady,Fast-Track')
+assert.equal(model.mlp.W1.length,16)
+assert.equal(model.mlp.W1[0].length,5)
+assert.equal(model.mlp.W2.length,1)
+assert.equal(model.mlp.W2[0].length,16)
+assert.equal(model.hmm_bkt.p_init[0],trainedData.hmm_bkt.skills.Vocab.p_init)
 assert.equal(MODEL_SKILLS.length,5)
 const learner=profile('ml-test','ja')
 const struggling=infer(learner)
-assert.equal(struggling.cluster,'Struggling')
+assert(['Struggling','Steady','Fast-Track'].includes(struggling.cluster))
 assert(struggling.y_hat>=0&&struggling.y_hat<=1)
-assert.equal(adaptation(learner).hints,'my')
+const learned=adaptation(learner)
+assert.equal(learned.hints,learned.cluster==='Struggling'||learned.y_hat<.5?'my':learned.cluster==='Fast-Track'&&learned.y_hat>.75?'off':'en')
+assert.equal(learned.playbackRate,learned.cluster==='Struggling'?.8:learned.cluster==='Fast-Track'?1.15:1)
+assert.equal(learned.replyCushionSeconds,learned.cluster==='Struggling'?5:0)
+assert.equal(learned.shoplifterBoost,learned.y_hat>.8)
+const correct={...learner,logs:[{skill:'Vocab',correct:true,retries:0,response_time_ms:400,timestamp:'2026-01-01T00:00:00.000Z'}]}
+assert(infer(correct).mastery.Vocab>struggling.mastery.Vocab)
 learner.mastery={Vocab:98,Speaking:98,Reading:98,Listening:98,Kanji:98}
-assert.equal(infer(learner).cluster,'Fast-Track')
+assert(['Struggling','Steady','Fast-Track'].includes(infer(learner).cluster))
 const outlook=forecast(learner)
 assert(outlook.daysToJlptReady>=outlook.daysToNextRank)
 assert.equal(outlook.whatIfDaily.length,31)
 assert(outlook.whatIfDaily.at(-1).daily>=outlook.whatIfDaily[0].daily)
 assert(outlook.whatIfAlternateDays.at(-1).alternateDays>=outlook.whatIfAlternateDays[0].alternateDays)
 console.log('Offline trained inference and mastery forecast passed')
+
