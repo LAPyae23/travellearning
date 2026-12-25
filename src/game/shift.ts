@@ -338,7 +338,8 @@ export class Shift{
   }
   if(this.arrivals>=3&&this.queue.length<3)this.spawn=Math.min(this.spawn,this.rush?1:2)
   this.spawn-=dt
-  if((this.examiner||this.nextDuty==='heat'||this.nextDuty==='register')&&(this.level>=4||this.level===2&&this.progress>=2)&&this.open&&this.arrivals<10&&this.spawn<=0&&this.queue.length<3&&this.people.every(p=>Math.hypot(p.x-.63,p.z+6.7)>.8)){
+  const cashier=this.level>=4||this.level===2&&this.progress>=2
+  if(cashier&&this.open&&this.arrivals<10&&this.spawn<=0&&this.queue.length<3&&this.people.every(p=>Math.hypot(p.x-.63,p.z+6.7)>.8)){
    if(!this.order.length)this.order=deck(this.level)
    const arriving=shopper(this.serial++)
    arriving.card=this.order[this.arrivals++]
