@@ -16,6 +16,7 @@ import {
 } from '../services/storageService'
 import { PlacementModal, type Pack } from './PlacementModal'
 import { speak } from '../services/speechService'
+import { loadLearningItems } from '../services/contentService'
 import './auth.css'
 
 const roles = ['', '店長', '副店長', 'シフトリーダー', 'バイト', '新人バイト']
@@ -44,23 +45,27 @@ export function AuthScreen({
     let active = true
     load(undefined)
     const cache = 'pack:' + lang
+    async function apply(data: Pack) {
+      const kanjiLab = await loadLearningItems(lang, p?.level ?? 5, data.kanjiLab)
+      if (active) load({ ...data, kanjiLab })
+    }
     fetch('/languages/' + lang + '.json')
       .then((r) => r.json())
       .then((data) => {
-        if (active) load(data)
         localStorage.setItem(cache, JSON.stringify(data))
+        void apply(data)
       })
       .catch(() => {
         if (active) {
           const data = localStorage.getItem(cache)
-          if (data) load(JSON.parse(data))
+          if (data) void apply(JSON.parse(data))
           else warn('Pack unavailable. Reconnect or choose another language.')
         }
       })
     return () => {
       active = false
     }
-  }, [lang])
+  }, [lang, p?.level])
   useEffect(() => {
     const request = () => {
       if (p) test(true)
@@ -243,7 +248,7 @@ export function AuthScreen({
                   <button onClick={() => speak(item.text, lang)}>
                     {item.text} ▶
                   </button>{' '}
-                  {item.meaning}
+                  {item.meaning} {item.meaning_mm && <small>{item.meaning_mm}</small>}
                   {(['Again', 'I know it'] as const).map((label) => (
                     <button
                       key={label}
@@ -297,3 +302,4 @@ export function AuthScreen({
     </>
   )
 }
+

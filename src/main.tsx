@@ -21,6 +21,7 @@ import './style.css'
 import {Terminal} from './components/Terminal'
 import {packs,drills} from './ml/engine'
 import {adaptation} from './ml/mlEngine'
+import {loadLearningItems,loadWorkplaceDialogues} from './services/contentService'
 
 const s=new Shift(),stack=s.drawer
 let student:Profile|undefined
@@ -42,8 +43,12 @@ function start(p:Profile){
  s.onSave=()=>{
  const changed=p.level!==s.level
  p.day=s.day;p.level=s.level;save(p)
- if(changed)window.dispatchEvent(new Event('rank-change'))
+ if(changed){
+  window.dispatchEvent(new Event('rank-change'))
+  void loadWorkplaceDialogues(p.lang,p.level).then(rows=>{if(student===p&&s.level===p.level){s.workplaceDialogues=rows;s.render()}})
  }
+ }
+ void loadWorkplaceDialogues(p.lang,p.level).then(rows=>{if(student===p&&s.level===p.level){s.workplaceDialogues=rows;s.render()}})
  window.addEventListener('pagehide',()=>{if(localStorage.getItem(key(p.id)))s.save()})
  s.save()
 }
@@ -255,11 +260,15 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  useEffect(()=>{
   if(!language)return
   const controller=new AbortController()
+  const apply=async(pack:DailyPack & {signage:Signs})=>{
+   const kanjiLab=await loadLearningItems(language,student?.level??5,pack.kanjiLab??[])
+   if(!controller.signal.aborted)setPack({...pack,kanjiLab})
+  }
   fetch('/languages/'+language+'.json',{signal:controller.signal})
-   .then(r=>r.json()).then(pack=>{if(!controller.signal.aborted)setPack(pack)})
-   .catch(()=>{if(!controller.signal.aborted)setPack(undefined)})
+   .then(r=>r.json()).then(pack=>{if(!controller.signal.aborted){localStorage.setItem('pack:'+language,JSON.stringify(pack));void apply(pack)}})
+   .catch(()=>{if(!controller.signal.aborted){const cached=localStorage.getItem('pack:'+language);if(cached)void apply(JSON.parse(cached));else setPack(undefined)}})
   return ()=>controller.abort()
- },[language,sign?.open])
+ },[language,student?.level,sign?.open])
  const signage=activeLangPack?.signage??sign
 
  useEffect(()=>{
@@ -334,3 +343,4 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  </div></div>
 }
 createRoot(document.querySelector('#root')!).render(<AuthScreen start={start} rank={rank} game={sign=><Game sign={sign}/>}/>)
+

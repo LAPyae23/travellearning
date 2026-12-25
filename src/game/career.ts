@@ -21,6 +21,11 @@ export const interview=[
  ['確認して（　）お返事します。','から','まで'],
  ['お客様を待たせた時は？','大変お待たせいたしました。','ずっと待ったね。']
 ]
+export function localCareerDialogues(level:number){
+ const scenarios=(cases[level]??[]).map(row=>({kind:'career' as const,level,title:'Career Scenario',question:row.prompt,answer:row.reply,distractor:row.wrong,my:row.hint?.split(' · ').at(-1)}))
+ const interviews=interview.map(([question,answer,distractor])=>({kind:'interview' as const,level,title:'Career Interview',question,answer,distractor}))
+ return [...scenarios,...interviews]
+}
 export function scenario(level:number,round:number,rain:boolean){
  const pool=cases[level];return pool[rain&&level===4&&round%2===0?0:round%pool.length]
 }
@@ -28,3 +33,4 @@ export const stationItems:Record<number,string[]>={
  4:['大・温茶','小・冷茶','卵ラーメン'],3:['301','402','503'],
  2:['資料をお送りいたします。','訪問時刻をご連絡いたします。','あとで送るよ。'],1:['承認','却下']
 }
+

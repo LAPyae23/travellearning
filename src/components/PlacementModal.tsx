@@ -7,7 +7,7 @@ import {
   type Profile,
 } from '../services/storageService'
 import { speak, listen } from '../services/speechService'
-type Item = { text: string; meaning: string }
+type Item = { text: string; meaning: string; reading?: string; meaning_mm?: string; level?: number; parts?: string[]; sign?: boolean }
 type Bank = Record<string, Item[]>
 export type Pack = {
   placementTest: Bank
@@ -140,3 +140,4 @@ export function PlacementModal({
     </section>
   )
 }
+

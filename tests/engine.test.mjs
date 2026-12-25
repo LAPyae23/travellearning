@@ -9,7 +9,21 @@ globalThis.fetch=async path=>{
 const {adaptation,infer,getTrainedModel,loadTrainedModel,MODEL_SKILLS}=await import('../src/ml/mlEngine.ts')
 const {forecast}=await import('../src/ml/forecast.ts')
 const {profile}=await import('../src/services/storageService.ts')
+const {loadLearningItems,loadWorkplaceDialogues}=await import('../src/services/contentService.ts')
 await loadTrainedModel()
+
+const jaPack=JSON.parse(readFileSync(new URL('../public/languages/ja.json',import.meta.url),'utf8'))
+assert.equal(jaPack.kanjiLab.length,100)
+for(const level of [5,4,3,2,1]){
+ const cards=jaPack.kanjiLab.filter(item=>item.level===level)
+ assert.equal(cards.length,20)
+ assert(cards.every(item=>item.text&&item.reading&&item.meaning&&item.meaning_mm))
+ const localItems=await loadLearningItems('ja',level,jaPack.kanjiLab)
+ assert.equal(localItems.length,20)
+ const dialogues=await loadWorkplaceDialogues('ja',level)
+ assert.equal(dialogues.filter(row=>row.kind==='checkout').length,10)
+ assert.equal(dialogues.filter(row=>row.kind==='interview').length,4)
+}
 
 const model=getTrainedModel()
 assert.equal(model.meta.metrics.mlp_accuracy,trainedData.meta.metrics.mlp_accuracy)

@@ -4,6 +4,7 @@ export const prices=[150,240,180,520]
 export const money=[1000,500,100,50,10,1]
 type Task={question:string,answers:string[],en?:string,my?:string}
 type Card = [string,string,string,string]
+export type WorkplaceDialogue={kind?:'checkout'|'career'|'interview'|'office';level?:number;title?:string;question:string;answer:string;distractor:string;en?:string;my?:string}
 const burmeseHints: Record<string,string> = {
  Checkout:'အော်ဒါတင်ခြင်း', Price:'စျေးနှုန်း', Bag:'အိတ်', Count:'အရေအတွက်', Receipt:'ပြေစာ',
  Payment:'ငွေပေးချေခြင်း', Heat:'အပူပေးခြင်း', Change:'အမ်းငွေ', Points:'အမှတ်', Directions:'တည်နေရာ',
@@ -90,11 +91,16 @@ export function deck(level:number){
 export function swap(text:string,slots:Record<string,string>){
  return text.replace(/\{(\w+)\}/g,(_,key)=>slots[key])
 }
-export function duty(level:number,index:number,item:string,total:number,paid:number){
- const [title,q,a,b]=cards[level][index]
+export function localCheckoutDialogues(level:number):WorkplaceDialogue[]{
+ return (cards[level]??[]).map(([title,question,answer,distractor])=>({kind:'checkout',level,title,question,answer,distractor,en:title,my:burmeseHints[title.split(' · ')[0]]??'ဖောက်သည်နှင့် စကားပြောပါ'}))
+}
+export function duty(level:number,index:number,item:string,total:number,paid:number,source:WorkplaceDialogue[]=[]){
+ const rows=source.filter(row=>row.kind==='checkout')
+ const row=rows.length?rows[index%rows.length]:undefined
+ const [title,q,a,b]=row?[row.title??'Checkout',row.question,row.answer,row.distractor]:cards[level][index]
  const slots={item,total:String(total),paid:String(paid),change:String(paid-total),wrong:String(level===5?total+100:paid-total+100),
  reason:index<5?'包装が破れています':'中身が違います',time:index<5?'10時':'14時'}
- return {en:title,my:burmeseHints[title.split(' · ')[0]] ?? 'ဖောက်သည်နှင့် စကားပြောပါ',question:swap(q,slots),
+ return {en:row?.en??title,my:row?.my??burmeseHints[title.split(' · ')[0]] ?? 'ဖောက်သည်နှင့် စကားပြောပါ',question:swap(q,slots),
  answers:[swap(a,slots),swap(b,slots),'こちらは駐車場です。']}
 }
 export const shiftMinutes=(seconds:number,start=540)=>Math.min(17*60,start+seconds*480/210)
@@ -180,6 +186,7 @@ const duties:Record<number,Station[]>={
  1:['complaint','hq','hire']
 }
 export class Shift{
+ workplaceDialogues:WorkplaceDialogue[]=[]
  examiner=false
  progress=0
  heating=0
@@ -221,7 +228,7 @@ export class Shift{
    else if(!this.heating){this.heating=2.5;this.render()}
   }else if(id==='left'||id==='right'){this.complete(id);this.beep(true)}
   else if(id==='parcel'||id==='complaint'||id==='exchange'||id==='hire'){
-   this.task=duty(this.level,id==='hire'?1:0,goods[3],520,1000)
+   this.task=duty(this.level,id==='hire'?1:0,goods[3],520,1000,this.workplaceDialogues)
    this.options=[...this.task.answers];this.correct=Math.floor(Math.random()*3)
    this.options.splice(this.correct,0,this.options.shift()!)
    this.dialogue=true;this.elapsed=this.tries=0;this.render();this.speak(this.question)
@@ -393,7 +400,7 @@ export class Shift{
   this.listening=this.audioOnly||!this.subtitles;this.subtitles=!this.listening;this.elapsed=this.tries=0;this.stage='scan';this.note='';this.change=0;this.scanned=[]
   this.total=p.items.reduce((a,i)=>a+prices[i],0);this.paid=p.id%2?5000:1000
   this.drawer.length=0
-  this.task=duty(this.level===2?5:this.level,this.level===4?(this.progress===2?3:1):p.card,goods[p.items[0]],this.total,this.paid)
+  this.task=duty(this.level===2?5:this.level,this.level===4?(this.progress===2?3:1):p.card,goods[p.items[0]],this.total,this.paid,this.workplaceDialogues)
   this.correct=Math.floor(Math.random()*3);this.options=[...this.task.answers]
   this.options.splice(this.correct,0,this.options.shift()!)
   this.render();this.speak(this.question)
@@ -439,3 +446,4 @@ export class Shift{
   this.resetQuest();this.day++;this.alarm=35+Math.random()*35;this.save();this.render()
  }
 }
+

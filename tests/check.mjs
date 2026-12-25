@@ -82,6 +82,7 @@ for(const lang of Object.keys(study.languages)){
  for(const rank of study.ranks){
   assert(pack.placementTest['N'+rank].length>=2)
   assert(pack.skipTests['N'+rank].length>=2)
+  if(lang==='ja')assert.equal(pack.kanjiLab.filter(item=>item.level===rank).length,20)
  }
 }
 const {authenticate}=await import('../src/services/authService.ts')

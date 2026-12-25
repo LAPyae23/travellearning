@@ -6,6 +6,8 @@ import { FuriganaText } from './FuriganaText'
 export type Card = {
   text: string
   meaning: string
+  meaning_mm?: string
+  level?: number
   reading?: string
   parts?: string[]
   sign?: boolean
@@ -69,7 +71,7 @@ export function KanjiLabTab({ p, cards }: { p: Profile; cards: Card[] }) {
   const deck = !japanese
     ? cards
     : cards.filter((c) =>
-        mode === 0 ? c.reading : mode === 1 ? c.parts?.length === 2 : c.sign,
+        mode === 0 ? c.reading : mode === 1 ? (c.parts?.length ?? 0) > 1 : c.sign !== false,
       )
   const card = deck[index % deck.length]
   function reset(m: number, i: number) {
@@ -128,6 +130,7 @@ export function KanjiLabTab({ p, cards }: { p: Profile; cards: Card[] }) {
             )}
           </h2>
           {mode === 1 && <p>Build “{card.meaning}” from left to right.</p>}
+          {card.meaning_mm && <small className="block">{card.meaning_mm}</small>}
           {choices.map((c) => (
             <button
               key={c}
@@ -139,7 +142,7 @@ export function KanjiLabTab({ p, cards }: { p: Profile; cards: Card[] }) {
                 }
                 const pair = [...parts, c]
                 combine(pair)
-                if (pair.length === 2)
+                if (pair.length === (card.parts?.length ?? 2))
                   submit(pair.join('') === card.parts!.join('') ? card.text : 'miss',
                     pair.join('') === card.parts!.join(''))
               }}
@@ -167,3 +170,4 @@ export function KanjiLabTab({ p, cards }: { p: Profile; cards: Card[] }) {
     </>
   )
 }
+
