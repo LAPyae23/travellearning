@@ -87,8 +87,9 @@ export function modelMetrics() { return active.meta.metrics }
 export function bktMastery(profile: Profile, skill: Skill, model = active): number {
   const i = MODEL_SKILLS.indexOf(skill)
   const logs = (profile.logs ?? []).filter(r => r.skill === skill && !r.retries)
+  const stored = Number(profile.mastery?.[skill] ?? 0)
   let p = logs.length ? model.hmm_bkt.p_init[i]
-    : Math.max(0.001, Math.min(0.999, Number(profile.mastery?.[skill] ?? model.hmm_bkt.p_init[i] * 100) / 100))
+    : stored > 0 ? Math.max(0.001, Math.min(0.999, stored / 100)) : model.hmm_bkt.p_init[i]
   for (const row of logs) {
     const guess = model.hmm_bkt.p_guess[i], slip = model.hmm_bkt.p_slip[i]
     const known = p * (row.correct ? 1 - slip : slip)
