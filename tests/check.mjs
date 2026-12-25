@@ -273,8 +273,14 @@ for(const rank of [5,4,3,2,1]){
  assert.equal(s.stage,'summary')
 }
 const terminal=readFileSync(new URL('../src/components/Terminal.tsx',import.meta.url),'utf8')
+const dailyHud=readFileSync(new URL('../src/components/DailyHud.tsx',import.meta.url),'utf8')
+const furigana=readFileSync(new URL('../src/components/FuriganaText.tsx',import.meta.url),'utf8')
 assert.doesNotMatch(terminal,/Airport|Train Station|Ramen Shop|Travel →|\.\.\.licenses|leave\(i\)/)
 assert.match(terminal,/packs\.slice\(3\)/)
 assert.match(terminal,/skip-test/)
 assert.match(terminal,/Export All Pilot Students CSV/)
 assert.doesNotMatch(terminal,/Decision tree fitted to simulated answer profiles/)
+assert.match(dailyHud,/reviewed\?\.\[reviewKey\(p\.lang/)
+assert.match(dailyHud,/p\.cards\[reviewKey\(p\.lang/)
+assert.match(furigana,/p\.words\?\.\[reviewKey\(p\.lang/)
+

@@ -1,5 +1,5 @@
 import type { Profile, Skill } from '../services/storageService'
-import { MODEL_SKILLS, bktMastery, infer, getTrainedModel } from './mlEngine'
+import { MODEL_SKILLS, bktMastery, infer, getTrainedModel } from './mlEngine.ts'
 
 export type ForecastPoint = { day: number; daily: number; alternateDays: number }
 export type MasteryForecast = {
@@ -55,3 +55,4 @@ export function forecast(profile: Profile): MasteryForecast {
     mastery,
   }
 }
+

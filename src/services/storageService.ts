@@ -1,5 +1,5 @@
-import { getSupabaseClient } from './authService'
-import { adaptation } from '../ml/mlEngine'
+import { getSupabaseClient } from './authService.ts'
+import { adaptation } from '../ml/mlEngine.ts'
 
 export const languages = {
   ja: '🇯🇵 日本語',
@@ -299,3 +299,4 @@ export async function exportAllTelemetryCsv() {
   }
   return csv(rows)
 }
+

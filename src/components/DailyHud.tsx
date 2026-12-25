@@ -11,6 +11,7 @@ import {
   phases,
   record,
   dailyModal,
+  reviewKey,
   type Profile,
   type Phase,
 } from '../services/storageService'
@@ -158,20 +159,21 @@ export function DailyHud({
     { length: Math.min(3, items.length) },
     (_, i) => pool[(p.day * 3 + i) % pool.length],
   )
-  const checked=today.map(v=>p.reviewed?.[v.text]===p.day)
+  const checked=today.map(v=>p.reviewed?.[reviewKey(p.lang,v.text)]===p.day)
   const ready=morningReady(checked.filter(Boolean).length)
   const checks=late?evening:checked
   const step=checks.includes(false)?checks.indexOf(false):3
   const target=late?(sleepReady?'Bed':step<2?'Study Desk':'TV'):ready?'Front Door':'Picture Board'
-  const extras = Object.keys(p.glosses ?? {})
-    .filter(text => !items.some(v => v.text === text))
-    .map(text => ({text, reading:"", meaning: p.glosses[text], name: 'Study Desk' as const}))
+  const extras = Object.entries(p.glosses ?? {})
+    .filter(([id]) => id.startsWith(`${p.lang}:`))
+    .map(([id, meaning]) => ({text:id.slice(p.lang.length+1), reading:"", meaning, name:'Study Desk' as const}))
+    .filter(v => !items.some(item => item.text === v.text))
   const due = [...extras, ...items].filter(
-    (v) => p.cards[v.text] === 'Again' && p.reviewed?.[v.text] !== p.day,
+    (v) => p.cards[reviewKey(p.lang,v.text)] === 'Again' && p.reviewed?.[reviewKey(p.lang,v.text)] !== p.day,
   )
   const marked = [
     ...due,
-    ...today.filter((v) => p.reviewed?.[v.text] !== p.day),
+    ...today.filter((v) => p.reviewed?.[reviewKey(p.lang,v.text)] !== p.day),
   ]
   const item =
     prop==='Picture Board' ? today[step%3] : late && prop === 'Study Desk'
@@ -296,7 +298,7 @@ export function DailyHud({
                         key={grade}
                         onClick={() => {
                           gradeWord(p, item.text, item.meaning, grade)
-                          p.reviewed = { ...p.reviewed, [item.text]: p.day }
+                          p.reviewed = { ...p.reviewed, [reviewKey(p.lang,item.text)]: p.day }
                           record(
                             p,
                             today.includes(item) ? 'Kanji' : 'Vocab',
@@ -324,3 +326,4 @@ export function DailyHud({
     </>
   )
 }
+

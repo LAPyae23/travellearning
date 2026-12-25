@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { gradeWord, showRuby, type Profile } from '../services/storageService'
+import { gradeWord, reviewKey, showRuby, type Profile } from '../services/storageService'
 import { speak } from '../services/speechService'
 import dictionary from './kanji.json'
 
@@ -60,7 +60,7 @@ export function FuriganaText({
         return reading &&
           showRuby(p, word, enabled) &&
           (word.length === 1 ||
-            p.words?.[word] != null ||
+            p.words?.[reviewKey(p.lang, word)] != null ||
             [...word].some((c) => showRuby(p, c))) ? (
           <ruby key={i}>
             {base}
@@ -123,3 +123,4 @@ export function FuriganaText({
     </>
   )
 }
+
