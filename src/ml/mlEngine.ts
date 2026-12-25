@@ -6,19 +6,19 @@ export const MODEL_SKILLS: Skill[] = [
 export type Cluster = 'Struggling' | 'Steady' | 'Fast-Track'
 export type TrainedModel = {
   meta: { metrics: Record<string, number | string> }
-  scaler: { mean: number[]; scale: number[] }
-  kmeans: { centers: number[][] }
+  scaler: { features: string[]; mean: number[]; scale: number[] }
+  kmeans: { centers: number[][]; labels: string[] }
   hmm_bkt: { p_init: number[]; p_learn: number[]; p_guess: number[]; p_slip: number[] }
   mlp: { W1: number[][]; b1: number[]; W2: number[][]; b2: number[] }
 }
 const fallback: TrainedModel = {
   meta: { metrics: { source: 'offline fallback', accuracy: 0.78, loss: 0.22 } },
-  scaler: { mean: Array(10).fill(0.5), scale: Array(10).fill(0.5) },
+  scaler: { features: ['Vocab','Speaking','Reading','Listening','Kanji','Vocab accuracy','Speaking accuracy','Reading accuracy','Listening accuracy','Kanji accuracy'], mean: Array(10).fill(0.5), scale: Array(10).fill(0.5) },
   kmeans: { centers: [
     [0.2, 0.2, 0.2, 0.2, 0.2],
     [0.55, 0.55, 0.55, 0.55, 0.55],
     [0.88, 0.88, 0.88, 0.88, 0.88],
-  ] },
+  ], labels: ['Struggling','Steady','Fast-Track'] },
   hmm_bkt: {
     p_init: Array(5).fill(0.25), p_learn: Array(5).fill(0.08),
     p_guess: Array(5).fill(0.2), p_slip: Array(5).fill(0.1),
@@ -51,18 +51,25 @@ function normalize(raw: any): TrainedModel | null {
   if (W2.length === W1.length && W2[0]?.length === 1)
     W2 = [W2.map(row => row[0])]
   const inCount = Math.max(1, featureCount || W1[0]?.length || 1)
+  const skills = raw?.hmm_bkt?.skills ?? {}
+  const skillValues = (field: string, fallbackValue: number) => MODEL_SKILLS.map(skill => {
+    const row = skills[skill]
+    const value = row?.[field] ?? raw?.hmm_bkt?.[field]
+    return Number.isFinite(Number(value)) ? Number(value) : fallbackValue
+  })
   return {
     meta: { metrics: raw?.meta?.metrics && typeof raw.meta.metrics === 'object' ? raw.meta.metrics : {} },
     scaler: {
+      features: Array.isArray(raw?.scaler?.features) ? raw.scaler.features.map(String) : [],
       mean: finiteVector(raw?.scaler?.mean ?? raw?.scaler?.mean_, inCount, 0),
       scale: finiteVector(raw?.scaler?.scale ?? raw?.scaler?.std ?? raw?.scaler?.scale_, inCount, 1).map(v => v || 1),
     },
-    kmeans: { centers },
+    kmeans: { centers, labels: Array.isArray(raw?.kmeans?.labels) ? raw.kmeans.labels.map(String) : [] },
     hmm_bkt: {
-      p_init: finiteVector(raw?.hmm_bkt?.p_init ?? raw?.hmm_bkt?.pL0 ?? raw?.hmm_bkt?.initial, 5, 0.25),
-      p_learn: finiteVector(raw?.hmm_bkt?.p_learn ?? raw?.hmm_bkt?.pT ?? raw?.hmm_bkt?.learn, 5, 0.08),
-      p_guess: finiteVector(raw?.hmm_bkt?.p_guess ?? raw?.hmm_bkt?.pG ?? raw?.hmm_bkt?.guess, 5, 0.2),
-      p_slip: finiteVector(raw?.hmm_bkt?.p_slip ?? raw?.hmm_bkt?.pS ?? raw?.hmm_bkt?.slip, 5, 0.1),
+      p_init: skills.Vocab ? skillValues('p_init', 0.25) : finiteVector(raw?.hmm_bkt?.p_init ?? raw?.hmm_bkt?.pL0 ?? raw?.hmm_bkt?.initial, 5, 0.25),
+      p_learn: skills.Vocab ? skillValues('p_transit', 0.08) : finiteVector(raw?.hmm_bkt?.p_learn ?? raw?.hmm_bkt?.pT ?? raw?.hmm_bkt?.learn, 5, 0.08),
+      p_guess: skills.Vocab ? skillValues('p_guess', 0.2) : finiteVector(raw?.hmm_bkt?.p_guess ?? raw?.hmm_bkt?.pG ?? raw?.hmm_bkt?.guess, 5, 0.2),
+      p_slip: skills.Vocab ? skillValues('p_slip', 0.1) : finiteVector(raw?.hmm_bkt?.p_slip ?? raw?.hmm_bkt?.pS ?? raw?.hmm_bkt?.slip, 5, 0.1),
     },
     mlp: { W1, b1: finiteVector(raw?.mlp?.b1, W1.length, 0), W2,
       b2: finiteVector(raw?.mlp?.b2, W2.length, 0) },
@@ -97,7 +104,20 @@ function features(p: Profile, model: TrainedModel) {
     const rows = (p.logs ?? []).filter(r => r.skill === skill && !r.retries).slice(-20)
     return rows.length ? rows.filter(r => r.correct).length / rows.length : mastery[MODEL_SKILLS.indexOf(skill)]
   })
-  return [...mastery, ...accuracy]
+  const logs = p.logs ?? []
+  const meanRt = logs.length ? logs.reduce((sum, row) => sum + row.response_time_ms, 0) / logs.length : 1000
+  const meanRetries = logs.length ? logs.reduce((sum, row) => sum + row.retries, 0) / logs.length : 0
+  const hintRate = logs.length ? logs.filter(row => row.hint === 'peek').length / logs.length : 0
+  const named: Record<string, number> = {
+    prior_acc: accuracy.reduce((sum, value) => sum + value, 0) / accuracy.length,
+    log_rt: Math.log(Math.max(0.1, meanRt / 1000)), retries: meanRetries,
+    hints: hintRate, log_practice: Math.log1p(logs.length),
+    ...Object.fromEntries(MODEL_SKILLS.map((skill, i) => [skill, mastery[i]])),
+    ...Object.fromEntries(MODEL_SKILLS.map((skill, i) => [`${skill} accuracy`, accuracy[i]])),
+  }
+  const defaults = [...mastery, ...accuracy]
+  const names = model.scaler.features
+  return names.length ? names.map((name, i) => named[name] ?? defaults[i] ?? 0) : defaults
 }
 function normalizeFeatures(input: number[], model: TrainedModel) {
   return input.map((v, i) => (v - (model.scaler.mean[i] ?? 0)) / (model.scaler.scale[i] ?? 1))
@@ -119,7 +139,9 @@ export function infer(profile: Profile, model = active) {
   const nearest = centers.map((c, i) => ({ i, d: distance(scaled.slice(0, c.length), c) })).sort((a, b) => a.d - b.d)[0]?.i ?? 0
   const ordered = centers.map((c, i) => ({ i, score: c.reduce((a, b) => a + b, 0) / Math.max(1, c.length) })).sort((a, b) => a.score - b.score)
   const tier = ordered.findIndex(c => c.i === nearest)
-  const cluster: Cluster = tier === 0 ? 'Struggling' : tier === ordered.length - 1 ? 'Fast-Track' : 'Steady'
+  const label = model.kmeans.labels[nearest]
+  const cluster: Cluster = label === 'Struggling' || label === 'Fast-Track' || label === 'Steady'
+    ? label : tier === 0 ? 'Struggling' : tier === ordered.length - 1 ? 'Fast-Track' : 'Steady'
   return { cluster, y_hat: mlpForward(scaled, model), mastery: Object.fromEntries(MODEL_SKILLS.map((skill, i) => [skill, input[i]])) as Record<Skill, number> }
 }
 export function adaptation(profile: Profile) {
