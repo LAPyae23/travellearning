@@ -14,7 +14,7 @@ export function FirstPerson({s,walls,setLocked,route}:{route?:Route,s:Shift,wall
  const offset=useMemo(()=>new T.Vector3(),[])
  const current=useRef(route)
  current.current=route
- const enabled=()=>current.current?!current.current.paused:!s.interviewing&&!s.pc&&s.stage==='walk'
+ const enabled=()=>current.current?!current.current.paused:!s.dialogue&&!s.interviewing&&!s.pc&&s.stage==='walk'
  useEffect(()=>{
   const spawn=route?{x:0,y:1.62,z:route.z,yaw:route.yaw}:workplaceSpawn()
   const previous={x:s.player.x,z:s.player.z}
@@ -67,15 +67,30 @@ export function FirstPerson({s,walls,setLocked,route}:{route?:Route,s:Shift,wall
   p.walking=direction.lengthSq()>0
   p.step+=direction.length()*6
   b.position.set(p.x,0,p.z);b.rotation.y=camera.rotation.y+Math.PI
-  offset.set(.42,.36,1.32).applyAxisAngle(camera.up,camera.rotation.y)
+  offset.set(.72,.48,1.76).applyAxisAngle(camera.up,camera.rotation.y)
   let distance=s.third?1:0
   for(let i=.05;i<=distance;i+=.05){
    if(route?route.blocked(p.x+i*offset.x,p.z+i*offset.z):Math.abs(p.x+i*offset.x)>5.85||Math.abs(p.z+i*offset.z)>4.84){distance=i-.05;break}
   }
   camera.position.set(p.x,1.62,p.z).addScaledVector(offset,distance)
-  b.visible=b.visible&&distance>.22
+  b.visible=b.visible&&distance>.38
  })
  return <group ref={body}><Avatar person={s.player} shift={s}/>
- <mesh position={[0,1.12,0]}><boxGeometry args={[.41,.48,.285]}/><meshStandardMaterial color="#007c69"/></mesh>
+
+ </group>
+}
+
+export function Beacon({x,y,z,pulse=0,follow}:{x:number,y:number,z:number,pulse?:number,follow?:{x:number,z:number}}){
+ const ref=useRef<T.Group>(null!)
+ useFrame(({clock})=>{
+  const t=clock.elapsedTime,g=ref.current
+  g.position.set(follow?.x??x,y+.09*Math.sin(t*4),follow?.z??z)
+  g.rotation.y=t*2
+  g.scale.setScalar(performance.now()<pulse?1.6+.4*Math.sin(t*15):1)
+ })
+ return <group ref={ref}>
+  <mesh rotation-x={Math.PI} renderOrder={101}><coneGeometry args={[.17,.32,5]}/><meshBasicMaterial color="#ffbe14" depthTest={false} toneMapped={false}/></mesh>
+  <mesh rotation-x={Math.PI/2} renderOrder={100}><torusGeometry args={[.23,.022,8,32]}/><meshBasicMaterial color="#fff3aa" depthTest={false}/></mesh>
+  <pointLight color="#ffbb34" intensity={2} distance={1.6}/>
  </group>
 }

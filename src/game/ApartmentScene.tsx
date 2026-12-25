@@ -1,8 +1,9 @@
-import { useRef } from 'react'
+import {CanvasTexture, SRGBColorSpace} from 'three'
+import { useMemo,useEffect,useRef } from 'react'
 import { Html } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import type { Shift } from './shift'
-import { FirstPerson } from './FirstPerson'
+import { Beacon,FirstPerson } from './FirstPerson'
 
 export const furniture = [
   ['Bed', -2.15, -1.85, 1.5, 2.2],
@@ -12,6 +13,7 @@ export const furniture = [
   ['Study Desk', 2, -2.84, 1.68, 0.8],
   ['TV', 2.6, -0.35, 0.6, 1.6],
   ['Front Door', 0, 3.4, 1, 0.12],
+  ['Picture Board', -2.92, 2.25, .08, 2],
 ] as const
 const wood = '#a36340',
   ivory = '#fff2d9',
@@ -37,7 +39,44 @@ function box(
     </mesh>
   )
 }
-function Room({ marks }: { marks: string[] }) {
+type Picture={text:string,reading:string,meaning:string}
+function Panel({lines,w,h,color='#176d61',shop=false}:{lines:string[],w:number,h:number,color?:string,shop?:boolean}){
+  const content=JSON.stringify(lines)
+  const map=useMemo(()=>{
+    const c=document.createElement('canvas')
+    c.width=512;c.height=Math.round(512*h/w)
+    const g=c.getContext('2d')!
+    g.fillStyle=shop?'#ffe39d':'#fff7e5';g.fillRect(0,0,512,c.height)
+    const row=shop?80:c.height/lines.length
+    g.fillStyle=color;g.fillRect(0,0,512,row)
+    g.textAlign='center';g.textBaseline='middle'
+    lines.forEach((line,i)=>{
+      g.fillStyle=i?'#24384a':'white'
+      g.font='bold '+Math.floor(row*.65)+'px sans-serif'
+      g.fillText(line,256,row*(i+.52),474)
+    })
+    if(shop){
+      for(let i=0;i<16;i++){
+        g.fillStyle=i%2?color:'#fffdf0';g.fillRect(i*32,80,32,32)
+      }
+      for(let y=126;y<c.height-8;y+=60){
+        g.fillStyle='#a96038';g.fillRect(0,y+40,512,6)
+        for(let x=9;x<495;x+=42){
+          g.fillStyle=[color,'#ed9046','#fffbea','#739857'][Math.floor(x/42+y/60)%4]
+          g.fillRect(x,y+6,28,34);g.fillStyle='white';g.fillRect(x,y+16,28,11)
+        }
+      }
+      for(const x of [0,168,336,504]){g.fillStyle='#7b4a36';g.fillRect(x,112,8,c.height)}
+    }
+    const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;return t
+  },[content,w,h,color,shop])
+  useEffect(()=>()=>map.dispose(),[map])
+  return <mesh><planeGeometry args={[w,h]}/><meshBasicMaterial map={map} toneMapped={false}/></mesh>
+}
+function icon(text:string){
+  return [['日','☀️'],['月','🌙'],['水','💧'],['火','🔥'],['木','🌳'],['金円銭','🪙'],['人客','👤'],['食弁飯','🍱'],['本読','📖'],['山','⛰️'],['駅車','🚃'],['口出入','🚪'],['時分','🕒'],['茶飲','🍵'],['店買売','🏪'],['雨','☔'],['電','⚡'],['花','🌸'],['手','✋']].find(([chars])=>chars.includes(text[0]))?.[1]??'📝'
+}
+function Room({today,day}:{today:Picture[],day:number}) {
   return (
     <>
       {box(0, -0.06, 0, 6, 0.12, 7, '#daa66c')}
@@ -53,12 +92,35 @@ function Room({ marks }: { marks: string[] }) {
           {box(i * 2.98, 0.07, 0, 0.04, 0.14, 7, wood)}
         </group>
       ))}
-      {box(0, 3, 0, 6, 0.1, 7, ivory)}
+      {box(0, 3, 0, 6, 0.1, 7, '#f3d7ab')}
+      <group position={[-2.88,1.53,2.25]} rotation-y={Math.PI/2}>
+        {box(0,0,0,2.13,1.39,.06,wood)}
+        <group position={[0,.51,.04]}><Panel lines={["Today's 3 Kanji"]} w={2} h={.25}/></group>
+        {today.map((v,i)=><group key={i} position={[(i-1)*.67,-.14,.04]}>
+          <Panel w={.63} h={.96} lines={[icon(v.text),v.text,v.reading,v.meaning]} color="#ffd68a"/>
+        </group>)}
+      </group>
+      <group position={[1.71,1.87,-3.42]}>
+        {box(0,0,0,.81,.85,.06,wood)}
+        <group position-z={.04}><Panel lines={['カレンダー','Day '+day,'月 火 水 木 金 土 日']} color="#c75442" w={.75} h={.78}/></group>
+      </group>
+      <pointLight position={[2.54,1.4,-2.7]} intensity={2.2} color="#ffd58f"/>
+      <group position={[2.5,1.13,1]}>
+        <mesh><cylinderGeometry args={[.16,.11,.29,12]}/><meshStandardMaterial color="#bf6446"/></mesh>
+        {Array.from({length:7},(_,i)=><mesh key={i} position={[Math.sin(i)*.12,.29,Math.cos(i)*.12]} rotation-z={Math.sin(i)} scale={[.09,.25,.09]}><sphereGeometry args={[1,8,6]}/><meshStandardMaterial color={i%2?'#50995d':'#8cc166'}/></mesh>)}
+      </group>
+      {box(-1.62,.52,3.23,1.25,1,.42,wood)}
+      {[0,1].map(r=><group key={r} position={[-1.62,.3+r*.47,3]}>
+        {box(0,0,0,1.14,.41,.06,ink)}
+        {Array.from({length:10},(_,i)=><group key={i}>{box(i*.105-.48,-.03,-.05,.09,.27+i%3*.04,.12,['#cb6458',ivory,'#47948d'][i%3])}</group>)}
+      </group>)}
       {box(0.08, 0.01, -0.32, 2.35, 0.02, 2.9, '#528781')}
       {box(0.2, 1.68, -3.42, 1.45, 1.55, 0.08, wood)}
       {[-1, 1].map((i) => (
         <group key={i}>
-          {box(0.2 + i * 0.34, 1.68, -3.36, 0.63, 1.41, 0.05, '#91bcca')}
+          {box(0.2 + i * 0.34, 1.68, -3.36, 0.63, 1.41, 0.05, '#9edfff',true)}
+          {box(.2+i*.61,1.64,-3.24,.31,1.78,.13,'#efaa82')}
+          {box(.2+i*.31,1.96,-3.32,.26,.08,.02,ivory,true)}
         </group>
       ))}
       {box(2.58, 0.46, 1.35, 0.81, 0.92, 1.42, wood)}
@@ -127,12 +189,6 @@ function Room({ marks }: { marks: string[] }) {
               </>,
             ][i]
           }
-          {marks.includes(name) && (
-            <mesh position={[0, 2.34, 0]}>
-              <octahedronGeometry args={[0.115]} />
-              <meshBasicMaterial color="#ffb000" />
-            </mesh>
-          )}
         </group>
       ))}
     </>
@@ -164,11 +220,19 @@ function Street({ home }: { home: boolean }) {
                 0.08,
                 1.65,
                 2.7,
-                home ? '#ffb960' : ink,
-                home,
+                '#ffca83',true,
               )}
               {box(-i * 1.6, 2.55, 0, 0.7, 0.18, 3.5, j % 2 ? '#ac3531' : ink)}
-              {box(-i * 1.54, 3.4, 0, 0.08, 0.92, 2.3, ink)}
+              <group position={[-i*1.57,1.33,0]} rotation-y={-i*Math.PI/2}>
+                <Panel shop lines={[['パン工房','ラーメン','喫茶店','本屋'][j%4]]} w={3.45} h={2.38} color={['#ca7330','#bc393c','#168077','#5063aa'][j%4]}/>
+                {j===3&&<group position={[1,.02,.39]}>
+                  {box(0,-.28,0,.93,2.05,.61,'#dc3435')}
+                  <group position={[0,.14,.32]}><Panel shop lines={['自販機']} w={.85} h={1.08} color="#2788c3"/></group>
+                  {box(0,-.95,.32,.56,.16,.04,ink)}
+                </group>}
+              </group>
+              {box(-i*1.95,1,-1.72,.16,2,.16,wood)}
+              <mesh position={[-i*1.95,2.36,-1.72]}><icosahedronGeometry args={[.79,1]}/><meshStandardMaterial color={j%2?'#ffbcca':'#77bc79'}/></mesh>
               {box(-i * 1.9, 1.75, 1.3, 0.12, 3.5, 0.12, ink)}
               {box(-i * 1.9, 3.48, 1.3, 0.38, 0.44, 0.38, '#ffcc85', true)}
             </group>
@@ -220,7 +284,7 @@ export function ApartmentScene({
   s,
   street,
   late,
-  marks,
+  today,target,pulse,
   paused,
   useProp,
   focus,
@@ -228,11 +292,12 @@ export function ApartmentScene({
   s: Shift
   street: boolean
   late: boolean
-  marks: string[]
+  today:Picture[];target:string;pulse:number
   paused: boolean
   useProp: (name: string) => void
   focus: (name: string) => void
 }) {
+  const goal=furniture.find(([name])=>name===target)!
   const near = useRef('')
   useFrame(() => {
     const { x, z } = s.player
@@ -281,7 +346,8 @@ export function ApartmentScene({
           intensity={16}
         />
       )}
-      {street ? <Street home={late} /> : <Room marks={marks} />}
+      {street ? <Street home={late} /> : <Room today={today} day={s.day} />}
+      {!paused&&<Beacon x={street?0:goal[1]} y={street?2.45:target==='Bed'?1.2:target==='Study Desk'?1.45:target==='TV'?1.88:2.55} z={street?(late?13.7:-13.7):goal[2]} pulse={pulse}/>}
       <FirstPerson
         s={s}
         walls={[]}

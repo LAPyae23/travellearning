@@ -44,7 +44,7 @@ export function Interview({s}:{s:Shift}){
  function finish(){
   if(wins>=3){
    if(!s.promotions.includes(level))s.promotions.push(level)
-   s.level=s.workplace=Math.max(1,level-1)
+   s.level=s.workplace=Math.max(1,level-1);s.resetQuest()
   }
   s.interviewing=false;s.save();s.render()
  }
@@ -74,7 +74,7 @@ export function OfficeDuty({s}:{s:Shift}){
  {(reverse?[wrong,correct]:[correct,wrong]).map(a=><button key={a} onClick={()=>{
   s.record(3,a===correct)
   if(a!==correct){setHint(true);return}
-  s.officeDone=true;s.save();s.render()
+  s.officeDone=true;s.pc=false;s.complete(s.level===1?'hq':'order');s.save();s.render()
  }}>{a}</button>)}
  <button onClick={()=>{s.pc=false;s.render()}}>Exit</button>
  </section>

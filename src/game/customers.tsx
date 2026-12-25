@@ -5,7 +5,7 @@ import {Html} from '@react-three/drei'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
 import {Avatar,roleFor} from './avatar'
-import {Shift,money,shopper,type Person} from './shift'
+import {Shift,money,shopper,stations,type Person} from './shift'
 type XYZ=[number,number,number]
 function Box({p,s,c}:{p:XYZ,s:XYZ,c:string}){
  return <mesh position={p} castShadow receiveShadow><boxGeometry args={s}/><meshStandardMaterial color={c}/></mesh>
@@ -76,6 +76,7 @@ export function Scene({s,choose,learner}:{s:Shift,learner:Profile,choose:(v:numb
 
  return <>
  <group position={[-4.79,0,-3.67]} rotation-y={.36}><Avatar person={clerk} shift={s}/><Printed p={[.11,1.28,.16]} value="店員" w={.17} h={.08}/></group>
+ {s.stage==="walk"&&!s.pc&&!s.dialogue&&<Stations s={s}/>}
  {s.theft&&<Suspect s={s}/>}
  {s.people.map(p=><Customer learner={learner} key={p.id} p={p} s={s}/>)}
  {s.stage==='scan'&&s.customer?.items.map((kind,i)=>!s.scanned.includes(i)&&<Stock key={i} kind={kind} index={i} s={s}/>)}
@@ -149,4 +150,56 @@ function Suspect({s}:{s:Shift}){
  {Array.from({length:7},(_,i)=><Html key={i} center position={[.45*Math.cos(i*.9),.1*Math.sin(i*2),.45*Math.sin(i*.9)]} style={{pointerEvents:'none',color:'gold',fontSize:26}}>★</Html>)}
  </group></>}
  </group>
+}
+
+import {Beacon} from './FirstPerson'
+
+
+function Stations({s}:{s:Shift}){
+ const id=s.nextDuty
+ const guest=useMemo(()=>({...shopper(s.level===1?4:2),walking:false,ready:true}),[s.level])
+ const candidate=useMemo(()=>({...shopper(1),walking:false}),[])
+ const angry=id==='complaint'
+ return <>
+ {s.tasks.map((key,i)=>{
+  if(i<s.progress||s.tasks.indexOf(key,s.progress)!==i)return null
+  const [title,x,y,z]=stations[key]
+  const active=id===key
+  if(!active&&s.level!==1)return null
+  return <group key={key}>
+   {active&&<Beacon x={x} y={y} z={z} follow={key==='catch'?s.theft:undefined}/>}
+   {key!=='catch'&&<Html center position={[x,y+.32,z]} zIndexRange={[6,1]} style={{pointerEvents:'none',whiteSpace:'nowrap'}}>
+    <b className={angry&&active?'animate-pulse bg-red-600':'bg-slate-900'} style={{padding:'4px 8px',borderRadius:8,color:active?'#ffe578':'white'}}>{angry&&active?'💢 ':''}[E] {title}</b>
+   </Html>}
+  </group>
+ })}
+ {(angry||id==='exchange')&&<group position={[-3.36,0,-1.57]} rotation-y={Math.PI}><Avatar person={guest} shift={s}/></group>}
+ {s.level===1&&<group position={[-3.55,0,3.64]} rotation-y={Math.PI}>
+  {id&&<Avatar person={candidate} shift={s}/>}
+  <Box p={[0,.38,.68]} s={[1.38,.76,.56]} c="#955e40"/>
+  <Box p={[0,.78,.68]} s={[1.48,.06,.66]} c="#ffd398"/>
+  <Printed p={[0,.55,.97]} w={.72} h={.25} value="面接"/>
+  <Box p={[0,.82,.68]} s={[.24,.016,.31]} c="#fffbea"/>
+ </group>}
+ {s.level===4&&<group position={[-4.48,1.32,-2.55]} rotation-y={Math.PI}>
+  <Box p={[0,0,0]} s={[.86,.55,.55]} c="#ebe7de"/>
+  <Box p={[-.08,0,.28]} s={[.64,.43,.02]} c="#20232d"/>
+  <mesh position={[-.08,0,.3]}><boxGeometry args={[.53,.32,.02]}/><meshBasicMaterial color={s.heating?'#ff8624':'#455060'} toneMapped={false}/></mesh>
+  {s.heating>0&&<><pointLight position={[0,0,.52]} intensity={3} color="orange"/><group position={[-.08,-.08,.32]}><Product kind={3}/></group></>}
+  <Round p={[.33,-.1,.29]} s={[.12,.12,.07]} c="#393638"/>
+  <Printed p={[.33,.09,.29]} w={.15} h={.09} value={s.heating?s.heating.toFixed(1):'0:00'}/>
+ </group>}
+ {s.level===3&&<>
+  {[-1,1].map((side,i)=>s.progress<=i&&<group key={side} position={[side*1.16,.32,1.65]}>
+   <Box p={[0,0,0]} s={[.56,.62,.62]} c="#c99556"/>
+   <Box p={[0,.315,0]} s={[.58,.02,.12]} c="#ffe0a5"/>
+   <Printed p={[0,0,.315]} w={.43} h={.17} value="品出し"/>
+  </group>)}
+  <group position={[-1.8,1.23,-2.55]}>
+   <Box p={[0,0,0]} s={[.53,.37,.48]} c="#dfa153"/>
+   <Box p={[0,.19,0]} s={[.11,.02,.5]} c="#fff3db"/>
+   <Printed p={[0,0,.25]} w={.46} h={.16} value="宅急便"/>
+  </group>
+ </>}
+ </>
 }

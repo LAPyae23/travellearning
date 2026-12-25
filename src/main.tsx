@@ -1,5 +1,5 @@
 import {AuthScreen} from './components/AuthScreen'
-import {DailyHud,Banner,type DailyPack} from './components/DailyHud'
+import {DailyHud,Tracker,Banner,type DailyPack} from './components/DailyHud'
 import {key,record,save,advanceDay,type Phase,type Profile} from './services/storageService'
 import {jobs} from './game/career'
 import {Interview,OfficeDuty,Rain,eligible} from './game/Workplace'
@@ -14,12 +14,12 @@ import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {FirstPerson} from './game/FirstPerson'
 import * as T from 'three'
 import {build,type Signs,type Target} from './game/world'
-import {Shift,rate} from './game/shift'
+import {Shift,rate,stations,Theft} from './game/shift'
 import {FuriganaText} from './components/FuriganaText'
 import {Scene} from './game/customers'
 import './style.css'
 import {Terminal} from './components/Terminal'
-import {licenses,packs,drills} from './ml/engine'
+import {packs,drills} from './ml/engine'
 
 const s=new Shift(),stack=s.drawer
 let student:Profile|undefined
@@ -31,6 +31,9 @@ function start(p:Profile){
  s.level=s.workplace=p.level
  s.ruby=p.level!==1
  s.load()
+ s.examiner=p.id==='examiner'
+ if(s.level!==p.level){s.level=s.workplace=p.level;s.resetQuest()}
+ if(!s.progress&&s.level<=3&&s.stage==='walk')s.open=true
  s.onRecord=(skill,ok,seconds,retries,spoken)=>record(p,spoken?'Speaking':skill===2?'Listening':skill===1?'Vocab':'Reading',ok,seconds*1000,retries,'ja')
  s.onSave=()=>{
  const changed=p.level!==s.level
@@ -41,7 +44,8 @@ function start(p:Profile){
  s.save()
 }
 function rank(n:number){
- s.workplace=s.level=n
+ if(!s.examiner)return
+ s.workplace=s.level=n;s.resetQuest()
  s.interviewing=false;s.ruby=n!==1;s.hints=1;s.lastSpeech='';s.save();s.render()
 }
 const ray=new T.Raycaster(),center=new T.Vector2()
@@ -72,7 +76,7 @@ s.speak=text=>{
  speechSynthesis.speak(u)
 }
 function changeLevel(){
- if(s.stage!=='walk'||s.interviewing)return
+ if(!s.examiner||s.stage!=='walk'||s.interviewing)return
  document.exitPointerLock?.();window.dispatchEvent(new Event('skip-test'))
 }
 function hints(){if(s.level>=4){s.hints=(s.hints+1)%3;s.render()}}
@@ -102,7 +106,7 @@ function voiceStop(){
 function stop(){s.end();document.exitPointerLock?.();window.speechSynthesis?.cancel()}
 const aim=new T.Object3D(),destination=new T.Vector3()
 function Store({setLocked,focus,signage}:{signage?:Signs,setLocked:(b:boolean)=>void,focus:(t:Target|null)=>void}){
- const store=useMemo(()=>build(-1,packs.slice(3).map((word,i)=>s.owned.includes(i+3)?word:''),drills.map(d=>d[0].split('」')[0].slice(1)),signage),[s.owned,signage])
+ const store=useMemo(()=>build(-1,packs.slice(3).map((word,i)=>s.owned.includes(i+3)?word:''),drills.map(d=>d[0].split('」')[0].slice(1)),signage,s.level===3?s.progress:2),[s.owned,signage,s.level,s.level===3?s.progress:0])
  const zones=useMemo(()=>new Map<number,ReturnType<typeof build>>(),[])
  if(s.zone>=0&&!zones.has(s.zone))zones.set(s.zone,build(s.zone))
  const world=zones.get(s.zone)??store
@@ -120,8 +124,16 @@ function Store({setLocked,focus,signage}:{signage?:Signs,setLocked:(b:boolean)=>
  const saved=useMemo(()=>new T.Object3D(),[]),view=useRef(false)
  useEffect(()=>{
   const interact=()=>{
+   if(s.nextDuty==='catch'&&s.theft&&s.theft.phase!=='slow'){s.theft.stop();s.render();return}
    if(s.theft?.phase==='slow'){s.bonk();return}
-   const t=hit.current
+   if(s.useStation()){if(s.dialogue)document.exitPointerLock?.();return}
+   const id=s.nextDuty
+   const name=id==='sign'?'Door sign':id==='register'?'Register':id==='order'||id==='hq'?'Office PC':''
+   const station:Target|undefined=s.nearby&&name
+    ?store.group.children.find(o=>o.userData.hit?.name===name)?.userData.hit
+    :undefined
+   const t=station??hit.current
+   if(t?.name==='Door sign'&&s.open){s.tell('Already open');return}
    if(!t||s.stage!=='walk')return
    if(t.name==='Office PC'||t.name.startsWith('Practice ')){
     saved.position.copy(camera.position);saved.quaternion.copy(camera.quaternion);view.current=true
@@ -130,6 +142,7 @@ function Store({setLocked,focus,signage}:{signage?:Signs,setLocked:(b:boolean)=>
     if(s.drill>=0)s.speak(drills[s.drill][0])
     document.exitPointerLock();s.render();return
    }
+   if(t.name==='Register'&&s.customer&&s.nextDuty&&s.nextDuty!=='register'){s.tell('Next: Go to '+stations[s.nextDuty!][0]);return}
    if(t.name==='Register'&&s.customer){
     saved.position.copy(camera.position);saved.quaternion.copy(camera.quaternion);view.current=true
     stack.length=0;s.start();document.exitPointerLock();return
@@ -140,7 +153,7 @@ function Store({setLocked,focus,signage}:{signage?:Signs,setLocked:(b:boolean)=>
    else s.tell(note)
   }
   function down(e:KeyboardEvent){
-   if(document.querySelector('.grove')||s.interviewing||e.repeat||s.stage==='summary')return
+   if(document.querySelector('.grove')||s.interviewing||e.repeat||e.target instanceof HTMLSelectElement||s.stage==='summary')return
    if(s.pc){if(e.code==='Escape'){s.pc=false;s.drill=-1;s.render()}return}
    if(s.zone>=0&&e.code==='KeyT'){s.zone=-1;s.render();return}
    if(s.zone>=0&&e.code==='Enter')return
@@ -158,7 +171,7 @@ function Store({setLocked,focus,signage}:{signage?:Signs,setLocked:(b:boolean)=>
   function activate(){sound();interact()}
   window.addEventListener('keydown',down);window.addEventListener('store-interact',activate)
   return ()=>{window.removeEventListener('keydown',down);window.removeEventListener('store-interact',activate)}
- },[])
+ },[store])
  useFrame(({scene,size},delta)=>{
   if(document.querySelector('.grove'))return
   if(s.interviewing)return
@@ -180,7 +193,7 @@ function Store({setLocked,focus,signage}:{signage?:Signs,setLocked:(b:boolean)=>
    }
    return
   }
-  if(s.zone<0&&(s.checkout||s.open||s.people.length)&&!document.hidden)s.update(Math.min(.5,delta))
+  if(s.zone<0&&(s.checkout||s.open||s.people.length||s.theft)&&!document.hidden)s.update(Math.min(.5,delta))
   if(s.stage==='summary'){world.close();if(document.pointerLockElement)document.exitPointerLock();return}
   if(s.checkout){
    const cash=s.stage==='cash',f=1-Math.exp(-Math.min(delta,.5)*8)
@@ -244,17 +257,18 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  const signage=activeLangPack?.signage??sign
 
  useEffect(()=>{
-  if(student?.phase==="KONBINI_SHIFT"&&!career&&s.level>1&&s.zone<0&&s.stage==='walk'&&!s.pc&&(student?.id==='demo_n2'&&s.level===2?student.interview:eligible(s))&&!s.offered.includes(s.level)&&!s.promotions.includes(s.level)){
+  if(student?.phase==="KONBINI_SHIFT"&&!s.nextDuty&&!career&&s.level>1&&s.zone<0&&s.stage==='walk'&&!s.pc&&(student?.id==='demo_n2'&&s.level===2?student.interview:eligible(s))&&!s.offered.includes(s.level)&&!s.promotions.includes(s.level)){
    if(student)student.interview=false
    s.offered.push(s.level);s.interviewing=true;s.save();document.exitPointerLock?.();s.render()
   }
- },[student?.phase,career,s.level,s.zone,s.stage,s.logs.length,s.pc,student?.interview])
- const d=s.stats,walk=!career&&s.stage==='walk'&&!s.pc,cash=s.stage==='cash'
+ },[student?.phase,career,s.level,s.zone,s.stage,s.logs.length,s.pc,student?.interview,s.progress])
+ const d=s.stats,walk=!s.dialogue&&!career&&s.stage==='walk'&&!s.pc,cash=s.stage==='cash'
  useEffect(()=>{if(!walk)setLocked(false);if(s.stage==="summary")window.speechSynthesis?.cancel()},[walk,s.stage])
  const p=student!
  const hudText=(text:string)=>p.lang==='ja'?<FuriganaText p={p} enabled={s.ruby} text={text}/>:text
  function jump(phase:Phase){
   document.exitPointerLock?.()
+  if(phase==='KONBINI_SHIFT'&&s.examiner)s.resetQuest()
   if(phase==='SLEEP_REPORT'){
    p.phase='EVENING_APARTMENT'
    const day=p.day
@@ -264,7 +278,7 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  }
  if(p.phase!=='KONBINI_SHIFT')return <div className="relative h-dvh w-full bg-slate-900"><DailyHud key={p.phase} p={p} s={s} pack={activeLangPack} jump={jump}/></div>
  return <div className="h-dvh w-full select-none">
- <Banner p={p} jump={jump}/>
+ {walk&&<Banner p={p} jump={jump}/>}
  <Canvas shadows="soft" dpr={[1,1.5]} camera={{position:[.36,1.62,4.08],rotation:[-.145,.065,0],fov:74,near:.045,far:85}} gl={{antialias:true,powerPreference:"high-performance",toneMapping:T.ACESFilmicToneMapping}}>
  <React.Suspense fallback={null}>
  <CustomerAssets/>
@@ -273,18 +287,21 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  </React.Suspense>
  </Canvas><Loading/>
  {career&&<div className="absolute inset-0 z-30 bg-black/35"><Interview s={s}/></div>}
- {s.pc&&(s.drill<0&&s.level<=2&&!s.officeDone?<OfficeDuty s={s}/>:<Terminal s={s}/>)}
+ {s.pc&&(s.drill<0&&(s.nextDuty==='hq'||s.nextDuty==='order')?<OfficeDuty s={s}/>:<Terminal s={s}/>)}
  <div hidden={s.pc} className="pointer-events-none absolute inset-0 z-10 text-sm font-medium">
- <aside hidden={cash} className={style+' absolute right-4 top-4 min-w-52 tabular-nums'}>
+ <aside hidden={cash} className={style+' absolute right-2 top-16 w-[30%] max-w-72 tabular-nums'}>
  <div className="flex justify-between items-center gap-6"><b className="text-xl text-amber-300">¥{s.balance.toLocaleString()}</b>Day {s.day}　{String(Math.floor(s.minutes/60)).padStart(2,'0')}:{String(Math.floor(s.minutes%60)).padStart(2,'0')}</div>
- <div className="flex justify-between my-2 text-xs"><button disabled={!walk} onClick={changeLevel}>JLPT N{s.level} {jobs[s.level]} {walk?'[L]':''}</button>{s.xp} XP</div><div className="bg-white/20 rounded h-1.5"><div className="bg-emerald-400 h-full rounded transition-all" style={{width:(s.xp%100||Number(s.xp>0)*100)+'%'}}/></div></aside>
+ <div className="flex justify-between my-2 text-xs"><button disabled={!walk||!s.examiner} onClick={changeLevel}>JLPT N{s.level} {jobs[s.level]} {walk&&s.examiner?'[L]':''}</button>{s.xp} XP</div><div className="bg-white/20 rounded h-1.5"><div className="bg-emerald-400 h-full rounded transition-all" style={{width:(s.xp%100||Number(s.xp>0)*100)+'%'}}/></div></aside>
  {walk&&s.zone<0&&<div className={style+' pointer-events-auto absolute bottom-4 left-1/2 -translate-x-1/2'}>
  {s.theft&&s.theft.phase!=='caught'&&<div className="text-amber-300">⚠️ 万引きイベント　{s.theft.phase==='slow'?<button onClick={()=>s.bonk()}>Chase · [E] ほうき</button>:<button onClick={()=>{s.theft?.stop();s.render()}}>[V] ちょっと待って！</button>}</div>}
- <button onClick={stop}>End Shift [Enter]</button> · {s.arrivals}/10 {s.vocab.join(' ')}
+  {s.examiner&&<button onClick={()=>{s.theft=new Theft();s.render()}}>Test Shoplifter · </button>}
+ <button onClick={stop}>{!s.canEnd&&'🔒 '}End Shift [Enter]</button> · {s.arrivals}/10 {s.vocab.join(' ')}
  </div>}
+ {s.dialogue&&<section className="career-panel pointer-events-auto z-40"><p>{s.task.question}</p>{s.options.map((o,i)=><button key={o} onClick={()=>s.respond(i)}>{o}</button>)}</section>}
  {walk&&<>
- <div className={style+' absolute left-4 top-4'}>{s.zone>=0?<b>{licenses[s.zone]} · T to return</b>:<><b className={s.open?'text-emerald-300':'text-orange-300'}>{hudText(s.open?signage?.open||'OPEN':signage?.closed||'CLOSED')}</b>　{s.customer?'Serve at register':s.open||s.people.length?s.queue.length+' shopping / waiting':'Flip the door sign'}<div className="text-xs mt-1">{s.rain()?"☂ Rainy day · ":""}{s.rush?"Rush hour · ":""}Closes 17:00 · [C] Camera · {s.level<=2&&!s.officeDone?"Duty at rear PC":"PC at rear desk"}</div></>}</div>
- <div className={style+' absolute left-4 top-1/2 -translate-y-1/2 space-y-3'}>
+ <Tracker labels={s.tasks.map((_,i)=>s.instruction(i))} count={s.progress} finish="End Shift [Enter]"/>
+ {s.heating>0&&<progress className="absolute left-1/2 top-2/3 -translate-x-1/2" max={2.5} value={2.5-s.heating}/>}
+  <div className={style+' absolute left-4 bottom-24 space-y-1 hidden lg:block'}>
  {target&&<b className="block text-emerald-300">{hudText(target.name)}</b>}
  {!locked?<div><kbd>LMB</kbd>Click to look · right-drag fallback</div>:target?<><div><kbd>LMB</kbd>Interact</div><div><kbd>E</kbd>{target.name==='Register'&&s.customer?'Checkout':hudText(target.action)}</div></>:<div><kbd>Mouse</kbd>Look around</div>}
  {!target&&<div><kbd>WASD / ↑↓←→</kbd>Move · E interact</div>}<div><kbd>ESC</kbd>Release mouse</div></div>

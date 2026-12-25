@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { labMode, type Profile } from '../services/storageService'
+import { record, labMode, type Profile } from '../services/storageService'
 import { speak } from '../services/speechService'
 import { FuriganaText } from './FuriganaText'
 
@@ -57,6 +57,13 @@ export function KanjiLabTab({ p, cards }: { p: Profile; cards: Card[] }) {
     [index, next] = useState(0),
     [answer, pick] = useState(''),
     [parts, combine] = useState<string[]>([])
+  const start = useRef(Date.now())
+  function submit(value:string, correct:boolean) {
+    if(answer)return
+    pick(value)
+    if(p.phase==='EVENING_APARTMENT')Object.assign(p,{labDay:p.day})
+    record(p,'Kanji',correct,Date.now()-start.current)
+  }
   const japanese = labMode(p.lang) === 'kanji'
   const deck = !japanese
     ? cards
@@ -65,6 +72,7 @@ export function KanjiLabTab({ p, cards }: { p: Profile; cards: Card[] }) {
       )
   const card = deck[index % deck.length]
   function reset(m: number, i: number) {
+    start.current=Date.now()
     setMode(m)
     next(i)
     pick('')
@@ -81,7 +89,8 @@ export function KanjiLabTab({ p, cards }: { p: Profile; cards: Card[] }) {
             <button onClick={() => reset(0, index + 1)}>Next →</button>
           </>
         ) : (
-          <button onClick={() => pick(card.meaning)}>Reveal</button>
+          <>{[...new Set([card.meaning,...cards.map(c=>c.meaning)])].slice(0,4).sort().map(c=>
+            <button key={c} onClick={()=>submit(c===card.meaning?'✓ '+c:'Try again · '+card.meaning,c===card.meaning)}>{c}</button>)}</>
         )}
       </div>
     ) : (
@@ -124,15 +133,14 @@ export function KanjiLabTab({ p, cards }: { p: Profile; cards: Card[] }) {
               disabled={!!answer}
               onClick={() => {
                 if (mode !== 1) {
-                  pick(c)
+                  submit(c,c===solution)
                   return
                 }
                 const pair = [...parts, c]
                 combine(pair)
                 if (pair.length === 2)
-                  pick(
-                    pair.join('') === card.parts!.join('') ? card.text : 'miss',
-                  )
+                  submit(pair.join('') === card.parts!.join('') ? card.text : 'miss',
+                    pair.join('') === card.parts!.join(''))
               }}
             >
               {c}

@@ -7,7 +7,7 @@ shape.moveTo(-.5,-.5);shape.lineTo(.5,-.5);shape.lineTo(0,.5);shape.closePath()
 const rice=new T.ExtrudeGeometry(shape,{depth:1,bevelThickness:.04,bevelSize:.04,bevelSegments:2}).center()
 const v=new T.Vector3()
 export type Signs=Partial<Record<"open"|"closed"|"checkout"|"drinks"|"coffee"|"lunch"|"office",string>>
-export function build(zone=-1,stock:string[]=[],words:string[]=[],signs:Signs={}){
+export function build(zone=-1,stock:string[]=[],words:string[]=[],signs:Signs={},restock=2){
  const group=new T.Group(),walls:number[][]=[],moving=new T.Group()
  let display:(total:number,paid:number,selected:number,cash:boolean)=>void=()=>{}
  const batches=new Map<T.BufferGeometry,{matrix:T.Matrix4,color:T.Color,target?:Target}[]>()
@@ -202,7 +202,7 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[],signs:Signs={}
    for(let r=0;r<4;r++){
     let y=.14+r*.4,t=(idx+r)%4
     part(0,y,0,3.14,.065,.8,cream);part(0,y,.405,3.16,.077,.025,green)
-    for(let j=-5;j<=5;j++)product(j*.28,y+.033,.165,t)
+    for(let j=-5;j<=5;j++)if(!(idx<2&&idx>=restock&&r===2&&j*(idx?1:-1)>=2))product(j*.28,y+.033,.165,t)
     for(const j of [-1,0,1])label(j,y,.421,.21,.072,'¥'+price[t],white,dark)
    }
    part(0,1.8,0,3.25,.27,.82,wood)

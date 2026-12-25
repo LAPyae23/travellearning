@@ -115,6 +115,7 @@ assert.equal(escape.phase,'gone')
 
 const day=new Shift()
 day.storageKey='test:shift'
+day.examiner=true
 day.open=true
 day.theft=new Theft()
 day.theft.stop()
@@ -159,3 +160,87 @@ assert.equal(peeked.cards.明,'Again')
 assert(peeked.words.明 < .70)
 for (const lang of Object.keys(study.languages))
   assert.equal(study.labMode(lang),lang==='ja'?'kanji':'flashcards')
+
+import {morningReady,eveningReady,stations,shopper} from '../src/game/shift.ts'
+import {readFileSync} from 'node:fs'
+assert.deepEqual([0,1,2,3,4].map(morningReady),[false,false,false,true,true])
+for(let bits=0;bits<8;bits++)
+ assert.equal(eveningReady(!!(bits&1),!!(bits&2),!!(bits&4)),bits===7)
+
+function locked(s){
+ s.end()
+ assert.equal(s.stage,'walk')
+ assert(s.note.includes(stations[s.nextDuty][0]))
+}
+function visit(s){
+ const [,x,,z]=stations[s.nextDuty]
+ Object.assign(s.player,{x,z})
+ assert(s.useStation())
+ if(s.dialogue){
+  const step=s.progress
+  s.respond(-1)
+  assert.equal(s.progress,step)
+  s.respond(s.correct)
+ }
+}
+function checkout(s){
+ s.start()
+ s.scan(0);s.scan(1)
+ s.answer(s.correct)
+ for(const denomination of [1000,500,100,50,10,1])
+  while(s.change+denomination<=s.paid-s.total)s.add(denomination)
+ s.approve()
+ assert.equal(s.stage,'walk')
+}
+for(const rank of [5,4,3,2,1]){
+ const s=new Shift()
+ s.level=rank;s.resetQuest()
+ s.storageKey='rank-'+rank
+ s.minutes=1019;s.update(1);locked(s)
+ s.minutes=540
+ s.complete(s.tasks.at(-1))
+ assert.equal(s.progress,0)
+ if(rank>=4)s.toggle()
+ if(rank===4){
+  locked(s)
+  s.people=[{...shopper(0),route:[],ready:true,holding:true,x:-3.36,z:-1.57}]
+  visit(s)
+  s.update(2.4);locked(s)
+  assert.equal(s.nextDuty,'heat')
+  s.update(.1)
+  assert.equal(s.nextDuty,'register')
+ }
+ if(rank===3){
+  for(const id of ['left','right','parcel']){
+   assert.equal(s.nextDuty,id);locked(s);visit(s)
+  }
+  locked(s)
+  assert(s.theft)
+  s.update(6)
+  assert(s.theft)
+  s.theft.stop()
+  Object.assign(s.player,{x:s.theft.x,z:s.theft.z})
+  s.bonk()
+ }
+ if(rank===1||rank===2){
+  if(rank===1){assert.equal(s.nextDuty,'complaint');visit(s)}
+  locked(s)
+  assert.equal(s.nextDuty,rank===1?'hq':'order')
+  s.complete(s.nextDuty)
+  locked(s)
+  assert.equal(s.nextDuty,rank===1?'hire':'exchange')
+  visit(s)
+ }
+ for(let i=0;i<({5:3,4:2,2:1}[rank]??0);i++){
+  locked(s)
+  s.people=[{...shopper(i),ready:true}]
+  checkout(s)
+  if(rank===4)assert.equal(s.task.en,i?'Change':'Directions')
+ }
+ assert(s.canEnd)
+ s.end()
+ assert.equal(s.stage,'summary')
+}
+const terminal=readFileSync(new URL('../src/components/Terminal.tsx',import.meta.url),'utf8')
+assert.doesNotMatch(terminal,/Airport|Train Station|Ramen Shop|Travel →|\.\.\.licenses|leave\(i\)/)
+assert.match(terminal,/packs\.slice\(3\)/)

@@ -147,7 +147,88 @@ export function shopper(id:number){
 export type Person=ReturnType<typeof shopper>
 function daily(){return {served:0,sales:0,replies:0,right:0,approvals:0,exact:0,xp:0,coins:0}}
 export const rate=(a:number,b:number)=>b?Math.round(100*a/b)+'%':'—'
+export function morningReady(count:number){return count>=3}
+export function eveningReady(read:boolean,lab:boolean,tv:boolean){return read&&lab&&tv}
+
+export const stations={
+ sign:['Door sign · Open store',0,2.5,-4.7],
+ register:['Register · Checkout',-3.36,2.2,-2.54],
+ heat:['電子レンジ · Heat bento',-4.48,1.94,-2.55],
+ left:['品出し · Restock left shelf',-1.16,1.48,1.65],
+ right:['品出し · Restock right shelf',1.16,1.48,1.65],
+ parcel:['宅急便 · Parcel counter',-1.94,1.94,-2.55],
+ catch:['万引き · Stop then catch [E]',1.24,2,1],
+ order:['発注 · Stock order PC',3.53,2.15,4.18],
+ exchange:['交換対応 · Exchange',-3.36,2.16,-1.57],
+ complaint:['クレーム対応 · Complaint',-3.36,2.16,-1.57],
+ hq:['本社交渉 · Manager PC',3.53,2.15,4.18],
+ hire:['面接 · Interview',-3.55,2.1,3.64]
+} as const
+type Station=keyof typeof stations
+const duties:Record<number,Station[]>={
+ 5:['sign','register','register','register'],
+ 4:['sign','heat','register','register'],
+ 3:['left','right','parcel','catch'],
+ 2:['order','exchange','register'],
+ 1:['complaint','hq','hire']
+}
 export class Shift{
+ examiner=false
+ progress=0
+ heating=0
+ dialogue=false
+ get tasks(){return duties[this.level]}
+ get nextDuty():Station|undefined{return this.tasks[this.progress]}
+ instruction(i:number){
+  const id=this.tasks[i]
+  if(id!=='register')return stations[id][0]
+  const n=i-this.tasks.indexOf(id)+1
+  const topic=this.level===4?(n===1?' · Directions':' · Change'):''
+  return stations[id][0]+' '+n+'/'+this.tasks.filter(t=>t===id).length+topic
+ }
+ get canEnd(){return this.examiner||!this.nextDuty}
+ resetQuest(){
+  this.progress=this.heating=this.arrivals=this.spawn=0
+  this.dialogue=this.pc=this.officeDone=false
+  this.people=[];this.order=[];this.theft=undefined
+  this.stage='walk';this.open=this.level<=3
+  this.minutes=540;this.stats=daily();this.drawer.length=0
+ }
+ complete(id:Station){
+  if(id!==this.nextDuty)return
+  this.progress++
+  if(this.nextDuty==='catch')this.theft=new Theft()
+  this.save();this.render()
+ }
+ get nearby(){
+  const id=this.nextDuty
+  if(!id)return false
+  const [,x,,z]=stations[id]
+  return Math.hypot(x-this.player.x,z-this.player.z)<(id==='register'?1.55:1.7)
+ }
+ useStation(){
+  const id=this.nextDuty
+  if(!id||!this.nearby||this.stage!=='walk'||this.dialogue)return false
+  if(id==='heat'){
+   if(!this.customer)this.tell('Wait for the bento customer')
+   else if(!this.heating){this.heating=2.5;this.render()}
+  }else if(id==='left'||id==='right'){this.complete(id);this.beep(true)}
+  else if(id==='parcel'||id==='complaint'||id==='exchange'||id==='hire'){
+   this.task=duty(this.level,id==='hire'?1:0,goods[3],520,1000)
+   this.options=[...this.task.answers];this.correct=Math.floor(Math.random()*3)
+   this.options.splice(this.correct,0,this.options.shift()!)
+   this.dialogue=true;this.elapsed=this.tries=0;this.render();this.speak(this.question)
+  }else return false
+  return true
+ }
+ respond(i:number){
+  if(!this.dialogue)return
+  const ok=i===this.correct
+  this.record(this.level===3?1:3,ok);this.beep(ok)
+  if(!ok){this.tell('Try again · '+this.task.answers[0]);return}
+  this.dialogue=false;this.complete(this.nextDuty!)
+ }
+
  workplace=5;interviewing=false;promotions:number[]=[];offered:number[]=[];careerSpeaker=-1
  speechResult:{accuracy:number,confidence:number|null}|null=null
  lastSpeech=''
@@ -167,7 +248,7 @@ export class Shift{
    if(this.theft?.phase==='slow')this.tell('もう少し近くへ！ · Get closer')
    return
   }
-  this.balance+=500
+  this.complete('catch');this.balance+=500
   if(!this.vocab.includes('万引き'))this.vocab.push('万引き')
   this.save();this.tell('すみません！許してください！ +500 Yen · 万引き')
  }
@@ -180,14 +261,16 @@ export class Shift{
  save(){
   if(typeof localStorage==='undefined')return
   const {owned,logs,width,level,xp,coins,balance,stamps,day,stats,serial,minutes}=this
-  try{localStorage.setItem(this.storageKey,JSON.stringify({shiftVersion:1,order:this.order,vocab:this.vocab,officeDone:this.officeDone,ruby:this.ruby,promotions:this.promotions,offered:this.offered,workplace:this.workplace,owned,logs,width,level,xp,coins,balance,stamps,day,stats,serial,minutes,ended:this.stage==='summary'}));this.onSave()}catch{this.storageError=true}
+  try{localStorage.setItem(this.storageKey,JSON.stringify({shiftVersion:2,progress:this.progress,open:this.open,order:this.order,vocab:this.vocab,officeDone:this.officeDone,ruby:this.ruby,promotions:this.promotions,offered:this.offered,workplace:this.workplace,owned,logs,width,level,xp,coins,balance,stamps,day,stats,serial,minutes,ended:this.stage==='summary'}));this.onSave()}catch{this.storageError=true}
  }
  load(){
   try{
    const data=JSON.parse(localStorage.getItem(this.storageKey)||'null')
    if(data){const {ended,...rest}=data;Object.assign(this,rest);if(ended)this.stage='summary'
     else if(!data.shiftVersion)this.minutes=540
-    this.arrivals=Math.min(10,this.stats.served)}
+    this.arrivals=0
+    if(!data.shiftVersion||data.shiftVersion<2)this.resetQuest()
+    if(this.nextDuty==='catch')this.theft=new Theft()}
   }catch{this.storageError=true}
  }
  record(skill:number,ok:boolean){
@@ -212,14 +295,23 @@ export class Shift{
  get checkout(){return this.stage!=='walk'&&this.stage!=='summary'}
  get question(){return this.task.question.replace(/\[.*?\]/g,'')}
  tell(s:string){this.note=s;this.noteUntil=performance.now()+2300;this.render()}
- toggle(){this.open=!this.open;this.spawn=0;this.tell(this.open?'OPEN • Customers arriving':'CLOSED • Finish serving the queue')}
+ toggle(){
+  if(this.nextDuty!=='sign')return
+  this.open=true;this.spawn=0;this.complete('sign')
+  this.tell('OPEN • Customers arriving')
+ }
  update(dt:number){
   if(dt>.05&&this.stage==='walk'){
    const steps=Math.ceil(dt/.05)
    for(let i=0;i<steps;i++)this.update(dt/steps)
    return
   }
-  if(this.stage==='reply')this.elapsed+=dt
+  if(this.heating){
+   this.heating=this.heating<=dt+1e-8?0:this.heating-dt
+   if(!this.heating){this.complete('heat');this.beep(true)}
+   this.render()
+  }
+  if(this.dialogue||this.stage==='reply')this.elapsed+=dt
   if(this.stage==='summary')return
   const minute=Math.floor(this.minutes)
   this.minutes=shiftMinutes(dt,this.minutes)
@@ -227,12 +319,12 @@ export class Shift{
   if(this.theft){
    const phase=this.theft.phase
    this.theft.tick(dt)
-   if(this.theft.phase==='gone')this.theft=undefined
+   if(this.theft.phase==='gone')this.theft=this.nextDuty==='catch'?new Theft():undefined
    if(this.theft?.phase!==phase)this.render()
-  }else if(this.open&&this.stage==='walk'&&!this.pc&&!this.interviewing&&(this.alarm-=dt)<=0){
+  }else if(this.examiner&&this.open&&this.stage==='walk'&&!this.pc&&!this.interviewing&&(this.alarm-=dt)<=0){
    this.theft=new Theft();this.alarm=42+Math.random()*38;this.render()
   }
-  if(this.minutes>=17*60){this.minutes=17*60;this.end();return}
+  if(this.minutes>=17*60&&this.canEnd&&!this.checkout&&!this.dialogue){this.minutes=17*60;this.end();return}
   if(minute!==Math.floor(this.minutes))this.render()
   if(this.stage==='reply'&&this.level<=3){
    const tenth=Math.ceil(this.seconds*10)
@@ -241,16 +333,16 @@ export class Shift{
    else if(tenth!==Math.ceil(this.seconds*10))this.render()
   }
   const front=this.customer
-  if(front&&this.stage==='walk'&&(front.waiting+=dt)>23&&this.queue.length>1){
+  if((this.examiner||!this.nextDuty)&&front&&this.stage==='walk'&&(front.waiting+=dt)>23&&this.queue.length>1){
    this.leave(front);this.render()
   }
   if(this.arrivals>=3&&this.queue.length<3)this.spawn=Math.min(this.spawn,this.rush?1:2)
   this.spawn-=dt
-  if(this.open&&this.arrivals<10&&this.spawn<=0&&this.queue.length<3&&this.people.every(p=>Math.hypot(p.x-.63,p.z+6.7)>.8)){
+  if((this.examiner||this.nextDuty==='heat'||this.nextDuty==='register')&&(this.level>=4||this.level===2&&this.progress>=2)&&this.open&&this.arrivals<10&&this.spawn<=0&&this.queue.length<3&&this.people.every(p=>Math.hypot(p.x-.63,p.z+6.7)>.8)){
    if(!this.order.length)this.order=deck(this.level)
    const arriving=shopper(this.serial++)
    arriving.card=this.order[this.arrivals++]
-   if(this.level===4&&arriving.card%5===0)arriving.items=[3,2]
+   if(this.nextDuty==="heat"&&!this.queue.length)arriving.items=[3,2]
    this.people.push(arriving);this.spawn=this.arrivals<3?6:this.rush?8:18;this.render()
   }
   const q=this.queue
@@ -286,11 +378,12 @@ export class Shift{
  }
  start(){
   const p=this.customer
+  if(this.nextDuty!=='register'&&(this.nextDuty||this.level===1||this.level===3))return
   if(!p||this.stage!=='walk')return
   this.listening=this.audioOnly||!this.subtitles;this.subtitles=!this.listening;this.elapsed=this.tries=0;this.stage='scan';this.note='';this.change=0;this.scanned=[]
   this.total=p.items.reduce((a,i)=>a+prices[i],0);this.paid=p.id%2?5000:1000
   this.drawer.length=0
-  this.task=duty(this.level,p.card,goods[p.items[0]],this.total,this.paid)
+  this.task=duty(this.level===2?5:this.level,this.level===4?(this.progress===2?3:1):p.card,goods[p.items[0]],this.total,this.paid)
   this.correct=Math.floor(Math.random()*3);this.options=[...this.task.answers]
   this.options.splice(this.correct,0,this.options.shift()!)
   this.render();this.speak(this.question)
@@ -321,16 +414,18 @@ export class Shift{
   if(this.change!==this.paid-this.total){this.beep(false);this.tell(this.change>this.paid-this.total?'Too much • Reset or undo':'Not enough change');return}
   const p=this.customer!
   this.leave(p)
-  this.stats.served++;this.stats.exact++;this.balance+=this.total;this.stats.sales+=this.total
+  this.complete("register");this.stats.served++;this.stats.exact++;this.balance+=this.total;this.stats.sales+=this.total
   this.xp+=25;this.coins+=10;this.stats.xp+=25;this.stats.coins+=10
   this.stage='walk';this.save();this.beep(true);this.tell('Sale complete   +25 XP   +10 coins')
  }
  end(){
+  if(!this.canEnd){this.tell('🔒 Next: Go to '+this.instruction(this.progress));return}
+  this.dialogue=false
   if(this.stage==='summary')return
   if(this.stats.served)this.stamps.push(this.day)
   this.theft=undefined;this.pc=false;this.stage='summary';this.open=false;this.note='';this.save();this.render()
  }
  next(){
-  this.day++;this.officeDone=false;this.arrivals=0;this.order=[];this.alarm=35+Math.random()*35;this.people=[];this.minutes=9*60;this.stats=daily();this.stage='walk';this.spawn=0;this.save();this.render()
+  this.resetQuest();this.day++;this.alarm=35+Math.random()*35;this.save();this.render()
  }
 }
