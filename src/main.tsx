@@ -272,7 +272,7 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
  const signage=activeLangPack?.signage??sign
 
  useEffect(()=>{
-  if(student?.phase==="KONBINI_SHIFT"&&!s.nextDuty&&!career&&s.level>1&&s.zone<0&&s.stage==='walk'&&!s.pc&&(student?.id==='demo_n2'&&s.level===2?student.interview:eligible(s))&&!s.offered.includes(s.level)&&!s.promotions.includes(s.level)){
+  if(student?.phase==="KONBINI_SHIFT"&&!s.nextDuty&&!career&&s.level>1&&s.zone<0&&s.stage==='walk'&&!s.pc&&eligible(s)&&!s.offered.includes(s.level)&&!s.promotions.includes(s.level)){
    if(student)student.interview=false
    s.offered.push(s.level);s.interviewing=true;s.save();document.exitPointerLock?.();s.render()
   }

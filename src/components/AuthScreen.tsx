@@ -11,6 +11,8 @@ import {
   reviewKey,
   record,
   skills,
+  isDemoAccount,
+  resetDemoProgress,
   type Lang,
   type Profile,
 } from '../services/storageService'
@@ -129,6 +131,12 @@ export function AuthScreen({
       wait(false)
     }
   }
+  function resetDemo() {
+    if (!p || !isDemoAccount(p.id)) return
+    if (!confirm('Reset this demo account to a fresh Day 1 start?')) return
+    resetDemoProgress(p.id, p.lang)
+    window.location.reload()
+  }
   if (!account || !p)
     return (
       <main className="grove">
@@ -169,6 +177,8 @@ export function AuthScreen({
               {id}　
               {id === 'examiner'
                 ? 'Rank controls'
+                : isDemoAccount(id)
+                  ? roles[Number(id.slice(-1))] + ' · Day 1 · Clean start'
                 : value
                   ? roles[Number(id.slice(-1))] +
                     ' · ' +
@@ -272,6 +282,9 @@ export function AuthScreen({
               )
             })}
             <button onClick={() => leave()}>Log out</button>
+            {isDemoAccount(p.id) && (
+              <button onClick={resetDemo}>Reset Demo Progress · Day 1</button>
+            )}
             <button
               onClick={() => {
                 if (confirm('Delete this account and its saved progress?'))

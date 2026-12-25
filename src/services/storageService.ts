@@ -1,5 +1,5 @@
 import { getSupabaseClient } from './authService.ts'
-import { adaptation } from '../ml/mlEngine.ts'
+import { adaptation, bktMastery, getTrainedModel } from '../ml/mlEngine.ts'
 
 export const languages = {
   ja: '🇯🇵 日本語',
@@ -19,14 +19,16 @@ export const skills = [
   'Kanji',
 ] as const
 export type Skill = (typeof skills)[number]
+export const DEMO_PROGRESS_VERSION = 1
+export const isDemoAccount = (id: string) => /^demo_n[1-5]$/.test(id)
 export const seeds: Record<string, number> = {
   new_student: 0,
-  demo_n5: 28,
-  demo_n4: 52,
-  demo_n3: 68,
-  demo_n2: 79,
-  demo_n1: 89,
-  examiner: 28,
+  demo_n5: 0,
+  demo_n4: 0,
+  demo_n3: 0,
+  demo_n2: 0,
+  demo_n1: 0,
+  examiner: 0,
 }
 export const adapt = (level: number, correct: boolean) =>
   Math.max(1, Math.min(5, level + (correct ? -1 : 1)))
@@ -37,17 +39,18 @@ export function profile(id: string, lang: Lang) {
   const mastery = Object.fromEntries(
     skills.map((k) => [k, seeds[id] || 0]),
   ) as Record<Skill, number>
-  return {
+  const result = {
     id,
     lang,
     level,
-    day: seeds[id] ? 6 - level : 0,
+    day: isDemoAccount(id) || id === 'examiner' ? 1 : 0,
     mastery,
     phase: phases[0] as Phase,
     reviewed: {} as Record<string, number>,
     streak: 0,
     lastDay: 0,
     interview: false,
+    demoProgressVersion: isDemoAccount(id) ? DEMO_PROGRESS_VERSION : undefined,
     words: {} as Record<string, number>,
     glosses: {} as Record<string, string>,
     cards: {} as Record<string, 'Again' | 'I know it'>,
@@ -66,6 +69,8 @@ export function profile(id: string, lang: Lang) {
       cluster?: string
     }[],
   }
+  for (const skill of skills) result.mastery[skill] = bktMastery(result, skill) * 100
+  return result
 }
 export type Profile = ReturnType<typeof profile>
 export const key = (id: string) => 'komorebi:' + id
@@ -93,10 +98,17 @@ export function save(p: Profile) {
   void syncProfile(p)
 }
 export function restore(id: string, lang: Lang): Profile {
-  return normalizeReviews(Object.assign(
-    profile(id, lang),
-    JSON.parse(localStorage.getItem(key(id)) || 'null'),
-  ))
+  const saved = JSON.parse(localStorage.getItem(key(id)) || 'null')
+  if (isDemoAccount(id) && saved?.demoProgressVersion !== DEMO_PROGRESS_VERSION)
+    return resetDemoProgress(id, lang)
+  return normalizeReviews(Object.assign(profile(id, lang), saved))
+}
+export function resetDemoProgress(id: string, lang: Lang): Profile {
+  if (!isDemoAccount(id)) throw new Error('Only demo accounts can be reset here')
+  const fresh = profile(id, lang)
+  localStorage.removeItem(key(id) + ':shift')
+  save(fresh)
+  return fresh
 }
 export function record(
   p: Profile,
@@ -106,17 +118,20 @@ export function record(
   retries = 0,
   lang = p.lang,
 ) {
-  const prior = p.mastery[skill] / 100
-  // Bayesian knowledge tracing with slip .1, guess .2 and learning .08
-  const known = prior * (correct ? 0.9 : 0.1)
-  const posterior = known / (known + (1 - prior) * (correct ? 0.2 : 0.8))
-  p.mastery[skill] = 100 * (posterior + 0.08 * (1 - posterior))
-  if (p.id === 'demo_n2' && p.level === 2 && correct) p.interview = true
+  const model = getTrainedModel()
+  const skillIndex = skills.indexOf(skill)
+  const prior = bktMastery(p, skill)
+  const guess = model.hmm_bkt.p_guess[skillIndex]
+  const slip = model.hmm_bkt.p_slip[skillIndex]
+  const learn = model.hmm_bkt.p_learn[skillIndex]
+  const known = prior * (correct ? 1 - slip : slip)
+  const posterior = known / (known + (1 - prior) * (correct ? guess : 1 - guess))
+  p.mastery[skill] = 100 * (posterior + learn * (1 - posterior))
   const now = new Date()
   const today =
     Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000
   p.lastDay = today
-  const model = adaptation(p)
+  const adapted = adaptation(p)
   p.logs.push({
     user_id: p.id,
     lang,
@@ -126,8 +141,8 @@ export function record(
     response_time_ms: Math.round(ms),
     retries,
     hmm_mastery_after: p.mastery[skill] / 100,
-    mlp_yhat: model.y_hat,
-    cluster: model.cluster,
+    mlp_yhat: adapted.y_hat,
+    cluster: adapted.cluster,
     timestamp: now.toISOString(),
   })
   if (p.logs.length > 1000) p.logs.shift()
