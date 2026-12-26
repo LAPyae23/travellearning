@@ -1,7 +1,7 @@
 import { ReadingDeskModal, type Passage } from './ReadingDeskModal'
 import { morningReady, eveningReady } from '../game/shift'
 import { KanjiLabTab, type Card } from './KanjiLabTab'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { ApartmentScene, furniture } from '../game/ApartmentScene'
 import type { Shift } from '../game/shift'
@@ -93,6 +93,11 @@ export function DailyHud({
   const before = useRef(new Set(p.logs))
   const [warning,warn]=useState(''),[pulse,flash]=useState(0)
   const [lab,showLab]=useState(false)
+  // Replaced the key={p.phase} remount with a local state reset so the 3D Canvas
+  // and drei <Html> roots stay mounted across phase changes (avoids root.unmount races).
+  useEffect(() => {
+    focus(''); open(''); warn(''); showLab(false)
+  }, [p.phase])
   const progress=p as Profile & {labDay?:number,readingDay?:number,tvDay?:number}
   const evening=[progress.readingDay===p.day,progress.labDay===p.day,progress.tvDay===p.day]
   const sleepReady=eveningReady(evening[0],evening[1],evening[2])
@@ -232,7 +237,13 @@ export function DailyHud({
   }
   return (
     <>
-      {modal !== 'sleep' && (
+      <div
+        className="absolute inset-0"
+        style={{
+          visibility: modal === 'sleep' ? 'hidden' : 'visible',
+          pointerEvents: modal === 'sleep' ? 'none' : 'auto',
+        }}
+      >
         <Canvas camera={{ fov: 74, near: 0.04, far: 80 }}>
           <ApartmentScene
             {...{ s, street, late, focus }}
@@ -241,7 +252,7 @@ export function DailyHud({
             useProp={interact}
           />
         </Canvas>
-      )}
+      </div>
       <Banner p={p} jump={jump} />
       {!modal&&<Tracker labels={street?[late?'Apartment 203':'Komorebi 24']:late?['Study Desk · Daily Reading','Study Desk · Kanji Mini-Lab','TV · Listening']:today.map(v=>'Picture Board · '+v.text)} checks={street?undefined:checks} count={street?0:step} finish={target}/>}
       {!modal && (

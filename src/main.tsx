@@ -291,7 +291,7 @@ function Game({sign}:{sign?:{open:string,closed:string}}){
   }else p.phase=phase
   focus(null);setLocked(false);s.save();s.render()
  }
- if(p.phase!=='KONBINI_SHIFT')return <div className="relative h-dvh w-full bg-slate-900"><DailyHud key={p.phase} p={p} s={s} pack={activeLangPack} jump={jump}/></div>
+ if(p.phase!=='KONBINI_SHIFT')return <div className="relative h-dvh w-full bg-slate-900"><DailyHud p={p} s={s} pack={activeLangPack} jump={jump}/></div>
  return <div className="h-dvh w-full select-none">
  {walk&&<Banner p={p} jump={jump}/>}
  <Canvas shadows="soft" dpr={[1,1.5]} camera={{position:[.36,1.62,4.08],rotation:[-.145,.065,0],fov:74,near:.045,far:85}} gl={{antialias:true,powerPreference:"high-performance",toneMapping:T.ACESFilmicToneMapping}}>
