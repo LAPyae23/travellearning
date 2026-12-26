@@ -1,7 +1,7 @@
 import {FuriganaText} from '../components/FuriganaText'
 import type {Profile} from '../services/storageService'
 import React,{useMemo,useRef,useState} from 'react'
-import {Html} from '@react-three/drei'
+import {Html} from './Html'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
 import {Avatar,roleFor} from './avatar'
