@@ -1,6 +1,6 @@
 import {CanvasTexture, SRGBColorSpace} from 'three'
 import { useMemo,useEffect,useRef } from 'react'
-import { Html } from './Html'
+import { Town, commute, townBlocked } from './Town'
 import { useFrame } from '@react-three/fiber'
 import type { Shift } from './shift'
 import { Beacon,FirstPerson } from './FirstPerson'
@@ -194,91 +194,6 @@ function Room({today,day}:{today:Picture[],day:number}) {
     </>
   )
 }
-function Street({ home }: { home: boolean }) {
-  return (
-    <>
-      {box(0, -0.06, 0, 9, 0.12, 32, '#555b66')}
-      {[-1, 1].map((i) => (
-        <group key={i}>
-          {box(i * 2.7, 0, 0, 0.95, 0.1, 31, '#b1b1af')}
-          {box(i * 2, 0.01, 0, 0.06, 0.01, 30, ivory)}
-          {Array.from({ length: 7 }, (_, j) => (
-            <group key={j} position={[i * 4.6, 0, j * 4.3 - 13]}>
-              {box(
-                0,
-                2,
-                0,
-                3,
-                4 + (j % 3),
-                4,
-                ['#b87b58', '#889696', ivory][j % 3],
-              )}
-              {box(
-                -i * 1.52,
-                1.52,
-                0,
-                0.08,
-                1.65,
-                2.7,
-                '#ffca83',true,
-              )}
-              {box(-i * 1.6, 2.55, 0, 0.7, 0.18, 3.5, j % 2 ? '#ac3531' : ink)}
-              <group position={[-i*1.57,1.33,0]} rotation-y={-i*Math.PI/2}>
-                <Panel shop lines={[['パン工房','ラーメン','喫茶店','本屋'][j%4]]} w={3.45} h={2.38} color={['#ca7330','#bc393c','#168077','#5063aa'][j%4]}/>
-                {j===3&&<group position={[1,.02,.39]}>
-                  {box(0,-.28,0,.93,2.05,.61,'#dc3435')}
-                  <group position={[0,.14,.32]}><Panel shop lines={['自販機']} w={.85} h={1.08} color="#2788c3"/></group>
-                  {box(0,-.95,.32,.56,.16,.04,ink)}
-                </group>}
-              </group>
-              {box(-i*1.95,1,-1.72,.16,2,.16,wood)}
-              <mesh position={[-i*1.95,2.36,-1.72]}><icosahedronGeometry args={[.79,1]}/><meshStandardMaterial color={j%2?'#ffbcca':'#77bc79'}/></mesh>
-              {box(-i * 1.9, 1.75, 1.3, 0.12, 3.5, 0.12, ink)}
-              {box(-i * 1.9, 3.48, 1.3, 0.38, 0.44, 0.38, '#ffcc85', true)}
-            </group>
-          ))}
-        </group>
-      ))}
-      {[-1, 1].map((i) => (
-        <group
-          key={i}
-          position={[0, 0, i * 14]}
-          rotation-y={i === 1 ? Math.PI : 0}
-        >
-          {box(0, 1.65, -0.6, 7, 3.3, 1, i === 1 ? wood : ivory)}
-          {box(0, 1.12, 0, 1.8, 2.24, 0.14, ink)}
-          {box(0, 1.35, 0.08, 1.6, 1.55, 0.04, '#6897a4')}
-          {box(0, 1.12, 0.12, 0.05, 2.24, 0.04, ivory)}
-          {box(0, 2.78, 0, 7, 0.76, 0.3, i === 1 ? ink : '#008064')}
-          {i === -1 && (
-            <>
-              {box(0, 2.34, 0, 7, 0.13, 0.3, '#ff762e')}
-              {[-2, 2].map((x) => (
-                <group key={x}>
-                  {box(x, 1.2, 0, 1.8, 1.8, 0.1, '#ffdfa2', true)}
-                </group>
-              ))}
-            </>
-          )}
-          <Html
-            zIndexRange={[5, 0]}
-            transform
-            distanceFactor={4}
-            position={[0, 2.78, 0.17]}
-            style={{
-              color: 'white',
-              whiteSpace: 'nowrap',
-              fontWeight: 900,
-              pointerEvents: 'none',
-            }}
-          >
-            {i === 1 ? '1K   /   203' : 'KOMOREBI   24'}
-          </Html>
-        </group>
-      ))}
-    </>
-  )
-}
 const noop = () => {}
 export function ApartmentScene({
   s,
@@ -297,6 +212,7 @@ export function ApartmentScene({
   useProp: (name: string) => void
   focus: (name: string) => void
 }) {
+  const {spawn,destination}=commute(late)
   const goal=furniture.find(([name])=>name===target)!
   const near = useRef('')
   useFrame(() => {
@@ -304,7 +220,7 @@ export function ApartmentScene({
     let name = '',
       best = 1.95
     for (const [label, a, b] of street
-      ? [[late ? 'Apartment' : 'Konbini', 0, late ? 14 : -14] as const]
+      ? [[late ? 'Apartment' : 'Konbini', 0, destination] as const]
       : furniture) {
       const distance = Math.hypot(x - a, z - b)
       if (distance < best) {
@@ -318,7 +234,7 @@ export function ApartmentScene({
     }
   })
   function blocked(x: number, z: number) {
-    if (street) return Math.abs(x) > 2.23 || Math.abs(z) > 13.6
+    if (street) return townBlocked(x,z)
     return (
       Math.abs(x) > 2.78 ||
       Math.abs(z) > 3.22 ||
@@ -346,8 +262,8 @@ export function ApartmentScene({
           intensity={16}
         />
       )}
-      {street ? <Street home={late} /> : <Room today={today} day={s.day} />}
-      {!paused&&<Beacon x={street?0:goal[1]} y={street?2.45:target==='Bed'?1.2:target==='Study Desk'?1.45:target==='TV'?1.88:2.55} z={street?(late?13.7:-13.7):goal[2]} pulse={pulse}/>}
+      {street ? <Town /> : <Room today={today} day={s.day} />}
+      {!paused&&<Beacon x={street?0:goal[1]} y={street?2.45:target==='Bed'?1.2:target==='Study Desk'?1.45:target==='TV'?1.88:2.55} z={street?destination:goal[2]} pulse={pulse}/>}
       <FirstPerson
         s={s}
         walls={[]}
@@ -356,7 +272,7 @@ export function ApartmentScene({
           phase: late ? "evening" : "morning",
           blocked,
           paused,
-          z: street ? (late ? -12.9 : 12.9) : 1.6,
+          z: street ? spawn : 1.6,
           yaw: street && late ? Math.PI : 0,
           interact: () => near.current && useProp(near.current),
         }}
