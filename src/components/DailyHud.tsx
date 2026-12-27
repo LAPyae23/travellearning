@@ -65,7 +65,10 @@ export function Banner({
           <select
             className="bg-slate-800"
             value={p.phase}
-            onChange={(e) => jump(e.target.value as Phase)}
+            onChange={(e) => {
+              e.currentTarget.blur()
+              jump(e.currentTarget.value as Phase)
+            }}
           >
             {phases.map((phase) => (
               <option key={phase}>{phase}</option>

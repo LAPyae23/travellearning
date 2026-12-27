@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useRef} from 'react'
+import {useLayoutEffect,useMemo,useRef} from 'react'
 import {useFrame,useThree} from '@react-three/fiber'
 import * as T from 'three'
 import {blocked,workplaceSpawn} from './world'
@@ -15,7 +15,8 @@ export function FirstPerson({s,walls,setLocked,route}:{route?:Route,s:Shift,wall
  const current=useRef(route)
  current.current=route
  const enabled=()=>current.current?!current.current.paused:!s.dialogue&&!s.interviewing&&!s.pc&&s.stage==='walk'
- useEffect(()=>{
+ // The canvas survives street/room transitions. Reset only when the spawn changes.
+ useLayoutEffect(()=>{
   const spawn=route?{x:0,y:1.62,z:route.z,yaw:route.yaw}:workplaceSpawn()
   const previous={x:s.player.x,z:s.player.z}
   if(route){s.player.x=0;s.player.z=spawn.z}
@@ -54,7 +55,7 @@ export function FirstPerson({s,walls,setLocked,route}:{route?:Route,s:Shift,wall
   canvas.addEventListener('pointerdown',down,opts);canvas.addEventListener('contextmenu',menu,opts)
   window.addEventListener('mousemove',move,opts);window.addEventListener('pointerup',release,opts)
   return ()=>{abort.abort();reset();if(route)Object.assign(s.player,previous);setLocked(false)}
- },[camera,canvas,s,setLocked])
+ },[camera,canvas,s,setLocked,route?.z,route?.yaw])
  useFrame((_,dt)=>{
   const p=s.player,b=body.current
   b.visible=enabled()&&s.third&&(!!route||s.zone<0)
