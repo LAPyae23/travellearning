@@ -187,18 +187,6 @@
   ],
   "readings": [
     {
-      "text": "返品",
-      "meaning": "return"
-    },
-    {
-      "text": "配達",
-      "meaning": "delivery"
-    },
-    {
-      "text": "予約",
-      "meaning": "booking"
-    },
-    {
       "level": 5,
       "text": "おにぎりは１００円です。しかし、いまは半額です。",
       "keyword": "しかし",
@@ -214,130 +202,1916 @@
       "words": [
         {
           "text": "円",
-          "meaning": "yen"
+          "meaning": "えん · yen (N5)"
         },
         {
           "text": "半額",
-          "meaning": "half price"
+          "meaning": "はんがく · half price (N3)"
         }
-      ]
+      ],
+      "passageRuby": "おにぎりは１００<ruby>円<rt>えん</rt></ruby>です。しかし、いまは<ruby>半額<rt>はんがく</rt></ruby>です。"
+    },
+    {
+      "level": 5,
+      "text": "お母さんはどこ？",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "The elevator arrived.",
+        "The toilet is over there.",
+        "Where is mother?"
+      ],
+      "answer": "Where is mother?",
+      "meaning": "Where is mother?",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "お<ruby>母<rt>かあ</rt></ruby>さんはどこ？"
+    },
+    {
+      "level": 5,
+      "text": "カレンダーはある？",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "The moon rises in the east.",
+        "Please put on your slippers.",
+        "Do you have a calendar?"
+      ],
+      "answer": "Do you have a calendar?",
+      "meaning": "Do you have a calendar?",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "カレンダーはある？"
+    },
+    {
+      "level": 5,
+      "text": "ワイシャツにボタンをつけて。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Where is mother?",
+        "Would you sew a button on my shirt?",
+        "There is a spoon missing."
+      ],
+      "answer": "Would you sew a button on my shirt?",
+      "meaning": "Would you sew a button on my shirt?",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "ワイシャツにボタンをつけて。"
+    },
+    {
+      "level": 5,
+      "text": "あさって来てください。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Come the day after tomorrow.",
+        "Do you have a pool?",
+        "The elevator arrived."
+      ],
+      "answer": "Come the day after tomorrow.",
+      "meaning": "Come the day after tomorrow.",
+      "words": [
+        {
+          "text": "来",
+          "meaning": "き · to come (来る)"
+        }
+      ],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "あさって<ruby>来<rt>き</rt></ruby>てください。"
+    },
+    {
+      "level": 5,
+      "text": "一の前はゼロです。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Would you sew a button on my shirt?",
+        "Zero comes before one.",
+        "The moon rises in the east."
+      ],
+      "answer": "Zero comes before one.",
+      "meaning": "Zero comes before one.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "<ruby>一<rt>いち</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>はゼロです。"
+    },
+    {
+      "level": 5,
+      "text": "これを三つください。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "I'd like three of these.",
+        "Where is mother?",
+        "Would you sew a button on my shirt?"
+      ],
+      "answer": "I'd like three of these.",
+      "meaning": "I'd like three of these.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "これを<ruby>三<rt>みっ</rt></ruby>つください。"
+    },
+    {
+      "level": 5,
+      "text": "プールがあるの？",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Would you sew a button on my shirt?",
+        "The moon rises in the east.",
+        "Do you have a pool?"
+      ],
+      "answer": "Do you have a pool?",
+      "meaning": "Do you have a pool?",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "プールがあるの？"
+    },
+    {
+      "level": 5,
+      "text": "エレベーター来たよ。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "It is just half past seven.",
+        "The moon rises in the east.",
+        "The elevator arrived."
+      ],
+      "answer": "The elevator arrived.",
+      "meaning": "The elevator arrived.",
+      "words": [
+        {
+          "text": "来",
+          "meaning": "き · to come (来る)"
+        }
+      ],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "エレベーター<ruby>来<rt>き</rt></ruby>たよ。"
+    },
+    {
+      "level": 5,
+      "text": "スリッパをはいてください。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "The elevator arrived.",
+        "Do you have a pool?",
+        "Please put on your slippers."
+      ],
+      "answer": "Please put on your slippers.",
+      "meaning": "Please put on your slippers.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "スリッパをはいてください。"
+    },
+    {
+      "level": 5,
+      "text": "月は東から上る。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "There is a spoon missing.",
+        "The moon rises in the east.",
+        "Yeah, sometimes they do."
+      ],
+      "answer": "The moon rises in the east.",
+      "meaning": "The moon rises in the east.",
+      "words": [
+        {
+          "text": "月",
+          "meaning": "つき · moon"
+        },
+        {
+          "text": "上る",
+          "meaning": "のぼる · to rise (N4)"
+        }
+      ],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "<ruby>月<rt>つき</rt></ruby>は<ruby>東<rt>ひがし</rt></ruby>から<ruby>上<rt>のぼ</rt></ruby>る。"
+    },
+    {
+      "level": 5,
+      "text": "うん、時々はね。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "The elevator arrived.",
+        "Yeah, sometimes they do.",
+        "Would you sew a button on my shirt?"
+      ],
+      "answer": "Yeah, sometimes they do.",
+      "meaning": "Yeah, sometimes they do.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "うん、<ruby>時々<rt>ときどき</rt></ruby>はね。"
+    },
+    {
+      "level": 5,
+      "text": "ちょうど七時半です。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "It is just half past seven.",
+        "Please put on your slippers.",
+        "Yeah, sometimes they do."
+      ],
+      "answer": "It is just half past seven.",
+      "meaning": "It is just half past seven.",
+      "words": [
+        {
+          "text": "時",
+          "meaning": "じ · o'clock (N5)"
+        }
+      ],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "ちょうど<ruby>七時<rt>しちじ</rt></ruby><ruby>半<rt>はん</rt></ruby>です。"
+    },
+    {
+      "level": 5,
+      "text": "トイレはあちらにあります。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Zero comes before one.",
+        "The elevator arrived.",
+        "The toilet is over there."
+      ],
+      "answer": "The toilet is over there.",
+      "meaning": "The toilet is over there.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "トイレはあちらにあります。"
+    },
+    {
+      "level": 5,
+      "text": "スプーンがありません。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Yeah, sometimes they do.",
+        "There is a spoon missing.",
+        "The elevator arrived."
+      ],
+      "answer": "There is a spoon missing.",
+      "meaning": "There is a spoon missing.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "スプーンがありません。"
+    },
+    {
+      "level": 4,
+      "text": "ちゃんとやって。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "The time has come when we must part.",
+        "Keep away from that.",
+        "Do it right."
+      ],
+      "answer": "Do it right.",
+      "meaning": "Do it right.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "ちゃんとやって。"
+    },
+    {
+      "level": 4,
+      "text": "テキストを開いてください。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Open your textbooks.",
+        "It's none of your business.",
+        "I'll come back home as soon as I can."
+      ],
+      "answer": "Open your textbooks.",
+      "meaning": "Open your textbooks.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "テキストを<ruby>開<rt>ひら</rt></ruby>いてください。"
+    },
+    {
+      "level": 4,
+      "text": "お昼休みはいつ？",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "They have few books.",
+        "The time has come when we must part.",
+        "When is your lunch break?"
+      ],
+      "answer": "When is your lunch break?",
+      "meaning": "When is your lunch break?",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "お<ruby>昼休<rt>ひるやす</rt></ruby>みはいつ？"
+    },
+    {
+      "level": 4,
+      "text": "いじめるのはやめて！",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "They have few books.",
+        "Tell me what you mean.",
+        "Stop bullying me!"
+      ],
+      "answer": "Stop bullying me!",
+      "meaning": "Stop bullying me!",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "いじめるのはやめて！"
+    },
+    {
+      "level": 4,
+      "text": "今日用事あるの？",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Stop bullying me!",
+        "Keep away from that.",
+        "Is there anything you need to do today?"
+      ],
+      "answer": "Is there anything you need to do today?",
+      "meaning": "Is there anything you need to do today?",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "<ruby>今日<rt>きょう</rt></ruby><ruby>用事<rt>ようじ</rt></ruby>あるの？"
+    },
+    {
+      "level": 4,
+      "text": "なるべく早く帰るよ。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Add two to three, and you get five.",
+        "Do it right.",
+        "I'll come back home as soon as I can."
+      ],
+      "answer": "I'll come back home as soon as I can.",
+      "meaning": "I'll come back home as soon as I can.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "なるべく<ruby>早<rt>はや</rt></ruby>く<ruby>帰<rt>かえ</rt></ruby>るよ。"
+    },
+    {
+      "level": 4,
+      "text": "本はほとんどない。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Add two to three, and you get five.",
+        "They have few books.",
+        "Is there anything you need to do today?"
+      ],
+      "answer": "They have few books.",
+      "meaning": "They have few books.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "<ruby>本<rt>ほん</rt></ruby>はほとんどない。"
+    },
+    {
+      "level": 4,
+      "text": "トムを止めるんだ。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Stop Tom.",
+        "The time has come when we must part.",
+        "Tell me what you mean."
+      ],
+      "answer": "Stop Tom.",
+      "meaning": "Stop Tom.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "トムを<ruby>止<rt>と</rt></ruby>めるんだ。"
+    },
+    {
+      "level": 4,
+      "text": "オートバイを買うんだ。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "I'm going to buy myself a motorcycle.",
+        "Keep away from that.",
+        "Stop bullying me!"
+      ],
+      "answer": "I'm going to buy myself a motorcycle.",
+      "meaning": "I'm going to buy myself a motorcycle.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "オートバイを<ruby>買<rt>か</rt></ruby>うんだ。"
+    },
+    {
+      "level": 4,
+      "text": "別れる時がやって来た。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Tell me what you mean.",
+        "The time has come when we must part.",
+        "It's none of your business."
+      ],
+      "answer": "The time has come when we must part.",
+      "meaning": "The time has come when we must part.",
+      "words": [
+        {
+          "text": "時",
+          "meaning": "とき · (1) time; hour (N3)"
+        },
+        {
+          "text": "来",
+          "meaning": "き · to come (来る)"
+        }
+      ],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "<ruby>別<rt>わか</rt></ruby>れる<ruby>時<rt>とき</rt></ruby>がやって<ruby>来<rt>き</rt></ruby>た。"
+    },
+    {
+      "level": 4,
+      "text": "三に二を足すと五になる。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Keep away from that.",
+        "Add two to three, and you get five.",
+        "I'll come back home as soon as I can."
+      ],
+      "answer": "Add two to three, and you get five.",
+      "meaning": "Add two to three, and you get five.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "<ruby>三<rt>さん</rt></ruby>に<ruby>二<rt>に</rt></ruby>を<ruby>足<rt>た</rt></ruby>すと<ruby>五<rt>ご</rt></ruby>になる。"
+    },
+    {
+      "level": 4,
+      "text": "日本は工業国だ。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Do it right.",
+        "Japan is an industrial nation.",
+        "Add two to three, and you get five."
+      ],
+      "answer": "Japan is an industrial nation.",
+      "meaning": "Japan is an industrial nation.",
+      "words": [
+        {
+          "text": "日本",
+          "meaning": "にほん · Japan (N5)"
+        }
+      ],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "<ruby>日本<rt>にほん</rt></ruby>は<ruby>工業<rt>こうぎょう</rt></ruby><ruby>国<rt>こく</rt></ruby>だ。"
+    },
+    {
+      "level": 4,
+      "text": "いらぬお世話だ。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Do it right.",
+        "It's none of your business.",
+        "Open your textbooks."
+      ],
+      "answer": "It's none of your business.",
+      "meaning": "It's none of your business.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "いらぬお<ruby>世話<rt>せわ</rt></ruby>だ。"
+    },
+    {
+      "level": 4,
+      "text": "はっきり言ってよ。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Is there anything you need to do today?",
+        "Tell me what you mean.",
+        "I'll come back home as soon as I can."
+      ],
+      "answer": "Tell me what you mean.",
+      "meaning": "Tell me what you mean.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "はっきり<ruby>言<rt>い</rt></ruby>ってよ。"
+    },
+    {
+      "level": 4,
+      "text": "それに近づくな！",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "When is your lunch break?",
+        "Japan is an industrial nation.",
+        "Keep away from that."
+      ],
+      "answer": "Keep away from that.",
+      "meaning": "Keep away from that.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT",
+      "passageRuby": "それに<ruby>近<rt>ちか</rt></ruby>づくな！"
+    },
+    {
+      "level": 3,
+      "text": "まったく悲しい光景だ。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Your answer is to the point.",
+        "I am not alone in this opinion.",
+        "It is quite a sorry sight."
+      ],
+      "answer": "It is quite a sorry sight.",
+      "meaning": "It is quite a sorry sight.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 3,
+      "text": "まじめに受け取るな。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Don't take it seriously.",
+        "I am not alone in this opinion.",
+        "Hello, this is Dr Yamada's surgery."
+      ],
+      "answer": "Don't take it seriously.",
+      "meaning": "Don't take it seriously.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 3,
+      "text": "合計でいくらですか。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "What is the total amount?",
+        "Let's play a game.",
+        "Your answer is to the point."
+      ],
+      "answer": "What is the total amount?",
+      "meaning": "What is the total amount?",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 3,
+      "text": "余り楽しくなかったな。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "I didn't enjoy it very much.",
+        "Don't take it seriously.",
+        "The team will go ahead with the plan soon."
+      ],
+      "answer": "I didn't enjoy it very much.",
+      "meaning": "I didn't enjoy it very much.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 3,
+      "text": "ゲームしようよ。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Hello, this is Dr Yamada's surgery.",
+        "What is the total amount?",
+        "Let's play a game."
+      ],
+      "answer": "Let's play a game.",
+      "meaning": "Let's play a game.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 3,
+      "text": "私一人の見解ではない。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "I am not alone in this opinion.",
+        "Your answer is to the point.",
+        "Clarity comes first."
+      ],
+      "answer": "I am not alone in this opinion.",
+      "meaning": "I am not alone in this opinion.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 3,
+      "text": "現金で支払います。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "The team will go ahead with the plan soon.",
+        "I'll pay in cash.",
+        "I am not alone in this opinion."
+      ],
+      "answer": "I'll pay in cash.",
+      "meaning": "I'll pay in cash.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 3,
+      "text": "さて本題に入ろうか。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "I'll pay in cash.",
+        "Stop immediately.",
+        "Well, let's get down to business."
+      ],
+      "answer": "Well, let's get down to business.",
+      "meaning": "Well, let's get down to business.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 3,
+      "text": "君の答えは適切である。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Clarity comes first.",
+        "Your answer is to the point.",
+        "He is the picture of his father."
+      ],
+      "answer": "Your answer is to the point.",
+      "meaning": "Your answer is to the point.",
+      "words": [
+        {
+          "text": "答え",
+          "meaning": "こたえ · answer; response"
+        }
+      ],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 3,
+      "text": "明確さが一番大事です。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "It is quite a sorry sight.",
+        "Clarity comes first.",
+        "Let's play a game."
+      ],
+      "answer": "Clarity comes first.",
+      "meaning": "Clarity comes first.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 3,
+      "text": "直ちに中止してください。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Stop immediately.",
+        "What is the total amount?",
+        "Don't take it seriously."
+      ],
+      "answer": "Stop immediately.",
+      "meaning": "Stop immediately.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 3,
+      "text": "３日連続して雨が降った。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "He is the picture of his father.",
+        "It rained three days on end.",
+        "Your answer is to the point."
+      ],
+      "answer": "It rained three days on end.",
+      "meaning": "It rained three days on end.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 3,
+      "text": "彼は父そっくりだ。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "He is the picture of his father.",
+        "I didn't enjoy it very much.",
+        "It rained three days on end."
+      ],
+      "answer": "He is the picture of his father.",
+      "meaning": "He is the picture of his father.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 3,
+      "text": "もしもし、山田医院です。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Don't take it seriously.",
+        "Let's play a game.",
+        "Hello, this is Dr Yamada's surgery."
+      ],
+      "answer": "Hello, this is Dr Yamada's surgery.",
+      "meaning": "Hello, this is Dr Yamada's surgery.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 3,
+      "text": "そのチームはすぐに計画を進めるだろう。",
+      "question": "この文の意味はどれですか。",
+      "choices": [
+        "Clarity comes first.",
+        "He is the picture of his father.",
+        "The team will go ahead with the plan soon."
+      ],
+      "answer": "The team will go ahead with the plan soon.",
+      "meaning": "The team will go ahead with the plan soon.",
+      "words": [],
+      "source": "Tatoeba via OpenJLPT"
+    },
+    {
+      "level": 2,
+      "text": "コンゴ共和国（コンゴきょうわこく）は、中部アフリカに位置する共和制国家。東にコンゴ民主共和国、北にカメルーンと中央アフリカ、西にガボン、南にアンゴラの飛地カビンダと国境を接している。首都はブラザヴィル。",
+      "question": "コンゴ共和国の首都はどこか",
+      "choices": [
+        "ブラザヴィル",
+        "コンゴ共和国",
+        "ガボン"
+      ],
+      "answer": "ブラザヴィル",
+      "meaning": "ブラザヴィル",
+      "words": [
+        {
+          "text": "共和",
+          "meaning": "きょうわ · republicanism; cooperation (N1)"
+        },
+        {
+          "text": "民主",
+          "meaning": "みんしゅ · democratic; the head of the nation (N1)"
+        }
+      ],
+      "source": "JSQuAD / Japanese Wikipedia: コンゴ共和国"
+    },
+    {
+      "level": 2,
+      "text": "空港は、航空機の発着のための広い敷地と、さらに広大な空域を必要とし、騒音問題もあるため、大都市から少し離れた郊外や海上に設置されることがある。そこで空港と市街中心部を結ぶ道路・鉄道（地下鉄を含む）・モノレール・橋梁・航路が同時に計画・建設されることが多い。",
+      "question": "騒音問題もあるため、どこから少し離れた郊外や海上に設置されることがある",
+      "choices": [
+        "空港",
+        "大都市",
+        "航空機の発着のため"
+      ],
+      "answer": "大都市",
+      "meaning": "大都市",
+      "words": [
+        {
+          "text": "機",
+          "meaning": "き · aircraft"
+        },
+        {
+          "text": "設置",
+          "meaning": "せっち · establishment; institution (N1)"
+        },
+        {
+          "text": "市街",
+          "meaning": "しがい · urban areas; the streets (N1)"
+        },
+        {
+          "text": "部",
+          "meaning": "ぶ · part; section"
+        }
+      ],
+      "source": "JSQuAD / Japanese Wikipedia: 空港"
+    },
+    {
+      "level": 2,
+      "text": "CODENは、アルファベット5-6文字からなる。定期刊行物の場合、はじめの4文字は誌名の頭文字を、5文字目は識別文字をあらわす。6文字目はチェック用であるが、無いこともある。",
+      "question": "CODENは、アルファベット5-6文字からなるが6文字目の意味は",
+      "choices": [
+        "チェック用であるが、無いこともある",
+        "5-6文字",
+        "アルファベット5-6文字"
+      ],
+      "answer": "チェック用であるが、無いこともある",
+      "meaning": "チェック用であるが、無いこともある",
+      "words": [
+        {
+          "text": "刊行",
+          "meaning": "かんこう · publication; issue (N1)"
+        }
+      ],
+      "source": "JSQuAD / Japanese Wikipedia: CODEN"
+    },
+    {
+      "level": 2,
+      "text": "一方、初夏に入った5月ごろ、亜熱帯ジェット気流も北上し、チベット高原に差し掛かる。ただし、チベット高原は上空を流れる亜熱帯ジェット気流よりもさらに標高が高いため、亜熱帯ジェット気流はチベット高原を境に北と南の2つの流れに分かれてしまう。",
+      "question": "亜熱帯ジェット気流が北上し、チベット高原に差し掛かるのはいつか？",
+      "choices": [
+        "亜熱帯ジェット",
+        "5月",
+        "亜熱帯ジェット気流"
+      ],
+      "answer": "5月",
+      "meaning": "5月",
+      "words": [
+        {
+          "text": "気流",
+          "meaning": "きりゅう · atmospheric current (N1)"
+        },
+        {
+          "text": "高原",
+          "meaning": "こうげん · tableland; plateau (N1)"
+        },
+        {
+          "text": "差し掛かる",
+          "meaning": "さしかかる · to come near to; to approach (N1)"
+        },
+        {
+          "text": "上空",
+          "meaning": "じょうくう · sky; the skies (N1)"
+        }
+      ],
+      "source": "JSQuAD / Japanese Wikipedia: 梅雨"
+    },
+    {
+      "level": 2,
+      "text": "F1やMotoGPのポルトガルグランプリ、WRCのラリー・ド・ポルトガル、WTCRのエストリル戦など、国際的イベントが開催されている。また欧州～アフリカ開催時代のダカール・ラリーではリスボンが経由地となっており、2006年にはリスボンが出発点となった。",
+      "question": "リスボンはどこの国か",
+      "choices": [
+        "2006年",
+        "リスボン",
+        "ポルトガル"
+      ],
+      "answer": "ポルトガル",
+      "meaning": "ポルトガル",
+      "words": [
+        {
+          "text": "開催",
+          "meaning": "かいさい · holding a meeting; open an exhibition (N1)"
+        }
+      ],
+      "source": "JSQuAD / Japanese Wikipedia: ポルトガル"
+    },
+    {
+      "level": 2,
+      "text": "島内にはケインフィールド空港とメルビル・ホール空港の2つの空港があるが、小型のプロペラ機でしか発着できない。ドミニカ国へはバルバドスかアンティグア島から連絡機で渡る。",
+      "question": "ドミニカ国にある空港は、ケインフィールド空港と何？",
+      "choices": [
+        "ドミニカ国",
+        "2つ",
+        "メルビル・ホール空港"
+      ],
+      "answer": "メルビル・ホール空港",
+      "meaning": "メルビル・ホール空港",
+      "words": [
+        {
+          "text": "機",
+          "meaning": "き · aircraft"
+        }
+      ],
+      "source": "JSQuAD / Japanese Wikipedia: ドミニカ国"
+    },
+    {
+      "level": 2,
+      "text": "共同住宅などの場合は、基礎番号（複数の建物からなる団地などでは棟番号を用いることもある）と部屋番号を「-」でつないで戸別の住居番号とする（例えば第3棟4階5号室を「3-405号」という住居番号で表す）ことがある。この場合は、住民票などの登記上でも○△一丁目2番3-405号のような表記になる。",
+      "question": "基礎番号と部屋番号を「-」でつないだ番号は？",
+      "choices": [
+        "3-405号",
+        "住居番号",
+        "「-」"
+      ],
+      "answer": "住居番号",
+      "meaning": "住居番号",
+      "words": [
+        {
+          "text": "棟",
+          "meaning": "とう · place; section (N1)"
+        },
+        {
+          "text": "階",
+          "meaning": "かい · floor (counter)"
+        },
+        {
+          "text": "号",
+          "meaning": "ごう · number; issue (N1)"
+        },
+        {
+          "text": "住民票",
+          "meaning": "じゅうみんひょう · residence record"
+        },
+        {
+          "text": "丁目",
+          "meaning": "ちょうめ · district of a town; city block (of irregular size) (N1)"
+        }
+      ],
+      "source": "JSQuAD / Japanese Wikipedia: 住居表示"
+    },
+    {
+      "level": 2,
+      "text": "設置者と運営者はそれぞれの空港により異なる。例えば、国、空港公団といった公共法人、地方公共団体、第三セクターといった半官半民会社、民間会社などである。また、空港の運営者とターミナルビルの運営者とは異なる場合もある。空港の運営は主に空港使用料によって行われるが、航空機燃料税等の歳入や国や自治体による補助金で賄われる場合もある。",
+      "question": "航空機燃料税等の歳入や国や自治体による何で賄われる",
+      "choices": [
+        "空港使用料",
+        "国、空港公団",
+        "補助金"
+      ],
+      "answer": "補助金",
+      "meaning": "補助金",
+      "words": [
+        {
+          "text": "設置",
+          "meaning": "せっち · establishment; institution (N1)"
+        },
+        {
+          "text": "運営",
+          "meaning": "うんえい · management; administration (N1)"
+        },
+        {
+          "text": "公団",
+          "meaning": "こうだん · public corporation (N1)"
+        },
+        {
+          "text": "機",
+          "meaning": "き · aircraft"
+        },
+        {
+          "text": "燃料",
+          "meaning": "ねんりょう · fuel (N1)"
+        },
+        {
+          "text": "補助",
+          "meaning": "ほじょ · assistance; support (N1)"
+        },
+        {
+          "text": "賄わ",
+          "meaning": "まかなう · to cover/fund expenses (N1)"
+        }
+      ],
+      "source": "JSQuAD / Japanese Wikipedia: 空港"
+    },
+    {
+      "level": 2,
+      "text": "すべてを失ったかに見えたグーテンベルクであったが、印刷術考案の功績を讃えて1465年にアドルフ大司教の宮廷に従者として召し抱えられる栄誉を得た。俸給として宮廷での衣装一式と、2,180リットルの穀物と2,000リットルの免税のワインを与えられている。",
+      "question": "グーテンベルクがアドルフ大司教の宮廷に従者として召し抱えられたのはいつ",
+      "choices": [
+        "1465年",
+        "アドルフ大司教",
+        "ワイン"
+      ],
+      "answer": "1465年",
+      "meaning": "1465年",
+      "words": [
+        {
+          "text": "衣装",
+          "meaning": "いしょう · clothing; costume (N1)"
+        }
+      ],
+      "source": "JSQuAD / Japanese Wikipedia: ヨハネス・グーテンベルク"
+    },
+    {
+      "level": 2,
+      "text": "オパーリンの唱えた化学進化説ではその第一段階として「窒素誘導体の形成」が行なわれると仮説していた。それを実験的に検証したのが1953年、シカゴ大学のハロルド・ユーリーの研究室に属していたスタンリー・ミラーの行なった実験である。",
+      "question": "オパーリンの唱えた化学進化説ではその第一段階とは？",
+      "choices": [
+        "スタンリー・ミラー",
+        "窒素誘導体の形成",
+        "シカゴ大学"
+      ],
+      "answer": "窒素誘導体の形成",
+      "meaning": "窒素誘導体の形成",
+      "words": [
+        {
+          "text": "唱え",
+          "meaning": "となえる · to advocate/put forward a theory (N1)"
+        },
+        {
+          "text": "進化",
+          "meaning": "しんか · evolution; progress (N1)"
+        },
+        {
+          "text": "誘導",
+          "meaning": "ゆうどう · guidance; leading (N1)"
+        },
+        {
+          "text": "形成",
+          "meaning": "けいせい · formation (N1)"
+        }
+      ],
+      "source": "JSQuAD / Japanese Wikipedia: 生命の起源"
+    },
+    {
+      "level": 2,
+      "text": "なお、東アジアの漢字文化圏では、活字の種類が膨大なものとなるため、活版印刷は定着せず、長らく木版印刷の時代となった。19世紀以降に活版印刷が行われるようになるが、これは西欧の技術を導入してのものとなる。",
+      "question": "東アジアの漢字文化圏では活版印刷が定着しなかった代わりに、何印刷が定着したか？",
+      "choices": [
+        "19世紀以降",
+        "木版印刷",
+        "19世紀"
+      ],
+      "answer": "木版印刷",
+      "meaning": "木版印刷",
+      "words": [
+        {
+          "text": "導入",
+          "meaning": "どうにゅう · introduction; bringing in (N1)"
+        }
+      ],
+      "source": "JSQuAD / Japanese Wikipedia: ヨハネス・グーテンベルク"
+    },
+    {
+      "level": 2,
+      "text": "オランダは世界において、報道の自由、経済的自由、人間開発指数、クオリティ・オブ・ライフの最上位国の一つである。2019年では、世界幸福度報告では世界第5位、一人あたりGDPでは世界第7位、人間開発指数で10位であった。2020年では、ポジティブ平和指標では世界第7位であった。",
+      "question": "オランダは世界幸福度報告第何位か",
+      "choices": [
+        "世界幸福度",
+        "5位",
+        "報道の自由"
+      ],
+      "answer": "5位",
+      "meaning": "5位",
+      "words": [
+        {
+          "text": "報道",
+          "meaning": "ほうどう · information; report (N1)"
+        },
+        {
+          "text": "開発",
+          "meaning": "かいはつ · development; exploitation (N1)"
+        },
+        {
+          "text": "上位",
+          "meaning": "じょうい · superior (rank not class); higher order (e.g. byte) (N1)"
+        }
+      ],
+      "source": "JSQuAD / Japanese Wikipedia: オランダ"
+    },
+    {
+      "level": 1,
+      "text": "1910年4月（49歳）、ヨーロッパに帰る。この際クロード・ドビュッシーやポール・デュカスと会う。8月（50歳）、自ら精神分析医ジークムント・フロイトの診察を受ける。18歳年下の妻が自分のそばにいることを一晩中確認せざるを得ない強迫症状と、崇高な旋律を作曲している最中に通俗的な音楽が浮かび、心が掻き乱されるという神経症状に悩まされていたが、フロイトによりそれが幼児体験によるものであるとの診断を受け、劇的な改善をみた。ここへきてようやく、アルマへ彼女の作品出版を勧める。",
+      "question": "マーラーがヨーロッパへ帰り、クロード・ドビュッシーやポール・デュカスと会った年は？",
+      "choices": [
+        "1910年",
+        "ジークムント・フロイト",
+        "18歳年下"
+      ],
+      "answer": "1910年",
+      "meaning": "1910年",
+      "words": [],
+      "source": "JSQuAD / Japanese Wikipedia: グスタフ・マーラー"
+    },
+    {
+      "level": 1,
+      "text": "日本では筑摩書房が1960年4月から月刊で刊行を始めた全50巻の『世界ノンフィクション全集』によって消極的な定義で捉えられていた「ノンフィクション」が具体的なものになっていったと指摘されている。作家の余技としてでなく、ノンフィクション・ライターが登場するようになったのは1960年代から1970年代にかけてである。雑誌社系の週刊誌の登場で、チーム取材による特集記事が需要が生まれ、文学者の余技ではない無名のライターによるノンフィクションの記事が成立した。",
+      "question": "筑摩書房が1960年4月から月刊で刊行を始めた全50巻のタイトルは",
+      "choices": [
+        "1960年代から1970年代にかけて",
+        "筑摩書房",
+        "世界ノンフィクション全集"
+      ],
+      "answer": "世界ノンフィクション全集",
+      "meaning": "世界ノンフィクション全集",
+      "words": [],
+      "source": "JSQuAD / Japanese Wikipedia: ノンフィクション"
+    },
+    {
+      "level": 1,
+      "text": "出自に関して、後年マーラーは「私は三重の意味で故郷がない人間だ。オーストリア人の間ではボヘミア人、ドイツ人の間ではオーストリア人、そして全世界の国民の間ではユダヤ人として」と語っている。マーラーは指揮者として高い地位を築いたにもかかわらず、作曲家としてはウィーンで評価されず、その（完成された）交響曲は10曲中7曲（第1番を現存版で考えると8曲）が、オーストリア人にとっては既に外国となっていたドイツで初演されている。マーラーにとって「アウトサイダー（部外者）」としての意識は生涯消えなかったとされ、最晩年には、ニューヨークでドイツ人ジャーナリストに「なに人か」と問われ、そのジャーナリストの期待する答えである「ドイツ人」とは全く別に「私はボヘミアンです（Ich bin ein Böhme.）」と答えている。",
+      "question": "交響曲の10曲中7曲はどこの国で初演された？",
+      "choices": [
+        "7曲",
+        "Ich bin ein Böhme.",
+        "ドイツ"
+      ],
+      "answer": "ドイツ",
+      "meaning": "ドイツ",
+      "words": [],
+      "source": "JSQuAD / Japanese Wikipedia: グスタフ・マーラー"
+    },
+    {
+      "level": 1,
+      "text": "値は、文字列、数値、メディアファイル、項目など、多くのデータ型を扱うことができ、プロパティには値がとりうるデータ型が設定される。たとえば、「公式Webサイト」というプロパティには、「URL」型の値が指定されている。プロパティには、「制約」と呼ばれる、より複雑な規則を定義することもできる。たとえば、「首都」には「単一値制約」が設定されており、首都は1つしかないという現実を反映している。ただし、制約は違反してはならない規約というわけではなく、実際には、データの完全性などをチェックするための補助として扱われている。",
+      "question": "URL型の値が指定されているプロパティは何か",
+      "choices": [
+        "URL",
+        "公式Webサイト",
+        "制約"
+      ],
+      "answer": "公式Webサイト",
+      "meaning": "公式Webサイト",
+      "words": [],
+      "source": "JSQuAD / Japanese Wikipedia: ウィキデータ"
+    },
+    {
+      "level": 1,
+      "text": "ラオスの新聞は、英語新聞『ヴィエンチャン・タイムズ』(Vientiane Times)及びフランス語新聞『ル・レノヴァテュール』(Le Renovateur)を含め全て政府機関発行である。更に、公認通信社カオサン・パテート・ラオ(Khaosan Pathet Lao, Lao News Agency)が同名の英仏語版新聞を発行している。主なラーオ語新聞としては『パサション』(Pasaxon)、『ヴィエンチャン・マイ』(Vientiane Mai Newspaper)がある。",
+      "question": "ラオスの新聞はどこが発行しているか？",
+      "choices": [
+        "カオサン・パテート・ラオ",
+        "政府機関",
+        "ラーオ語"
+      ],
+      "answer": "政府機関",
+      "meaning": "政府機関",
+      "words": [],
+      "source": "JSQuAD / Japanese Wikipedia: ラオス"
+    },
+    {
+      "level": 1,
+      "text": "今日オランダの観光資源の一つとなっている風車は、15世紀以降、産業革命の影響によりその役目を終えるまで、主に干拓地の排水を目的に建てられていた。その後、1953年2月1日の満潮の日に980hPaの低気圧がオランダ南西部（主にゼーラント州）を覆った。4.5m以上の高潮が発生し、破壊されたダムの長さは延長500kmに及び、1,835人の犠牲者、家を破壊されたもの20万人というオランダ史上最大の洪水被害が生じた。オランダ政府は再発を防ぐため、1958年にデルタ法を制定し、ライン川、マース川、スヘルデ川河口部全域に防潮堤防・水門・可動堰等を設けるデルタ計画を明らかにし、1997年に工事を完遂した。なお、堤防・水門・堰・水路などの治水施設の運営や干拓地の管理水位の決定は、州や基礎自治体から独立した行政機関である水管理委員会によって行われている。",
+      "question": "オランダ政府がデルタ法を制定したのはいつですか。",
+      "choices": [
+        "排水",
+        "風車",
+        "1958年"
+      ],
+      "answer": "1958年",
+      "meaning": "1958年",
+      "words": [],
+      "source": "JSQuAD / Japanese Wikipedia: オランダ"
+    },
+    {
+      "level": 1,
+      "text": "12世紀以前には修道院や教会の建築は、歴史的建築物や測量に造詣のある修道士が行っていたが、建築物の複雑化などから、11世紀半ばには建築主の要望を聞き、測量して図面を引く建築の専門家に委託する例が現れるようになった。優れた建築家は賛美される反面、他の地に同じような建物を建てられることを嫌った建築主に処刑されることもあった。故に初期ゴシック期の建築では、建築家が名声を得ることを建築主、建築家の双方ともに恐れたため、可能な限り名は伏せられた。",
+      "question": "修道院や教会の建築は、歴史的建築物や測量に造詣のある修道士が行っていたのは何世紀以前か？",
+      "choices": [
+        "12世紀以前",
+        "修道士",
+        "建築家"
+      ],
+      "answer": "12世紀以前",
+      "meaning": "12世紀以前",
+      "words": [],
+      "source": "JSQuAD / Japanese Wikipedia: 建築家"
+    },
+    {
+      "level": 1,
+      "text": "年によっては梅雨明けの時期が特定できなかったり、あるいは発表がされないこともある。　東北地方（特に青森・岩手・秋田の北東北3県）、関東甲信地方ではこのパターンが数年に一度の割合で起こる。これは、オホーツク高気圧の勢力が強いために梅雨前線が東北地方から北上できずにそのまま秋に突入し、秋雨前線となって次第に南下していくパターンである（立秋を境にして、立秋以降の長雨を秋雨とする）。この場合でも、北の北海道では低温や曇天がやや多くなるものの、概ね晴天が続く「夏」が訪れている。このことから、年によっては、東北地方における（本当の）夏は北海道よりも短いとされている。",
+      "question": "立秋を境にして、立秋以降の長雨のことを何雨と呼ぶか",
+      "choices": [
+        "秋雨",
+        "北海道",
+        "短い"
+      ],
+      "answer": "秋雨",
+      "meaning": "秋雨",
+      "words": [],
+      "source": "JSQuAD / Japanese Wikipedia: 梅雨"
+    },
+    {
+      "level": 1,
+      "text": "日本による沖合漁業については、1950年代に発効した国際条約をきっかけに再開され、1970年代に漁獲量がピークを迎えたとされる。その後1990年代には「北太平洋における溯河性魚類の系群の保存のための条約」（1993年発効）により活動海域が日本とロシアの沿岸200海里以内に制限されることになり、2007年（平成19年）度の沿岸漁業での漁獲量は21万トンで、定置漁業権に基づいて行われる定置網での漁獲が90%以上を占め中心となっている。ちなみに、日本全体の定置網漁の38%がサケ・マス類である。なお、北海道の千歳川流域では、産卵のために川に上るサケをインディアン水車により捕獲しているが、これは稚魚の人工孵化を行うための親魚確保が目的であり、一定量の捕獲に限られている。",
+      "question": "「北太平洋における溯河性魚類の系群の保存のための条約」が発効したのは何年？",
+      "choices": [
+        "38%",
+        "1970年代",
+        "1993年"
+      ],
+      "answer": "1993年",
+      "meaning": "1993年",
+      "words": [],
+      "source": "JSQuAD / Japanese Wikipedia: サケ"
+    },
+    {
+      "level": 1,
+      "text": "北海道の中でも南西部太平洋側（渡島・胆振・日高）では本州の梅雨末期に大雨が降る事がある。また、北海道の広い範囲でこの時期は低温や日照不足が起こりやすいほか、釧路など東部で海霧の日数が多くなるのも、東日本の梅雨と同じくオホーツク海高気圧の影響を受けている。特に、5月下旬から6月上旬を中心として見られる一時的な低温は、北海道ではリラ（ライラック）の花が咲く時期であることから俗に「リラ冷え」とも呼ぶ。また、このようにぐずついた肌寒い天気が、年によっては2週間程度、本州の梅雨と同じ時期に続くことがあり、「蝦夷梅雨」（えぞつゆ）と呼ばれることがある。",
+      "question": "北海道の中で本州の梅雨末期に大雨が降る事がある地域は",
+      "choices": [
+        "南西部太平洋側",
+        "リラ冷え",
+        "梅雨末期"
+      ],
+      "answer": "南西部太平洋側",
+      "meaning": "南西部太平洋側",
+      "words": [],
+      "source": "JSQuAD / Japanese Wikipedia: 梅雨"
+    },
+    {
+      "level": 1,
+      "text": "また、オランダではEU域外の者が働く場合、さまざまな労働許可の手続きが必要となるが、2014年12月24日、オランダ政府は1912年に締結された日蘭通商航海条約の最恵国待遇条項を根拠に、日本国籍を持つ者には「自由に労働が可能な居住許可」を交付することとなった。これにより、日本国籍の持ち主はオランダにおいて住民登録と、銀行口座を開設すれば、労働許可を申請しなくても働くことが可能となっていた。ただし、2016年6月20日、前述の最恵国待遇条項の根拠となったオランダ・スイス二国間条約（1875年）の解釈も見直され、2017年1月1日以降の労働にあたっては日本人でも通常の労働許可を得なければならないこととなった。",
+      "question": "日蘭通商航海条約の締結はいつ？",
+      "choices": [
+        "1875年",
+        "労働許可",
+        "1912年"
+      ],
+      "answer": "1912年",
+      "meaning": "1912年",
+      "words": [],
+      "source": "JSQuAD / Japanese Wikipedia: オランダ"
+    },
+    {
+      "level": 1,
+      "text": "1654年にオランダ人はブラジルから撤退し、1661年のハーグ講和条約で、賠償金と引き換えにブラジルと（現・アンゴラ）の領有権を認められた。アフリカでは、アンゴラの支配を強化したポルトガルは1665年にコンゴ王国を事実上滅ぼした。また、この時期にモザンビークの支配も強化されたが、18世紀までにそれ以外の東アフリカ地域からはオマーン＝ザンジバルによって駆逐された。南アメリカではトルデシリャス条約で定められた範囲を越えてバンダ・オリエンタル（現在のウルグアイ）にコロニア・ド・サクラメントを建設し、以降南アメリカでスペインとの戦争が続いた。",
+      "question": "ハーグ講和条約で、賠償金と引き換えにブラジルと（現・アンゴラ）の領有権を認められたのはいつか",
+      "choices": [
+        "ウルグアイ",
+        "1654年",
+        "1661年"
+      ],
+      "answer": "1661年",
+      "meaning": "1661年",
+      "words": [],
+      "source": "JSQuAD / Japanese Wikipedia: ポルトガル"
+    },
+    {
+      "level": 1,
+      "text": "住居表示は、街区方式と道路方式があり、日本では概して市街地の形態、従来の慣習、住民感情等から、街区方式によるものが適しているといわれており、原則として街区方式が用いられている。道路方式は欧米でよくみられる方式であるが、日本では例外的に山形県東根市、北海道浦河郡浦河町で導入されている。京都市中心部で用いられている「通り名」による所在地の表記方法は、この道路方式と類似するものとして例出されることがあるが、先述のように京都市には住居表示実施地区が存在せず、欧米の事例を参考とした住居表示の道路方式とはまったく異なるものである。",
+      "question": "日本の住居表示の方式は何か",
+      "choices": [
+        "住居表示",
+        "道路方式",
+        "街区方式"
+      ],
+      "answer": "街区方式",
+      "meaning": "街区方式",
+      "words": [],
+      "source": "JSQuAD / Japanese Wikipedia: 住居表示"
+    },
+    {
+      "level": 1,
+      "text": "内陸国であり外洋に面した港を持っていない。メコン川は大型船も航行できる川幅はあるが、ラオス南部にコーンパペンの滝群があるため、外海から遡上できない。こうした物流面でのハンディは、外海に面した港湾を持つ周辺諸国との道路・鉄道整備により克服されつつある。このため、賃金上昇や人手不足に直面しているタイに比べて労働力が豊富で人件費が安い「タイ＋１（プラスワン）」の対象国として、カンボジアやミャンマーともに注目されている。ただ現状では製造業は発展途上で、市場に並ぶ工業製品の大半はタイ製か中国製である。",
+      "question": "ラオス南部にある滝群は？",
+      "choices": [
+        "タイ＋１",
+        "港を持っていない。",
+        "コーンパペンの滝群"
+      ],
+      "answer": "コーンパペンの滝群",
+      "meaning": "コーンパペンの滝群",
+      "words": [],
+      "source": "JSQuAD / Japanese Wikipedia: ラオス"
     }
   ],
   "kanjiLab": [
-    {"level":5,"text":"お水","reading":"おみず","meaning":"water","meaning_mm":"ရေ"},
-    {"level":5,"text":"お茶","reading":"おちゃ","meaning":"tea","meaning_mm":"လက်ဖက်ရည်"},
-    {"level":5,"text":"牛乳","reading":"ぎゅうにゅう","meaning":"milk","meaning_mm":"နို့"},
-    {"level":5,"text":"お米","reading":"おこめ","meaning":"uncooked rice","meaning_mm":"ဆန်"},
-    {"level":5,"text":"ご飯","reading":"ごはん","meaning":"cooked rice; meal","meaning_mm":"ထမင်း; အစားအစာ"},
-    {"level":5,"text":"野菜","reading":"やさい","meaning":"vegetables","meaning_mm":"ဟင်းသီးဟင်းရွက်"},
-    {"level":5,"text":"果物","reading":"くだもの","meaning":"fruit","meaning_mm":"သစ်သီး"},
-    {"level":5,"text":"お肉","reading":"おにく","meaning":"meat","meaning_mm":"အသား"},
-    {"level":5,"text":"お魚","reading":"おさかな","meaning":"fish","meaning_mm":"ငါး"},
-    {"level":5,"text":"卵","reading":"たまご","meaning":"egg","meaning_mm":"ကြက်ဥ"},
-    {"level":5,"text":"パン","reading":"ぱん","meaning":"bread","meaning_mm":"ပေါင်မုန့်"},
-    {"level":5,"text":"入口","reading":"いりぐち","meaning":"entrance","meaning_mm":"ဝင်ပေါက်"},
-    {"level":5,"text":"出口","reading":"でぐち","meaning":"exit","meaning_mm":"ထွက်ပေါက်"},
-    {"level":5,"text":"駅前","reading":"えきまえ","meaning":"in front of the station","meaning_mm":"ဘူတာရှေ့"},
-    {"level":5,"text":"電話","reading":"でんわ","meaning":"telephone","meaning_mm":"တယ်လီဖုန်း"},
-    {"level":5,"text":"電車","reading":"でんしゃ","meaning":"train","meaning_mm":"ရထား"},
-    {"level":5,"text":"切符","reading":"きっぷ","meaning":"ticket","meaning_mm":"လက်မှတ်"},
-    {"level":5,"text":"今日","reading":"きょう","meaning":"today","meaning_mm":"ဒီနေ့"},
-    {"level":5,"text":"明日","reading":"あした","meaning":"tomorrow","meaning_mm":"မနက်ဖြန်"},
-    {"level":5,"text":"百円","reading":"ひゃくえん","meaning":"one hundred yen","meaning_mm":"ယန်းတစ်ရာ"},
-    {"level":4,"text":"お弁当","reading":"おべんとう","meaning":"boxed lunch","meaning_mm":"ထမင်းဘူး"},
-    {"level":4,"text":"レジ袋","reading":"レジぶくろ","meaning":"checkout bag","meaning_mm":"ငွေရှင်းကောင်တာသုံး အိတ်"},
-    {"level":4,"text":"釣り銭","reading":"つりせん","meaning":"change; money returned","meaning_mm":"ပြန်အမ်းငွေ"},
-    {"level":4,"text":"領収書","reading":"りょうしゅうしょ","meaning":"receipt","meaning_mm":"ငွေလက်ခံပြေစာ"},
-    {"level":4,"text":"支払い","reading":"しはらい","meaning":"payment","meaning_mm":"ငွေပေးချေမှု"},
-    {"level":4,"text":"現金","reading":"げんきん","meaning":"cash","meaning_mm":"ငွေသား"},
-    {"level":4,"text":"電子決済","reading":"でんしけっさい","meaning":"electronic payment","meaning_mm":"အီလက်ထရွန်နစ်ငွေပေးချေမှု"},
-    {"level":4,"text":"温める","reading":"あたためる","meaning":"to heat; to warm up","meaning_mm":"အပူပေးသည်"},
-    {"level":4,"text":"冷蔵庫","reading":"れいぞうこ","meaning":"refrigerator","meaning_mm":"ရေခဲသေတ္တာ"},
-    {"level":4,"text":"値札","reading":"ねふだ","meaning":"price tag","meaning_mm":"ဈေးနှုန်းတံဆိပ်"},
-    {"level":4,"text":"買い物","reading":"かいもの","meaning":"shopping","meaning_mm":"ဈေးဝယ်ခြင်း"},
-    {"level":4,"text":"営業時間","reading":"えいぎょうじかん","meaning":"business hours","meaning_mm":"ဆိုင်ဖွင့်ချိန်"},
-    {"level":4,"text":"店員","reading":"てんいん","meaning":"store clerk","meaning_mm":"ဆိုင်ဝန်ထမ်း"},
-    {"level":4,"text":"注文","reading":"ちゅうもん","meaning":"order; request","meaning_mm":"မှာယူမှု"},
-    {"level":4,"text":"予約","reading":"よやく","meaning":"reservation","meaning_mm":"ကြိုတင်မှာယူမှု"},
-    {"level":4,"text":"配達","reading":"はいたつ","meaning":"delivery","meaning_mm":"ပစ္စည်းပို့ဆောင်မှု"},
-    {"level":4,"text":"返品","reading":"へんぴん","meaning":"returning a product","meaning_mm":"ပစ္စည်းပြန်အပ်ခြင်း"},
-    {"level":4,"text":"交換","reading":"こうかん","meaning":"exchange","meaning_mm":"လဲလှယ်ခြင်း"},
-    {"level":4,"text":"賞味期限","reading":"しょうみきげん","meaning":"best-before date","meaning_mm":"အရသာအကောင်းဆုံး အသုံးပြုနိုင်သည့်ရက်"},
-    {"level":4,"text":"品物","reading":"しなもの","meaning":"item; goods","meaning_mm":"ပစ္စည်း"},
-    {"level":3,"text":"宅急便","reading":"たっきゅうびん","meaning":"parcel delivery service","meaning_mm":"အမြန်ချောပို့ဝန်ဆောင်မှု"},
-    {"level":3,"text":"着払い","reading":"ちゃくばらい","meaning":"cash on delivery","meaning_mm":"ပစ္စည်းရောက်မှ ပေးချေခြင်း"},
-    {"level":3,"text":"集荷","reading":"しゅうか","meaning":"parcel pickup","meaning_mm":"ပစ္စည်းလာရောက်ယူခြင်း"},
-    {"level":3,"text":"払込票","reading":"はらいこみひょう","meaning":"payment slip","meaning_mm":"ငွေပေးချေမှုစာရွက်"},
-    {"level":3,"text":"公共料金","reading":"こうきょうりょうきん","meaning":"utility bills","meaning_mm":"အများပြည်သူသုံးဝန်ဆောင်ခများ"},
-    {"level":3,"text":"受領印","reading":"じゅりょういん","meaning":"receipt stamp","meaning_mm":"လက်ခံရရှိကြောင်း တံဆိပ်"},
-    {"level":3,"text":"品出し","reading":"しなだし","meaning":"restocking shelves","meaning_mm":"စင်ပေါ်သို့ ပစ္စည်းဖြည့်တင်ခြင်း"},
-    {"level":3,"text":"在庫","reading":"ざいこ","meaning":"inventory; stock","meaning_mm":"လက်ကျန်ပစ္စည်း"},
-    {"level":3,"text":"半額","reading":"はんがく","meaning":"half price","meaning_mm":"တစ်ဝက်ဈေး"},
-    {"level":3,"text":"税込み","reading":"ぜいこみ","meaning":"tax included","meaning_mm":"အခွန်ပါပြီး"},
-    {"level":3,"text":"割引","reading":"わりびき","meaning":"discount","meaning_mm":"လျှော့ဈေး"},
-    {"level":3,"text":"品切れ","reading":"しなぎれ","meaning":"out of stock","meaning_mm":"ပစ္စည်းပြတ်လပ်နေခြင်း"},
-    {"level":3,"text":"取り置き","reading":"とりおき","meaning":"holding an item for a customer","meaning_mm":"ဖောက်သည်အတွက် ပစ္စည်းသီးသန့်ထားပေးခြင်း"},
-    {"level":3,"text":"予約受付","reading":"よやくうけつけ","meaning":"reservation desk; accepting reservations","meaning_mm":"ကြိုတင်မှာယူမှု လက်ခံခြင်း"},
-    {"level":3,"text":"配達時間","reading":"はいたつじかん","meaning":"delivery time","meaning_mm":"ပို့ဆောင်ချိန်"},
-    {"level":3,"text":"お届け先","reading":"おとどけさき","meaning":"delivery address","meaning_mm":"ပို့ဆောင်ရမည့်လိပ်စာ"},
-    {"level":3,"text":"包装紙","reading":"ほうそうし","meaning":"wrapping paper","meaning_mm":"ထုပ်ပိုးစက္ကူ"},
-    {"level":3,"text":"返品手続き","reading":"へんぴんてつづき","meaning":"product return procedure","meaning_mm":"ပစ္စည်းပြန်အပ်သည့်လုပ်ထုံးလုပ်နည်း"},
-    {"level":3,"text":"並び順","reading":"ならびじゅん","meaning":"queue order","meaning_mm":"တန်းစီအစဉ်"},
-    {"level":3,"text":"混雑状況","reading":"こんざつじょうきょう","meaning":"crowd conditions","meaning_mm":"လူအုပ်များနေသည့်အခြေအနေ"},
-    {"level":2,"text":"発注数量","reading":"はっちゅうすうりょう","meaning":"order quantity","meaning_mm":"မှာယူသည့်အရေအတွက်"},
-    {"level":2,"text":"仕入れ先","reading":"しいれさき","meaning":"supplier","meaning_mm":"ကုန်ပစ္စည်းပေးသွင်းသူ"},
-    {"level":2,"text":"売上高","reading":"うりあげだか","meaning":"sales revenue","meaning_mm":"ရောင်းရငွေစုစုပေါင်း"},
-    {"level":2,"text":"粗利益","reading":"あらりえき","meaning":"gross profit","meaning_mm":"အကြမ်းအမြတ်"},
-    {"level":2,"text":"廃棄処分","reading":"はいきしょぶん","meaning":"disposal of unsellable goods","meaning_mm":"ရောင်းမရသောပစ္စည်း စွန့်ပစ်ခြင်း"},
-    {"level":2,"text":"需要予測","reading":"じゅようよそく","meaning":"demand forecast","meaning_mm":"ဝယ်လိုအားခန့်မှန်းချက်"},
-    {"level":2,"text":"納品書","reading":"のうひんしょ","meaning":"delivery note","meaning_mm":"ကုန်ပစ္စည်းပို့ဆောင်စာရင်း"},
-    {"level":2,"text":"欠品連絡","reading":"けっぴんれんらく","meaning":"out-of-stock notice","meaning_mm":"ပစ္စည်းပြတ်လပ်ကြောင်း အသိပေးချက်"},
-    {"level":2,"text":"契約条件","reading":"けいやくじょうけん","meaning":"contract terms","meaning_mm":"စာချုပ်စည်းကမ်းချက်များ"},
-    {"level":2,"text":"返金対応","reading":"へんきんたいおう","meaning":"handling a refund","meaning_mm":"ငွေပြန်အမ်းပေးခြင်း"},
-    {"level":2,"text":"代替品","reading":"だいたいひん","meaning":"replacement item","meaning_mm":"အစားထိုးပစ္စည်း"},
-    {"level":2,"text":"価格変更","reading":"かかくへんこう","meaning":"price change","meaning_mm":"ဈေးနှုန်းပြောင်းလဲမှု"},
-    {"level":2,"text":"販促活動","reading":"はんそくかつどう","meaning":"sales promotion activity","meaning_mm":"အရောင်းမြှင့်တင်ရေးလုပ်ငန်း"},
-    {"level":2,"text":"在庫管理","reading":"ざいこかんり","meaning":"inventory management","meaning_mm":"လက်ကျန်ပစ္စည်းစီမံခန့်ခွဲမှု"},
-    {"level":2,"text":"配送遅延","reading":"はいそうちえん","meaning":"delivery delay","meaning_mm":"ပို့ဆောင်မှုနောက်ကျခြင်း"},
-    {"level":2,"text":"個人情報","reading":"こじんじょうほう","meaning":"personal information","meaning_mm":"ကိုယ်ရေးကိုယ်တာအချက်အလက်"},
-    {"level":2,"text":"苦情対応","reading":"くじょうたいおう","meaning":"handling a complaint","meaning_mm":"တိုင်ကြားချက်ကို ဖြေရှင်းခြင်း"},
-    {"level":2,"text":"再発防止","reading":"さいはつぼうし","meaning":"preventing recurrence","meaning_mm":"ထပ်မံမဖြစ်ပွားအောင် ကာကွယ်ခြင်း"},
-    {"level":2,"text":"販売実績","reading":"はんばいじっせき","meaning":"sales performance","meaning_mm":"အရောင်းရလဒ်"},
-    {"level":2,"text":"費用負担","reading":"ひようふたん","meaning":"cost responsibility","meaning_mm":"ကုန်ကျစရိတ်တာဝန်ယူမှု"},
-    {"level":1,"text":"調達計画","reading":"ちょうたつけいかく","meaning":"procurement plan","meaning_mm":"ကုန်ပစ္စည်းဝယ်ယူရေးအစီအစဉ်"},
-    {"level":1,"text":"仕入原価","reading":"しいれげんか","meaning":"purchase cost","meaning_mm":"ဝယ်ယူကုန်ကျစရိတ်"},
-    {"level":1,"text":"営業利益","reading":"えいぎょうりえき","meaning":"operating profit","meaning_mm":"လုပ်ငန်းလည်ပတ်မှုအမြတ်"},
-    {"level":1,"text":"在庫回転率","reading":"ざいこかいてんりつ","meaning":"inventory turnover rate","meaning_mm":"လက်ကျန်ပစ္စည်းလည်ပတ်နှုန်း"},
-    {"level":1,"text":"廃棄率","reading":"はいきりつ","meaning":"waste rate","meaning_mm":"စွန့်ပစ်ပစ္စည်းနှုန်း"},
-    {"level":1,"text":"供給網","reading":"きょうきゅうもう","meaning":"supply chain","meaning_mm":"ကုန်ပစ္စည်းထောက်ပံ့ရေးကွန်ရက်"},
-    {"level":1,"text":"取引条件","reading":"とりひきじょうけん","meaning":"trade terms","meaning_mm":"အရောင်းအဝယ်စည်းကမ်းချက်များ"},
-    {"level":1,"text":"価格改定","reading":"かかくかいてい","meaning":"price revision","meaning_mm":"ဈေးနှုန်းပြင်ဆင်သတ်မှတ်မှု"},
-    {"level":1,"text":"遅延損害金","reading":"ちえんそんがいきん","meaning":"late-payment damages","meaning_mm":"နောက်ကျမှုအတွက် နစ်နာကြေး"},
-    {"level":1,"text":"返金規定","reading":"へんきんきてい","meaning":"refund policy","meaning_mm":"ငွေပြန်အမ်းရေးစည်းမျဉ်း"},
-    {"level":1,"text":"品質保証","reading":"ひんしつほしょう","meaning":"quality assurance","meaning_mm":"အရည်အသွေးအာမခံမှု"},
-    {"level":1,"text":"契約違反","reading":"けいやくいはん","meaning":"breach of contract","meaning_mm":"စာချုပ်ဖောက်ဖျက်မှု"},
-    {"level":1,"text":"個人情報保護","reading":"こじんじょうほうほご","meaning":"personal information protection","meaning_mm":"ကိုယ်ရေးကိုယ်တာအချက်အလက်ကာကွယ်ရေး"},
-    {"level":1,"text":"需要変動","reading":"じゅようへんどう","meaning":"demand fluctuation","meaning_mm":"ဝယ်လိုအားအတက်အကျ"},
-    {"level":1,"text":"発注最適化","reading":"はっちゅうさいてきか","meaning":"order optimization","meaning_mm":"မှာယူမှုအကောင်းဆုံးဖြစ်အောင် ပြင်ဆင်ခြင်း"},
-    {"level":1,"text":"収益改善","reading":"しゅうえきかいぜん","meaning":"profitability improvement","meaning_mm":"အမြတ်အစွန်းတိုးတက်အောင် ပြုပြင်ခြင်း"},
-    {"level":1,"text":"原価削減","reading":"げんかさくげん","meaning":"cost reduction","meaning_mm":"ကုန်ကျစရိတ်လျှော့ချခြင်း"},
-    {"level":1,"text":"顧客対応方針","reading":"こきゃくたいおうほうしん","meaning":"customer-service policy","meaning_mm":"ဖောက်သည်ဝန်ဆောင်မှုမူဝါဒ"},
-    {"level":1,"text":"法令遵守","reading":"ほうれいじゅんしゅ","meaning":"legal compliance","meaning_mm":"ဥပဒေလိုက်နာမှု"},
-    {"level":1,"text":"経営判断","reading":"けいえいはんだん","meaning":"management decision","meaning_mm":"စီမံခန့်ခွဲမှုဆိုင်ရာဆုံးဖြတ်ချက်"}
-  ],
-  "tvShows": [
     {
-      "text": "補償",
-      "meaning": "compensation"
+      "level": 5,
+      "text": "お水",
+      "reading": "おみず",
+      "meaning": "water",
+      "meaning_mm": "ရေ"
     },
     {
-      "text": "払い戻し",
-      "meaning": "refund"
+      "level": 5,
+      "text": "お茶",
+      "reading": "おちゃ",
+      "meaning": "tea",
+      "meaning_mm": "လက်ဖက်ရည်"
     },
     {
-      "text": "調達",
-      "meaning": "procurement"
+      "level": 5,
+      "text": "牛乳",
+      "reading": "ぎゅうにゅう",
+      "meaning": "milk",
+      "meaning_mm": "နို့"
+    },
+    {
+      "level": 5,
+      "text": "お米",
+      "reading": "おこめ",
+      "meaning": "uncooked rice",
+      "meaning_mm": "ဆန်"
+    },
+    {
+      "level": 5,
+      "text": "ご飯",
+      "reading": "ごはん",
+      "meaning": "cooked rice; meal",
+      "meaning_mm": "ထမင်း; အစားအစာ"
+    },
+    {
+      "level": 5,
+      "text": "野菜",
+      "reading": "やさい",
+      "meaning": "vegetables",
+      "meaning_mm": "ဟင်းသီးဟင်းရွက်"
+    },
+    {
+      "level": 5,
+      "text": "果物",
+      "reading": "くだもの",
+      "meaning": "fruit",
+      "meaning_mm": "သစ်သီး"
+    },
+    {
+      "level": 5,
+      "text": "お肉",
+      "reading": "おにく",
+      "meaning": "meat",
+      "meaning_mm": "အသား"
+    },
+    {
+      "level": 5,
+      "text": "お魚",
+      "reading": "おさかな",
+      "meaning": "fish",
+      "meaning_mm": "ငါး"
+    },
+    {
+      "level": 5,
+      "text": "卵",
+      "reading": "たまご",
+      "meaning": "egg",
+      "meaning_mm": "ကြက်ဥ"
+    },
+    {
+      "level": 5,
+      "text": "パン",
+      "reading": "ぱん",
+      "meaning": "bread",
+      "meaning_mm": "ပေါင်မုန့်"
+    },
+    {
+      "level": 5,
+      "text": "入口",
+      "reading": "いりぐち",
+      "meaning": "entrance",
+      "meaning_mm": "ဝင်ပေါက်"
+    },
+    {
+      "level": 5,
+      "text": "出口",
+      "reading": "でぐち",
+      "meaning": "exit",
+      "meaning_mm": "ထွက်ပေါက်"
+    },
+    {
+      "level": 5,
+      "text": "駅前",
+      "reading": "えきまえ",
+      "meaning": "in front of the station",
+      "meaning_mm": "ဘူတာရှေ့"
+    },
+    {
+      "level": 5,
+      "text": "電話",
+      "reading": "でんわ",
+      "meaning": "telephone",
+      "meaning_mm": "တယ်လီဖုန်း"
+    },
+    {
+      "level": 5,
+      "text": "電車",
+      "reading": "でんしゃ",
+      "meaning": "train",
+      "meaning_mm": "ရထား"
+    },
+    {
+      "level": 5,
+      "text": "切符",
+      "reading": "きっぷ",
+      "meaning": "ticket",
+      "meaning_mm": "လက်မှတ်"
+    },
+    {
+      "level": 5,
+      "text": "今日",
+      "reading": "きょう",
+      "meaning": "today",
+      "meaning_mm": "ဒီနေ့"
+    },
+    {
+      "level": 5,
+      "text": "明日",
+      "reading": "あした",
+      "meaning": "tomorrow",
+      "meaning_mm": "မနက်ဖြန်"
+    },
+    {
+      "level": 5,
+      "text": "百円",
+      "reading": "ひゃくえん",
+      "meaning": "one hundred yen",
+      "meaning_mm": "ယန်းတစ်ရာ"
+    },
+    {
+      "level": 4,
+      "text": "お弁当",
+      "reading": "おべんとう",
+      "meaning": "boxed lunch",
+      "meaning_mm": "ထမင်းဘူး"
+    },
+    {
+      "level": 4,
+      "text": "レジ袋",
+      "reading": "レジぶくろ",
+      "meaning": "checkout bag",
+      "meaning_mm": "ငွေရှင်းကောင်တာသုံး အိတ်"
+    },
+    {
+      "level": 4,
+      "text": "釣り銭",
+      "reading": "つりせん",
+      "meaning": "change; money returned",
+      "meaning_mm": "ပြန်အမ်းငွေ"
+    },
+    {
+      "level": 4,
+      "text": "領収書",
+      "reading": "りょうしゅうしょ",
+      "meaning": "receipt",
+      "meaning_mm": "ငွေလက်ခံပြေစာ"
+    },
+    {
+      "level": 4,
+      "text": "支払い",
+      "reading": "しはらい",
+      "meaning": "payment",
+      "meaning_mm": "ငွေပေးချေမှု"
+    },
+    {
+      "level": 4,
+      "text": "現金",
+      "reading": "げんきん",
+      "meaning": "cash",
+      "meaning_mm": "ငွေသား"
+    },
+    {
+      "level": 4,
+      "text": "電子決済",
+      "reading": "でんしけっさい",
+      "meaning": "electronic payment",
+      "meaning_mm": "အီလက်ထရွန်နစ်ငွေပေးချေမှု"
+    },
+    {
+      "level": 4,
+      "text": "温める",
+      "reading": "あたためる",
+      "meaning": "to heat; to warm up",
+      "meaning_mm": "အပူပေးသည်"
+    },
+    {
+      "level": 4,
+      "text": "冷蔵庫",
+      "reading": "れいぞうこ",
+      "meaning": "refrigerator",
+      "meaning_mm": "ရေခဲသေတ္တာ"
+    },
+    {
+      "level": 4,
+      "text": "値札",
+      "reading": "ねふだ",
+      "meaning": "price tag",
+      "meaning_mm": "ဈေးနှုန်းတံဆိပ်"
+    },
+    {
+      "level": 4,
+      "text": "買い物",
+      "reading": "かいもの",
+      "meaning": "shopping",
+      "meaning_mm": "ဈေးဝယ်ခြင်း"
+    },
+    {
+      "level": 4,
+      "text": "営業時間",
+      "reading": "えいぎょうじかん",
+      "meaning": "business hours",
+      "meaning_mm": "ဆိုင်ဖွင့်ချိန်"
+    },
+    {
+      "level": 4,
+      "text": "店員",
+      "reading": "てんいん",
+      "meaning": "store clerk",
+      "meaning_mm": "ဆိုင်ဝန်ထမ်း"
+    },
+    {
+      "level": 4,
+      "text": "注文",
+      "reading": "ちゅうもん",
+      "meaning": "order; request",
+      "meaning_mm": "မှာယူမှု"
+    },
+    {
+      "level": 4,
+      "text": "予約",
+      "reading": "よやく",
+      "meaning": "reservation",
+      "meaning_mm": "ကြိုတင်မှာယူမှု"
+    },
+    {
+      "level": 4,
+      "text": "配達",
+      "reading": "はいたつ",
+      "meaning": "delivery",
+      "meaning_mm": "ပစ္စည်းပို့ဆောင်မှု"
+    },
+    {
+      "level": 4,
+      "text": "返品",
+      "reading": "へんぴん",
+      "meaning": "returning a product",
+      "meaning_mm": "ပစ္စည်းပြန်အပ်ခြင်း"
+    },
+    {
+      "level": 4,
+      "text": "交換",
+      "reading": "こうかん",
+      "meaning": "exchange",
+      "meaning_mm": "လဲလှယ်ခြင်း"
+    },
+    {
+      "level": 4,
+      "text": "賞味期限",
+      "reading": "しょうみきげん",
+      "meaning": "best-before date",
+      "meaning_mm": "အရသာအကောင်းဆုံး အသုံးပြုနိုင်သည့်ရက်"
+    },
+    {
+      "level": 4,
+      "text": "品物",
+      "reading": "しなもの",
+      "meaning": "item; goods",
+      "meaning_mm": "ပစ္စည်း"
+    },
+    {
+      "level": 3,
+      "text": "宅急便",
+      "reading": "たっきゅうびん",
+      "meaning": "parcel delivery service",
+      "meaning_mm": "အမြန်ချောပို့ဝန်ဆောင်မှု"
+    },
+    {
+      "level": 3,
+      "text": "着払い",
+      "reading": "ちゃくばらい",
+      "meaning": "cash on delivery",
+      "meaning_mm": "ပစ္စည်းရောက်မှ ပေးချေခြင်း"
+    },
+    {
+      "level": 3,
+      "text": "集荷",
+      "reading": "しゅうか",
+      "meaning": "parcel pickup",
+      "meaning_mm": "ပစ္စည်းလာရောက်ယူခြင်း"
+    },
+    {
+      "level": 3,
+      "text": "払込票",
+      "reading": "はらいこみひょう",
+      "meaning": "payment slip",
+      "meaning_mm": "ငွေပေးချေမှုစာရွက်"
+    },
+    {
+      "level": 3,
+      "text": "公共料金",
+      "reading": "こうきょうりょうきん",
+      "meaning": "utility bills",
+      "meaning_mm": "အများပြည်သူသုံးဝန်ဆောင်ခများ"
+    },
+    {
+      "level": 3,
+      "text": "受領印",
+      "reading": "じゅりょういん",
+      "meaning": "receipt stamp",
+      "meaning_mm": "လက်ခံရရှိကြောင်း တံဆိပ်"
+    },
+    {
+      "level": 3,
+      "text": "品出し",
+      "reading": "しなだし",
+      "meaning": "restocking shelves",
+      "meaning_mm": "စင်ပေါ်သို့ ပစ္စည်းဖြည့်တင်ခြင်း"
+    },
+    {
+      "level": 3,
+      "text": "在庫",
+      "reading": "ざいこ",
+      "meaning": "inventory; stock",
+      "meaning_mm": "လက်ကျန်ပစ္စည်း"
+    },
+    {
+      "level": 3,
+      "text": "半額",
+      "reading": "はんがく",
+      "meaning": "half price",
+      "meaning_mm": "တစ်ဝက်ဈေး"
+    },
+    {
+      "level": 3,
+      "text": "税込み",
+      "reading": "ぜいこみ",
+      "meaning": "tax included",
+      "meaning_mm": "အခွန်ပါပြီး"
+    },
+    {
+      "level": 3,
+      "text": "割引",
+      "reading": "わりびき",
+      "meaning": "discount",
+      "meaning_mm": "လျှော့ဈေး"
+    },
+    {
+      "level": 3,
+      "text": "品切れ",
+      "reading": "しなぎれ",
+      "meaning": "out of stock",
+      "meaning_mm": "ပစ္စည်းပြတ်လပ်နေခြင်း"
+    },
+    {
+      "level": 3,
+      "text": "取り置き",
+      "reading": "とりおき",
+      "meaning": "holding an item for a customer",
+      "meaning_mm": "ဖောက်သည်အတွက် ပစ္စည်းသီးသန့်ထားပေးခြင်း"
+    },
+    {
+      "level": 3,
+      "text": "予約受付",
+      "reading": "よやくうけつけ",
+      "meaning": "reservation desk; accepting reservations",
+      "meaning_mm": "ကြိုတင်မှာယူမှု လက်ခံခြင်း"
+    },
+    {
+      "level": 3,
+      "text": "配達時間",
+      "reading": "はいたつじかん",
+      "meaning": "delivery time",
+      "meaning_mm": "ပို့ဆောင်ချိန်"
+    },
+    {
+      "level": 3,
+      "text": "お届け先",
+      "reading": "おとどけさき",
+      "meaning": "delivery address",
+      "meaning_mm": "ပို့ဆောင်ရမည့်လိပ်စာ"
+    },
+    {
+      "level": 3,
+      "text": "包装紙",
+      "reading": "ほうそうし",
+      "meaning": "wrapping paper",
+      "meaning_mm": "ထုပ်ပိုးစက္ကူ"
+    },
+    {
+      "level": 3,
+      "text": "返品手続き",
+      "reading": "へんぴんてつづき",
+      "meaning": "product return procedure",
+      "meaning_mm": "ပစ္စည်းပြန်အပ်သည့်လုပ်ထုံးလုပ်နည်း"
+    },
+    {
+      "level": 3,
+      "text": "並び順",
+      "reading": "ならびじゅん",
+      "meaning": "queue order",
+      "meaning_mm": "တန်းစီအစဉ်"
+    },
+    {
+      "level": 3,
+      "text": "混雑状況",
+      "reading": "こんざつじょうきょう",
+      "meaning": "crowd conditions",
+      "meaning_mm": "လူအုပ်များနေသည့်အခြေအနေ"
+    },
+    {
+      "level": 2,
+      "text": "発注数量",
+      "reading": "はっちゅうすうりょう",
+      "meaning": "order quantity",
+      "meaning_mm": "မှာယူသည့်အရေအတွက်"
+    },
+    {
+      "level": 2,
+      "text": "仕入れ先",
+      "reading": "しいれさき",
+      "meaning": "supplier",
+      "meaning_mm": "ကုန်ပစ္စည်းပေးသွင်းသူ"
+    },
+    {
+      "level": 2,
+      "text": "売上高",
+      "reading": "うりあげだか",
+      "meaning": "sales revenue",
+      "meaning_mm": "ရောင်းရငွေစုစုပေါင်း"
+    },
+    {
+      "level": 2,
+      "text": "粗利益",
+      "reading": "あらりえき",
+      "meaning": "gross profit",
+      "meaning_mm": "အကြမ်းအမြတ်"
+    },
+    {
+      "level": 2,
+      "text": "廃棄処分",
+      "reading": "はいきしょぶん",
+      "meaning": "disposal of unsellable goods",
+      "meaning_mm": "ရောင်းမရသောပစ္စည်း စွန့်ပစ်ခြင်း"
+    },
+    {
+      "level": 2,
+      "text": "需要予測",
+      "reading": "じゅようよそく",
+      "meaning": "demand forecast",
+      "meaning_mm": "ဝယ်လိုအားခန့်မှန်းချက်"
+    },
+    {
+      "level": 2,
+      "text": "納品書",
+      "reading": "のうひんしょ",
+      "meaning": "delivery note",
+      "meaning_mm": "ကုန်ပစ္စည်းပို့ဆောင်စာရင်း"
+    },
+    {
+      "level": 2,
+      "text": "欠品連絡",
+      "reading": "けっぴんれんらく",
+      "meaning": "out-of-stock notice",
+      "meaning_mm": "ပစ္စည်းပြတ်လပ်ကြောင်း အသိပေးချက်"
+    },
+    {
+      "level": 2,
+      "text": "契約条件",
+      "reading": "けいやくじょうけん",
+      "meaning": "contract terms",
+      "meaning_mm": "စာချုပ်စည်းကမ်းချက်များ"
+    },
+    {
+      "level": 2,
+      "text": "返金対応",
+      "reading": "へんきんたいおう",
+      "meaning": "handling a refund",
+      "meaning_mm": "ငွေပြန်အမ်းပေးခြင်း"
+    },
+    {
+      "level": 2,
+      "text": "代替品",
+      "reading": "だいたいひん",
+      "meaning": "replacement item",
+      "meaning_mm": "အစားထိုးပစ္စည်း"
+    },
+    {
+      "level": 2,
+      "text": "価格変更",
+      "reading": "かかくへんこう",
+      "meaning": "price change",
+      "meaning_mm": "ဈေးနှုန်းပြောင်းလဲမှု"
+    },
+    {
+      "level": 2,
+      "text": "販促活動",
+      "reading": "はんそくかつどう",
+      "meaning": "sales promotion activity",
+      "meaning_mm": "အရောင်းမြှင့်တင်ရေးလုပ်ငန်း"
+    },
+    {
+      "level": 2,
+      "text": "在庫管理",
+      "reading": "ざいこかんり",
+      "meaning": "inventory management",
+      "meaning_mm": "လက်ကျန်ပစ္စည်းစီမံခန့်ခွဲမှု"
+    },
+    {
+      "level": 2,
+      "text": "配送遅延",
+      "reading": "はいそうちえん",
+      "meaning": "delivery delay",
+      "meaning_mm": "ပို့ဆောင်မှုနောက်ကျခြင်း"
+    },
+    {
+      "level": 2,
+      "text": "個人情報",
+      "reading": "こじんじょうほう",
+      "meaning": "personal information",
+      "meaning_mm": "ကိုယ်ရေးကိုယ်တာအချက်အလက်"
+    },
+    {
+      "level": 2,
+      "text": "苦情対応",
+      "reading": "くじょうたいおう",
+      "meaning": "handling a complaint",
+      "meaning_mm": "တိုင်ကြားချက်ကို ဖြေရှင်းခြင်း"
+    },
+    {
+      "level": 2,
+      "text": "再発防止",
+      "reading": "さいはつぼうし",
+      "meaning": "preventing recurrence",
+      "meaning_mm": "ထပ်မံမဖြစ်ပွားအောင် ကာကွယ်ခြင်း"
+    },
+    {
+      "level": 2,
+      "text": "販売実績",
+      "reading": "はんばいじっせき",
+      "meaning": "sales performance",
+      "meaning_mm": "အရောင်းရလဒ်"
+    },
+    {
+      "level": 2,
+      "text": "費用負担",
+      "reading": "ひようふたん",
+      "meaning": "cost responsibility",
+      "meaning_mm": "ကုန်ကျစရိတ်တာဝန်ယူမှု"
+    },
+    {
+      "level": 1,
+      "text": "調達計画",
+      "reading": "ちょうたつけいかく",
+      "meaning": "procurement plan",
+      "meaning_mm": "ကုန်ပစ္စည်းဝယ်ယူရေးအစီအစဉ်"
+    },
+    {
+      "level": 1,
+      "text": "仕入原価",
+      "reading": "しいれげんか",
+      "meaning": "purchase cost",
+      "meaning_mm": "ဝယ်ယူကုန်ကျစရိတ်"
+    },
+    {
+      "level": 1,
+      "text": "営業利益",
+      "reading": "えいぎょうりえき",
+      "meaning": "operating profit",
+      "meaning_mm": "လုပ်ငန်းလည်ပတ်မှုအမြတ်"
+    },
+    {
+      "level": 1,
+      "text": "在庫回転率",
+      "reading": "ざいこかいてんりつ",
+      "meaning": "inventory turnover rate",
+      "meaning_mm": "လက်ကျန်ပစ္စည်းလည်ပတ်နှုန်း"
+    },
+    {
+      "level": 1,
+      "text": "廃棄率",
+      "reading": "はいきりつ",
+      "meaning": "waste rate",
+      "meaning_mm": "စွန့်ပစ်ပစ္စည်းနှုန်း"
+    },
+    {
+      "level": 1,
+      "text": "供給網",
+      "reading": "きょうきゅうもう",
+      "meaning": "supply chain",
+      "meaning_mm": "ကုန်ပစ္စည်းထောက်ပံ့ရေးကွန်ရက်"
+    },
+    {
+      "level": 1,
+      "text": "取引条件",
+      "reading": "とりひきじょうけん",
+      "meaning": "trade terms",
+      "meaning_mm": "အရောင်းအဝယ်စည်းကမ်းချက်များ"
+    },
+    {
+      "level": 1,
+      "text": "価格改定",
+      "reading": "かかくかいてい",
+      "meaning": "price revision",
+      "meaning_mm": "ဈေးနှုန်းပြင်ဆင်သတ်မှတ်မှု"
+    },
+    {
+      "level": 1,
+      "text": "遅延損害金",
+      "reading": "ちえんそんがいきん",
+      "meaning": "late-payment damages",
+      "meaning_mm": "နောက်ကျမှုအတွက် နစ်နာကြေး"
+    },
+    {
+      "level": 1,
+      "text": "返金規定",
+      "reading": "へんきんきてい",
+      "meaning": "refund policy",
+      "meaning_mm": "ငွေပြန်အမ်းရေးစည်းမျဉ်း"
+    },
+    {
+      "level": 1,
+      "text": "品質保証",
+      "reading": "ひんしつほしょう",
+      "meaning": "quality assurance",
+      "meaning_mm": "အရည်အသွေးအာမခံမှု"
+    },
+    {
+      "level": 1,
+      "text": "契約違反",
+      "reading": "けいやくいはん",
+      "meaning": "breach of contract",
+      "meaning_mm": "စာချုပ်ဖောက်ဖျက်မှု"
+    },
+    {
+      "level": 1,
+      "text": "個人情報保護",
+      "reading": "こじんじょうほうほご",
+      "meaning": "personal information protection",
+      "meaning_mm": "ကိုယ်ရေးကိုယ်တာအချက်အလက်ကာကွယ်ရေး"
+    },
+    {
+      "level": 1,
+      "text": "需要変動",
+      "reading": "じゅようへんどう",
+      "meaning": "demand fluctuation",
+      "meaning_mm": "ဝယ်လိုအားအတက်အကျ"
+    },
+    {
+      "level": 1,
+      "text": "発注最適化",
+      "reading": "はっちゅうさいてきか",
+      "meaning": "order optimization",
+      "meaning_mm": "မှာယူမှုအကောင်းဆုံးဖြစ်အောင် ပြင်ဆင်ခြင်း"
+    },
+    {
+      "level": 1,
+      "text": "収益改善",
+      "reading": "しゅうえきかいぜん",
+      "meaning": "profitability improvement",
+      "meaning_mm": "အမြတ်အစွန်းတိုးတက်အောင် ပြုပြင်ခြင်း"
+    },
+    {
+      "level": 1,
+      "text": "原価削減",
+      "reading": "げんかさくげん",
+      "meaning": "cost reduction",
+      "meaning_mm": "ကုန်ကျစရိတ်လျှော့ချခြင်း"
+    },
+    {
+      "level": 1,
+      "text": "顧客対応方針",
+      "reading": "こきゃくたいおうほうしん",
+      "meaning": "customer-service policy",
+      "meaning_mm": "ဖောက်သည်ဝန်ဆောင်မှုမူဝါဒ"
+    },
+    {
+      "level": 1,
+      "text": "法令遵守",
+      "reading": "ほうれいじゅんしゅ",
+      "meaning": "legal compliance",
+      "meaning_mm": "ဥပဒေလိုက်နာမှု"
+    },
+    {
+      "level": 1,
+      "text": "経営判断",
+      "reading": "けいえいはんだん",
+      "meaning": "management decision",
+      "meaning_mm": "စီမံခန့်ခွဲမှုဆိုင်ရာဆုံးဖြတ်ချက်"
     }
   ]
 }
-

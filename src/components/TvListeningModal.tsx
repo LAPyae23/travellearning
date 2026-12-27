@@ -2,25 +2,8 @@ import { useEffect, useState, useRef } from 'react'
 import { record, type Profile } from '../services/storageService'
 import { speak } from '../services/speechService'
 import { adaptation } from '../ml/mlEngine'
+import { entries, field } from './packFields'
 
-export function entries(value: unknown): unknown[] {
-  return Array.isArray(value)
-    ? value
-    : value && typeof value === 'object'
-      ? Object.values(value)
-      : []
-}
-export function field(value: unknown, ...keys: string[]): string {
-  if (typeof value === 'string') return value
-  const obj = value as Record<string, unknown> | undefined
-  for (const key of keys) {
-    const v = obj?.[key]
-    if (typeof v === 'string') return v
-    if (Array.isArray(v))
-      return v.map((line) => field(line, 'text', 'line', 'sentence')).join(' ')
-  }
-  return ''
-}
 type Question = {
   question?: string
   prompt?: string

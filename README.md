@@ -41,3 +41,7 @@ The app works offline out of the box. To enable cloud accounts, progress sync an
 4. Import `LAPyae23/travellearning` in Vercel as a Vite project (build `npm run build`, output `dist`) and add the same `VITE_*` variables in Project Settings → Environment Variables. Never commit real keys; `.env*` is ignored except `.env.example`.
 
 Tables created by the migration: `profiles`, `telemetry`, `learning_items`, `workplace_dialogues`, `admin_emails`. RLS restricts profiles and telemetry to their owner (admins can read all telemetry for CSV export); content tables are read-only for browsers.
+
+## Reading credits
+
+See [public/languages/NOTICE-readings.txt](public/languages/NOTICE-readings.txt) for Japanese reading sources, licenses, and adaptations.

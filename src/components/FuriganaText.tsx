@@ -7,7 +7,7 @@ import dictionary from './kanji.json'
 const cards: Record<string, string[]> = dictionary.cards
 const readings: Record<string, string> = dictionary.readings
 const tokens = new RegExp(
-  '([一-龯]+\\[[^\\]]+\\]|' +
+  '([一-龯々]+\\[[^\\]]+\\]|' +
     Object.keys(readings)
       .sort((a, b) => b.length - a.length)
       .join('|') +
@@ -57,11 +57,13 @@ export function FuriganaText({
             {char}
           </span>
         ))
-        return reading &&
-          showRuby(p, word, enabled) &&
+        // Explicit beginner readings stay visible even for mastered words.
+        const explicit = annotation && p.lang === 'ja' && p.level >= 4
+        const visible = explicit ? enabled : showRuby(p, word, enabled) &&
           (word.length === 1 ||
             p.words?.[reviewKey(p.lang, word)] != null ||
-            [...word].some((c) => showRuby(p, c))) ? (
+            [...word].some((c) => showRuby(p, c)))
+        return reading && visible ? (
           <ruby key={i}>
             {base}
             <rt>{reading}</rt>

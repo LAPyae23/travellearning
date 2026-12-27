@@ -1,0 +1,24 @@
+Reading content credits
+Tatoeba sentences: https://tatoeba.org/ - CC BY 2.0 FR https://creativecommons.org/licenses/by/2.0/fr/
+OpenJLPT (sentence selection, vocabulary, levels): https://github.com/evanclan/openjlpt - CC BY-SA 4.0
+JSQuAD / JGLUE (passages, questions): https://github.com/yahoojapan/JGLUE - CC BY-SA 4.0
+Japanese Wikipedia (passage text): https://ja.wikipedia.org/ - CC BY-SA 4.0
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Changes made: removed offensive, broken, awkward and politically skewed entries; took a subset; rearranged and replaced answer choices; added machine-generated furigana and vocabulary hints. JLPT levels are unofficial estimates.
+Wikipedia articles:
+- CODEN: https://ja.wikipedia.org/wiki/CODEN
+- ウィキデータ: https://ja.wikipedia.org/wiki/ウィキデータ
+- オランダ: https://ja.wikipedia.org/wiki/オランダ
+- グスタフ・マーラー: https://ja.wikipedia.org/wiki/グスタフ・マーラー
+- コンゴ共和国: https://ja.wikipedia.org/wiki/コンゴ共和国
+- サケ: https://ja.wikipedia.org/wiki/サケ
+- ドミニカ国: https://ja.wikipedia.org/wiki/ドミニカ国
+- ノンフィクション: https://ja.wikipedia.org/wiki/ノンフィクション
+- ポルトガル: https://ja.wikipedia.org/wiki/ポルトガル
+- ヨハネス・グーテンベルク: https://ja.wikipedia.org/wiki/ヨハネス・グーテンベルク
+- ラオス: https://ja.wikipedia.org/wiki/ラオス
+- 住居表示: https://ja.wikipedia.org/wiki/住居表示
+- 建築家: https://ja.wikipedia.org/wiki/建築家
+- 梅雨: https://ja.wikipedia.org/wiki/梅雨
+- 生命の起源: https://ja.wikipedia.org/wiki/生命の起源
+- 空港: https://ja.wikipedia.org/wiki/空港

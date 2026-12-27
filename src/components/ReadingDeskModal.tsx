@@ -20,43 +20,72 @@ export type Passage = Card & {
   answer?: string
   my?: string
   words?: Card[]
+  passageRuby?: string
+  source?: string
 }
 
-export function ReadingDeskModal({
-  p,
-  pack,
-  enabled,
-  close,
-}: {
+type DeskProps = {
   p: Profile
   pack?: DailyPack
   enabled: boolean
   close: () => void
-}) {
+}
+
+export function ReadingDeskModal(props: DeskProps) {
+  const {p, pack} = props
+  const passages = (pack?.readings ?? []).filter((c) => c.question)
+  const matches = passages.filter((c) => c.level === p.level)
+  const pool = matches.length ? matches : passages
+  const entry = pool[p.day % pool.length] ?? pack?.readings?.[0]
+  // Remount the attempt (including the timer and hints) on a passage change.
+  return <ReadingAttempt key={entry?.text} {...props} entry={entry} />
+}
+
+function ReadingAttempt({p, pack, enabled, close, entry}: DeskProps & {entry?: Passage}) {
+  const [vocabularyUsed, setVocabularyUsed] = useState(false)
   const [lab, switchTab] = useState(false),
     [step, hint] = useState(0),
     [answer, choose] = useState(''),
     [words, review] = useState<Card[]>([])
   const [start] = useState(Date.now)
   const japanese = labMode(p.lang) === 'kanji'
-  const passages = (pack?.readings ?? []).filter((c) => c.question)
-  const matches = passages.filter((c) => c.level === p.level)
-  const pool = matches.length ? matches : passages
-  const entry = pool[p.day % pool.length] ?? pack?.readings?.[0]
   function render(text: string) {
-    return japanese ? <FuriganaText {...{ text, p, enabled }} /> : text
+    return japanese ? <FuriganaText {...{ text, p }} enabled={enabled && p.level >= 4} /> : text
   }
-  function highlight(text: string) {
-    const keyword = entry?.keyword
-    if (!step || !keyword) return render(text)
-    return text.split(keyword).map((part, i) => (
-      <span key={i}>
-        {i > 0 && <mark>{render(keyword)}</mark>}
-        {render(part)}
-      </span>
-    ))
+  function passageContent(item: Passage) {
+    // Match hints against plain text, keeping each annotated word intact.
+    const text = item.text
+    const key = step >= 2 && item.keySentence
+    const startKey = key ? text.indexOf(key) : -1
+    const endKey = key ? startKey + key.length : -1
+    const keyword = step > 0 && item.keyword
+    const ranges: [number, number][] = []
+    if (keyword) {
+      for (let i = text.indexOf(keyword); i >= 0; i = text.indexOf(keyword, i + keyword.length))
+        ranges.push([i, i + keyword.length])
+    }
+    const parts = japanese && p.level >= 4 && item.passageRuby
+      ? item.passageRuby.replace(/<ruby>(.*?)<rt>(.*?)<\/rt><\/ruby>/g, '$1[$2]').split(/([一-龯々]+\[[^\]]+\])/u)
+      : [text]
+    const boundaries = [startKey, endKey, ...ranges.flat()].sort((a,b) => a-b)
+    let offset = 0
+    return parts.flatMap((part, i) => {
+      const from = offset
+      offset += i % 2 ? part.indexOf('[') : part.length
+      const cuts = i % 2 ? [] : boundaries.filter(n => n > from && n < offset)
+      let pos = from
+      return [...cuts, offset].map(end => {
+        const begin = pos
+        pos = end
+        if (begin === end) return null
+        const content = render(i % 2 ? part : part.slice(begin-from, end-from))
+        const marked = ranges.some(([a,b]) => begin < b && end > a)
+        return <span key={begin} className={startKey >= 0 && begin < endKey && end > startKey ? 'bg-teal-700' : undefined}>
+          {marked ? <mark>{content}</mark> : content}
+        </span>
+      })
+    })
   }
-  const key = entry?.keySentence
   const correct = entry?.answer ?? entry?.meaning
   return (
     <>
@@ -80,17 +109,15 @@ export function ReadingDeskModal({
         <div>
           <h2>{entry.level ? 'JLPT N' + entry.level : 'Daily word'}</h2>
           <div className="rounded-xl bg-white/10 p-4 text-xl leading-loose">
-            {step >= 2 && key
-              ? entry.text.split(key).map((part, i) => (
-                  <span key={i}>
-                    {i > 0 && (
-                      <span className="bg-teal-700">{highlight(key)}</span>
-                    )}
-                    {highlight(part)}
-                  </span>
-                ))
-              : highlight(entry.text)}
+            {passageContent(entry)}
           </div>
+          {japanese && !!entry.words?.length && (
+            <details onToggle={e => { if (e.currentTarget.open) setVocabularyUsed(true) }}>
+              <summary>Vocabulary hints</summary>
+              {entry.words.map((w) => <div key={w.text}>{w.text} · {w.meaning}</div>)}
+            </details>
+          )}
+          {entry.source && <small>Source: {entry.source} · CC BY / BY-SA</small>}
           {entry.keyword && step < 3 && (
             <button onClick={() => hint(step + 1)}>
               Hint {step + 1}/3 ·{' '}
@@ -120,7 +147,7 @@ export function ReadingDeskModal({
                           p.cards[reviewKey(p.lang, w.text)] === 'Again'),
                     ),
                   )
-                  record(p, 'Reading', c === correct, Date.now() - start, step)
+                  record(p, 'Reading', c === correct, Date.now() - start, step + Number(vocabularyUsed))
                 }}
               >
                 {c}

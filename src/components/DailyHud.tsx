@@ -1,5 +1,5 @@
 import { ReadingDeskModal, type Passage } from './ReadingDeskModal'
-import { morningReady, eveningReady } from '../game/shift'
+import { morningReady } from '../game/shift'
 import { KanjiLabTab, type Card } from './KanjiLabTab'
 import { useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
@@ -15,13 +15,12 @@ import {
   type Profile,
   type Phase,
 } from '../services/storageService'
-import { TvListeningModal, entries, field } from './TvListeningModal'
+import { entries, field } from './packFields'
 import { SleepReportModal } from './SleepReportModal'
 import { speak } from '../services/speechService'
 
 export type DailyPack = {
   apartmentVocab?: unknown
-  tvShows?: unknown
   kanjiLab?: Card[]
   readings?: Passage[]
 }
@@ -30,7 +29,7 @@ const goals = [
   'Walk to Komorebi 24',
   'Complete your rank checklist',
   'Walk home to 203',
-  'Complete desk study and TV listening',
+  'Complete desk study',
   'Review your progress',
 ]
 const panel = 'rounded-xl bg-slate-950/90 text-white shadow-xl p-4'
@@ -101,9 +100,9 @@ export function DailyHud({
   useEffect(() => {
     focus(''); open(''); warn(''); showLab(false)
   }, [p.phase])
-  const progress=p as Profile & {labDay?:number,readingDay?:number,tvDay?:number}
-  const evening=[progress.readingDay===p.day,progress.labDay===p.day,progress.tvDay===p.day]
-  const sleepReady=eveningReady(evening[0],evening[1],evening[2])
+  const progress=p as Profile & {labDay?:number,readingDay?:number}
+  const evening=[progress.readingDay===p.day,progress.labDay===p.day]
+  const sleepReady=evening.every(Boolean)
   const street = p.phase.startsWith('COMMUTE')
   const late = p.phase === 'COMMUTE_HOME' || p.phase === 'EVENING_APARTMENT'
   const modal = dailyModal(p.phase, prop==='Picture Board'?'Study Desk':prop)
@@ -170,8 +169,8 @@ export function DailyHud({
   const checked=today.map(v=>p.reviewed?.[reviewKey(p.lang,v.text)]===p.day)
   const ready=morningReady(checked.filter(Boolean).length)
   const checks=late?evening:checked
-  const step=checks.includes(false)?checks.indexOf(false):3
-  const target=late?(sleepReady?'Bed':step<2?'Study Desk':'TV'):ready?'Front Door':'Picture Board'
+  const step=checks.includes(false)?checks.indexOf(false):checks.length
+  const target=late?(sleepReady?'Bed':'Study Desk'):ready?'Front Door':'Picture Board'
   const extras = Object.entries(p.glosses ?? {})
     .filter(([id]) => id.startsWith(`${p.lang}:`))
     .map(([id, meaning]) => ({text:id.slice(p.lang.length+1), reading:"", meaning, name:'Study Desk' as const}))
@@ -201,10 +200,10 @@ export function DailyHud({
   }
   function interact(name: string) {
     warn('')
+    if(name==='TV')return
     if(!street&&p.id!=='examiner'){
-      const message=late&&name==='TV'&&step<2?'🔒 Complete Study Desk (Reading + Kanji Lab) first!':
-        name==='Front Door'&&!late&&!ready?"🔒 Finish Today's 3 Kanji review before going to work!":
-        name==='Bed'&&late&&!sleepReady?'🔒 Complete Study Desk (Reading + Kanji Lab) and TV Listening before sleeping!':''
+      const message=name==='Front Door'&&!late&&!ready?"🔒 Finish Today's 3 Kanji review before going to work!":
+        name==='Bed'&&late&&!sleepReady?'🔒 Complete Study Desk (Reading + Kanji Lab) before sleeping!':''
       if(message){warn(message);flash(performance.now()+1400);return}
     }
     before.current=new Set(p.logs)
@@ -230,7 +229,7 @@ export function DailyHud({
       const recent=p.logs.filter(log=>!before.current.has(log))
       const answered=(skill:string)=>recent.some(log=>Object.values(log).includes(skill))
       if(prop==='Study Desk'&&answered('Reading'))progress.readingDay=p.day
-      if(prop==='TV'&&answered('Listening'))progress.tvDay=p.day
+
       if(recent.length)save(p)
     }
   }
@@ -257,7 +256,7 @@ export function DailyHud({
         </Canvas>
       </div>
       <Banner p={p} jump={jump} />
-      {!modal&&<Tracker labels={street?[late?'Apartment 203':'Komorebi 24']:late?['Study Desk · Daily Reading','Study Desk · Kanji Mini-Lab','TV · Listening']:today.map(v=>'Picture Board · '+v.text)} checks={street?undefined:checks} count={street?0:step} finish={target}/>}
+      {!modal&&<Tracker labels={street?[late?'Apartment 203':'Komorebi 24']:late?['Study Desk · Daily Reading','Study Desk · Kanji Mini-Lab']:today.map(v=>'Picture Board · '+v.text)} checks={street?undefined:checks} count={street?0:step} finish={target}/>}
       {!modal && (
         <div
           className={
@@ -269,7 +268,7 @@ export function DailyHud({
             <div>Today’s 3 Kanji · {today.map((v) => v.text).join('　')}</div>
           )}
           {warning&&performance.now()<pulse+3000&&<div role="alert" className="text-amber-300">{warning}</div>}
-          {near ? (
+          {near && near !== 'TV' ? (
             <button onClick={() => interact(near)}>
               [E] {near} {p.id!=='examiner'&&((near==='Front Door'&&!late&&!ready)||(near==='Bed'&&late&&!sleepReady))?'LOCKED 🔒':''}
               {near === 'Front Door' && late ? ' · Home for the night' : ''}
@@ -294,11 +293,9 @@ export function DailyHud({
             </style>
             {modal === 'sleep' ? (
               <SleepReportModal p={p} wake={next} />
-            ) : modal === 'tv' ? (
-              <TvListeningModal p={p} shows={pack?.tvShows} close={close} />
             ) : late && prop === 'Study Desk' ? (
               lab?<><KanjiLabTab p={p} cards={pack?.kanjiLab?.length?pack.kanjiLab:today}/><button onClick={close}>Close</button></>:
-              <><button onClick={()=>showLab(true)}>Kanji Mini-Lab</button><ReadingDeskModal p={p} pack={pack} enabled={s.ruby} close={close} /></>
+              <ReadingDeskModal p={p} pack={pack} enabled={s.ruby} close={close} />
             ) : (
               <>
                 <small>{prop}</small>
@@ -328,7 +325,7 @@ export function DailyHud({
                   </>
                 ) : (
                   <p>
-                    {prop === 'TV' ? 'Tune in tonight' : 'No card available'}
+                    {'No card available'}
                   </p>
                 )}
                 <button onClick={close}>Close</button>
