@@ -247,7 +247,7 @@ export function DailyHud({
           pointerEvents: modal === 'sleep' ? 'none' : 'auto',
         }}
       >
-        <Canvas camera={{ fov: 74, near: 0.04, far: 80 }}>
+        <Canvas camera={{ position: [0, 1.62, 1.6], fov: 74, near: 0.04, far: 80 }}>
           <ApartmentScene
             {...{ s, street, late, focus }}
             {...{today,target,pulse}}

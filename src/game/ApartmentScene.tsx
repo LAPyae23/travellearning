@@ -353,6 +353,7 @@ export function ApartmentScene({
         walls={[]}
         setLocked={noop}
         route={{
+          phase: late ? "evening" : "morning",
           blocked,
           paused,
           z: street ? (late ? -12.9 : 12.9) : 1.6,

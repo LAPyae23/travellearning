@@ -5,7 +5,7 @@ import {blocked,workplaceSpawn} from './world'
 import {Avatar} from './avatar'
 import type {Shift} from './shift'
 
-type Route={z:number,yaw:number,blocked:(x:number,z:number)=>boolean,interact:()=>void,paused:boolean}
+type Route={phase:string,z:number,yaw:number,blocked:(x:number,z:number)=>boolean,interact:()=>void,paused:boolean}
 export function FirstPerson({s,walls,setLocked,route}:{route?:Route,s:Shift,walls:number[][],setLocked:(v:boolean)=>void}){
  const {camera,gl}=useThree(),canvas=gl.domElement
  const held=useRef(new Set<string>()),drag=useRef(false)
@@ -15,7 +15,7 @@ export function FirstPerson({s,walls,setLocked,route}:{route?:Route,s:Shift,wall
  const current=useRef(route)
  current.current=route
  const enabled=()=>current.current?!current.current.paused:!s.dialogue&&!s.interviewing&&!s.pc&&s.stage==='walk'
- // The canvas survives street/room transitions. Reset only when the spawn changes.
+ // The canvas survives street/room transitions. Morning and evening share coordinates but need separate resets.
  useLayoutEffect(()=>{
   const spawn=route?{x:0,y:1.62,z:route.z,yaw:route.yaw}:workplaceSpawn()
   const previous={x:s.player.x,z:s.player.z}
@@ -55,9 +55,15 @@ export function FirstPerson({s,walls,setLocked,route}:{route?:Route,s:Shift,wall
   canvas.addEventListener('pointerdown',down,opts);canvas.addEventListener('contextmenu',menu,opts)
   window.addEventListener('mousemove',move,opts);window.addEventListener('pointerup',release,opts)
   return ()=>{abort.abort();reset();if(route)Object.assign(s.player,previous);setLocked(false)}
- },[camera,canvas,s,setLocked,route?.z,route?.yaw])
+ },[camera,canvas,s,setLocked,route?.phase,route?.z,route?.yaw])
  useFrame((_,dt)=>{
   const p=s.player,b=body.current
+  // Axis collision rollback cannot recover a player already outside the room.
+  if(route&&(!Number.isFinite(p.x)||!Number.isFinite(p.z)||route.blocked(p.x,p.z))){
+   p.x=0;p.z=route.z
+   camera.position.set(0,1.62,route.z)
+   camera.rotation.set(-.12,route.yaw,0,'YXZ')
+  }
   b.visible=enabled()&&s.third&&(!!route||s.zone<0)
   if(!enabled()){p.walking=false;return}
   const has=(a:string,b:string)=>Number(held.current.has(a)||held.current.has(b))
@@ -70,8 +76,9 @@ export function FirstPerson({s,walls,setLocked,route}:{route?:Route,s:Shift,wall
   b.position.set(p.x,0,p.z);b.rotation.y=camera.rotation.y+Math.PI
   offset.set(.72,.48,1.76).applyAxisAngle(camera.up,camera.rotation.y)
   let distance=s.third?1:0
-  for(let i=.05;i<=distance;i+=.05){
-   if(route?route.blocked(p.x+i*offset.x,p.z+i*offset.z):Math.abs(p.x+i*offset.x)>5.85||Math.abs(p.z+i*offset.z)>4.84){distance=i-.05;break}
+  for(let sample=1;sample<=20&&distance>0;sample++){
+   const i=sample/20
+   if(route?route.blocked(p.x+i*offset.x,p.z+i*offset.z):Math.abs(p.x+i*offset.x)>5.85||Math.abs(p.z+i*offset.z)>4.84){distance=(sample-1)/20;break}
   }
   camera.position.set(p.x,1.62,p.z).addScaledVector(offset,distance)
   b.visible=b.visible&&distance>.38
