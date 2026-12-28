@@ -45,3 +45,9 @@ Tables created by the migration: `profiles`, `telemetry`, `learning_items`, `wor
 ## Reading credits
 
 See [public/languages/NOTICE-readings.txt](public/languages/NOTICE-readings.txt) for Japanese reading sources, licenses, and adaptations.
+
+## Demo cloud setup
+
+Enable Anonymous Sign-Ins in Supabase Auth and run the workplace dialogue seed migration. Keep authenticated owner policies in place. Each Demo level on a browser has its own persistent guest session. Leave Demo preserves it for next time. Local progress determines the Demo level and day, including after a reset. The guest UUID is used for database writes. Resetting progress does not erase previously submitted telemetry.
+
+The toolbar shows Cloud (Guest), Cloud (Account), Local or Sync Error. Local means the app is using local storage without an active cloud connection. For a profile read error, resolve the permission or connection issue and sign in again before writing cloud progress. The console reports operation names and sanitized codes only.

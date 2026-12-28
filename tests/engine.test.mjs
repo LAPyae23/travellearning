@@ -98,3 +98,23 @@ const legacyLookup={...baseline,logs:[...baseline.logs,{skill:'Kanji',hint:'peek
 assert.deepEqual(infer(legacyLookup),infer(reader))
 const withoutHintFeature={...model,scaler:{...model.scaler,features:model.scaler.features.map(f=>f==='hints'?'Kanji':f)}}
 assert.deepEqual(infer(reader,withoutHintFeature),infer(baseline,withoutHintFeature))
+
+// Sync failures are scoped to the operation, and error messages never reach logs.
+const sync = await import('../src/services/syncStatus.ts')
+const warnings = []
+const originalWarn = console.warn
+try {
+  console.warn = (...args) => warnings.push(args.join(' '))
+  sync.beginSync('cloud-guest')
+  sync.syncFailed('profile select', { code: '42501', message: 'private@example.com' })
+  sync.syncOk('learning_items select')
+  assert.equal(sync.syncStatus(), 'sync-error')
+  assert.match(warnings[0], /42501/)
+  assert(!warnings[0].includes('private@example.com'))
+  sync.syncOk('profile select')
+  assert.equal(sync.syncStatus(), 'cloud-guest')
+  sync.beginSync('cloud-account')
+  assert.equal(sync.syncStatus(), 'cloud-account')
+  sync.beginSync('local-fallback')
+  assert.equal(sync.syncStatus(), 'local-fallback')
+} finally { console.warn = originalWarn }

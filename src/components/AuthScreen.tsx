@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { authenticate, logout, type Account } from '../services/authService'
+import { authenticate, ensureAnonymousSession, logout, type Account } from '../services/authService'
 import {
   key,
   languages,
@@ -20,7 +20,17 @@ import {
 import { PlacementModal, type Pack } from './PlacementModal'
 import { speak } from '../services/speechService'
 import { loadLearningItems } from '../services/contentService'
+import { subscribeSync, syncStatus, syncFailed } from '../services/syncStatus'
 import './auth.css'
+
+function SyncBadge() {
+  const status = React.useSyncExternalStore(subscribeSync, syncStatus)
+  const labels = { 'cloud-account': 'Cloud (Account)', 'cloud-guest': 'Cloud (Guest)',
+    'local-fallback': 'Local', 'sync-error': 'Sync Error' }
+  return <span role="status" className={'inline-block rounded-full px-2 py-1 text-xs ' +
+    (status === 'sync-error' ? 'bg-red-900 text-white' : status === 'local-fallback'
+      ? 'bg-slate-700 text-white' : 'bg-emerald-800 text-white')}>{labels[status]}</span>
+}
 
 const roles = ['', '店長', '副店長', 'シフトリーダー', 'バイト', '新人バイト']
 export function AuthScreen({
@@ -45,6 +55,7 @@ export function AuthScreen({
   const [since, time] = useState(Date.now())
   const update = () => refresh((n) => n + 1)
   useEffect(() => {
+    if (!p) return
     let active = true
     load(undefined)
     const cache = 'pack:' + lang
@@ -68,7 +79,7 @@ export function AuthScreen({
     return () => {
       active = false
     }
-  }, [lang, p?.level])
+  }, [lang, p, p?.level])
   useEffect(() => {
     const request = () => {
       if (p) test(true)
@@ -104,16 +115,34 @@ export function AuthScreen({
     </select>
   )
   async function enter(a: Account) {
-    let data = restore(a.id, lang)
-    if (a.online) data = await loadCloudProfile(data)
+    const data = restore(a.demoSlot ?? a.id, lang)
+    activateProfile(data, !!a.online, a.id)
+    if (a.online) await loadCloudProfile(data)
     if (chosen) Object.assign(data, { lang })
-    activateProfile(data, !!a.online)
-    save(data)
     if (data.day) start(data)
+    else save(data)
     login(a)
     user(data)
     select(data.lang)
     warn('')
+  }
+  async function quickLogin(id: string) {
+    wait(true)
+    try {
+      let a: Account = { id }
+      if (isDemoAccount(id)) {
+        a.demoSlot = id
+        try {
+          const session = await ensureAnonymousSession(id)
+          a = { id: session.user.id, demoSlot: id, online: true }
+        } catch (error) {
+          syncFailed('guest login', error)
+        }
+      }
+      await enter(a)
+    } catch {
+      warn('Could not load local progress.')
+    } finally { wait(false) }
   }
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -174,7 +203,7 @@ export function AuthScreen({
               disabled={busy}
               className="choice"
               key={id}
-              onClick={() => void enter({ id })}
+              onClick={() => void quickLogin(id)}
             >
               {id}　
               {id === 'examiner'
@@ -213,8 +242,8 @@ export function AuthScreen({
   }
   const leave = (remove = false) =>
     logout(account, remove, () => {
-      localStorage.removeItem(key(account.id))
-      localStorage.removeItem(key(account.id) + ':shift')
+      localStorage.removeItem(key(account.demoSlot ?? account.id))
+      localStorage.removeItem(key(account.demoSlot ?? account.id) + ':shift')
     }).catch((e) => warn(e.message))
   const modal = !p.day || skip
   return (
@@ -238,6 +267,7 @@ export function AuthScreen({
           </button>
         )}
         {flags}
+        <SyncBadge />
         {!modal && p.level > 1 && (
           <button onClick={() => test(true)}>Skip ↑</button>
         )}
@@ -283,7 +313,7 @@ export function AuthScreen({
                 </div>
               )
             })}
-            <button onClick={() => leave()}>Log out</button>
+            <button onClick={() => leave()}>{account.demoSlot ? 'Leave Demo' : 'Log out'}</button>
             {isDemoAccount(p.id) && (
               <button onClick={resetDemo}>Reset Demo Progress · Day 1</button>
             )}
@@ -293,7 +323,7 @@ export function AuthScreen({
                   leave(true)
               }}
             >
-              Delete account
+              {account.demoSlot && !account.online ? 'Delete local Demo progress' : 'Delete account'}
             </button>
           </section>
         )}
@@ -310,7 +340,7 @@ export function AuthScreen({
               cancel={() => (skip ? test(false) : leave())}
             />
           ) : (
-            <button onClick={() => leave()}>Log out</button>
+            <button onClick={() => leave()}>{account.demoSlot ? 'Leave Demo' : 'Log out'}</button>
           )}
         </main>
       )}

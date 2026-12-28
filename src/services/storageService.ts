@@ -1,3 +1,4 @@
+import { beginSync, syncFailed, syncOk } from './syncStatus.ts'
 import { getSupabaseClient, isAdminAccount } from './authService.ts'
 import { adaptation, bktMastery, getTrainedModel } from '../ml/mlEngine.ts'
 
@@ -78,13 +79,20 @@ export type Profile = ReturnType<typeof profile>
 // A persisted Supabase session can coexist with a local Demo or Examiner login.
 let activeProfile: Profile | undefined
 let onlineLogin = false
-export function activateProfile(p: Profile, online: boolean) {
+let cloudId: string | undefined
+let profileReadable = false
+let client = getSupabaseClient()
+export function activateProfile(p: Profile, online: boolean, ownerId = p.id) {
   activeProfile = p
+  client = getSupabaseClient()
   onlineLogin = online
+  cloudId = online ? ownerId : undefined
+  profileReadable = false
+  beginSync(!online ? 'local-fallback' : isDemoAccount(p.id) ? 'cloud-guest' : 'cloud-account')
 }
 export function isActiveProfile(p: Profile) { return activeProfile === p }
 export async function canExportAll(p: Profile) {
-  return onlineLogin && isActiveProfile(p) && await isAdminAccount(p.id) && isActiveProfile(p)
+  return onlineLogin && !isDemoAccount(p.id) && isActiveProfile(p) && await isAdminAccount(p.id) && isActiveProfile(p)
 }
 export const key = (id: string) => 'komorebi:' + id
 export const reviewKey = (lang: Lang, word: string) => `${lang}:${word}`
@@ -124,6 +132,7 @@ export function resetDemoProgress(id: string, lang: Lang): Profile {
   }
   const fresh = profile(id, lang)
   localStorage.removeItem(key(id) + ':shift')
+  localStorage.removeItem(key(id) + ':telemetry-sync')
   save(fresh)
   return fresh
 }
@@ -225,15 +234,18 @@ export function gradeWord(
   p.glosses[id] = meaning
   save(p)
 }
-const client = getSupabaseClient()
-async function currentCloudUser() {
-  if (!client || typeof navigator === 'undefined' || !navigator.onLine) return null
-  const { data } = await client.auth.getSession()
-  return data.session?.user ?? null
+async function currentCloudUser(p: Profile) {
+  if (!isActiveProfile(p) || !onlineLogin) return null
+  if (!client || navigator.onLine === false) throw Error('Offline')
+  const { data, error } = await client.auth.getSession()
+  if (error) throw error
+  const user = data.session?.user
+  if (!user || user.id !== cloudId || !isActiveProfile(p)) throw Error('Session changed')
+  return user
 }
-function localTelemetry(p: Profile) {
+function localTelemetry(p: Profile, owner = p.id) {
   return (p.logs ?? []).filter(row => row.hint !== 'peek').map(row => ({
-    user_id: p.id, lang: row.lang, rank: row.rank ?? p.level, skill: row.skill,
+    user_id: owner, lang: row.lang, rank: row.rank ?? p.level, skill: row.skill,
     correct: row.correct, response_time_ms: row.response_time_ms, retries: row.retries,
     hmm_mastery_after: row.hmm_mastery_after ?? p.mastery[row.skill] / 100,
     mlp_yhat: row.mlp_yhat ?? null, cluster: row.cluster ?? null, timestamp: row.timestamp,
@@ -241,39 +253,50 @@ function localTelemetry(p: Profile) {
 }
 async function syncProfile(p: Profile) {
   try {
-    const user = await currentCloudUser()
-    if (!user || user.id !== p.id) return
+    if (!profileReadable) return
+    const user = await currentCloudUser(p)
+    if (!user) return
     const adapted = adaptation(p)
-    await client!.from('profiles').upsert({
-      user_id: p.id, email: user.email, lang: p.lang, rank: p.level, day: p.day,
+    const { error } = await client!.from('profiles').upsert({
+      user_id: user.id, email: user.email, lang: p.lang, rank: p.level, day: p.day,
       streak: p.streak, mastery: p.mastery, cluster: adapted.cluster,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id' })
-  } catch { /* Keep local progress available while offline. */ }
+    if (error) throw error
+    syncOk('profile upsert')
+  } catch (error) { syncFailed('profile upsert', error) }
 }
 const telemetryQueues = new Map<string, Promise<void>>()
 async function syncPendingTelemetry(p: Profile) {
   const previous = telemetryQueues.get(p.id) ?? Promise.resolve()
   const next = previous.catch(() => {}).then(async () => {
     try {
-      const user = await currentCloudUser()
-      if (!user || user.id !== p.id) return
+      if (!isActiveProfile(p) || !onlineLogin) return
+      const user = await currentCloudUser(p)
+      if (!user) return
       const marker = localStorage.getItem(key(p.id) + ':telemetry-sync') ?? ''
       const pending = p.logs.filter(row => row.hint !== 'peek' && row.timestamp > marker)
       if (!pending.length) return
-      const { error } = await client!.from('telemetry').insert(localTelemetry({ ...p, logs: pending }))
-      if (!error) localStorage.setItem(key(p.id) + ':telemetry-sync', pending.at(-1)!.timestamp)
-    } catch { /* Keep the queued rows in the local profile. */ }
+      const { error } = await client!.from('telemetry').insert(localTelemetry({ ...p, logs: pending }, user.id))
+      if (error) throw error
+      syncOk('telemetry insert')
+      localStorage.setItem(key(p.id) + ':telemetry-sync', pending.at(-1)!.timestamp)
+    } catch (error) { syncFailed('telemetry insert', error) }
   })
   telemetryQueues.set(p.id, next)
   await next
 }
 export async function loadCloudProfile(p: Profile): Promise<Profile> {
   try {
-    const user = await currentCloudUser()
-    if (!user || user.id !== p.id) return p
-    const { data, error } = await client!.from('profiles').select('lang,rank,day,streak,mastery,cluster').eq('user_id', p.id).maybeSingle()
-    if (error || !data) { await syncProfile(p); return p }
+    const user = await currentCloudUser(p)
+    if (!user) return p
+    const { data, error } = await client!.from('profiles').select('lang,rank,day,streak,mastery,cluster').eq('user_id', user.id).maybeSingle()
+    if (error) throw error
+    if (!isActiveProfile(p)) return p
+    profileReadable = true
+    syncOk('profile select')
+    // Demo slots are local-first: do not resurrect pre-reset rank or day.
+    if (!data || isDemoAccount(p.id)) return p
     p.level = Math.min(p.level, Number(data.rank) || p.level)
     p.day = Math.max(p.day, Number(data.day) || 0)
     p.streak = Math.max(p.streak, Number(data.streak) || 0)
@@ -281,9 +304,11 @@ export async function loadCloudProfile(p: Profile): Promise<Profile> {
     if (data.mastery && typeof data.mastery === 'object')
       for (const skill of skills) p.mastery[skill] = Math.max(p.mastery[skill], Number(data.mastery[skill]) || 0)
     normalizeReviews(p)
-    save(p)
-    void syncPendingTelemetry(p)
-  } catch { /* Offline login continues with its local profile. */ }
+  } catch (error) {
+    // Don't overwrite an unread profile with local defaults.
+    profileReadable = false
+    syncFailed('profile select', error)
+  } finally { void syncPendingTelemetry(p) }
   return p
 }
 export const TELEMETRY_COLUMNS = ['user_id','lang','rank','skill','correct','response_time_ms','retries','hmm_mastery_after','mlp_yhat','cluster','timestamp'] as const
@@ -296,15 +321,17 @@ export function csv(rows: Record<string, unknown>[]) {
 }
 export async function exportTelemetryCsv(p: Profile) {
   if (!isActiveProfile(p)) throw Error('Account changed. Reopen the terminal.')
-  const userId = p.id
-  let rows: Record<string, unknown>[] = localTelemetry(p) as Record<string, unknown>[]
+  const userId = cloudId ?? p.id
+  let rows: Record<string, unknown>[] = localTelemetry(p, userId) as Record<string, unknown>[]
   try {
-    const user = await currentCloudUser()
+    const user = await currentCloudUser(p)
     if (onlineLogin && user?.id === userId) {
-      const { data } = await client!.from('telemetry').select(TELEMETRY_COLUMNS.join(',')).eq('user_id', userId).order('timestamp')
+      const { data, error } = await client!.from('telemetry').select(TELEMETRY_COLUMNS.join(',')).eq('user_id', userId).order('timestamp')
+      if (error) throw error
+      syncOk('telemetry select')
       if (data) rows = [...data as unknown as Record<string, unknown>[], ...rows]
     }
-  } catch { /* Export the local copy. */ }
+  } catch (error) { syncFailed('telemetry select', error) }
   if (!isActiveProfile(p)) throw Error('Account changed. Reopen the terminal.')
   const unique = new Map(rows.map(row => [`${row.user_id}:${row.timestamp}:${row.skill}:${row.retries}`, row]))
   return csv([...unique.values()])
@@ -312,6 +339,10 @@ export async function exportTelemetryCsv(p: Profile) {
 export async function exportAllTelemetryCsv(p: Profile) {
   if (!client || !(await canExportAll(p))) throw Error('Verified online administrator required.')
   const { data, error } = await client.from('telemetry').select(TELEMETRY_COLUMNS.join(',')).order('timestamp')
-  if (error || !data || !isActiveProfile(p)) throw Error('Unable to export telemetry.')
+  if (error || !data || !isActiveProfile(p)) {
+    if (error) syncFailed('admin telemetry select', error)
+    throw Error('Unable to export telemetry.')
+  }
+  syncOk('admin telemetry select')
   return csv(data as unknown as Record<string, unknown>[])
 }

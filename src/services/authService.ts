@@ -9,7 +9,33 @@ const client =
         auth: { persistSession: true, detectSessionInUrl: false },
       })
     : null
-export function getSupabaseClient() { return client }
+// Separate persisted auth namespaces protect personal accounts and other Demo slots.
+let guest: typeof client = null
+let guestSlot = ''
+export function getSupabaseClient() { return guest ?? client }
+
+export async function ensureAnonymousSession(demoSlot?: string) {
+  if (!client || navigator.onLine === false) throw Error('Cloud unavailable')
+  if (demoSlot && demoSlot !== guestSlot) {
+    if (!/^demo_n[1-5]$/.test(demoSlot)) throw Error('Invalid Demo slot')
+    guest = createClient(url, anon, {
+      auth: { persistSession: true, detectSessionInUrl: false,
+        storageKey: `komorebi-guest-${new URL(url).host}-${demoSlot}` },
+    })
+    guestSlot = demoSlot
+  }
+  const auth = (guest ?? client).auth
+  const existing = await auth.getSession()
+  if (existing.error) throw existing.error
+  if (existing.data.session) {
+    if (demoSlot && !existing.data.session.user.is_anonymous) throw Error('Unexpected slot identity')
+    return existing.data.session
+  }
+  const { data, error } = await auth.signInAnonymously()
+  if (error) throw error
+  if (!data.session?.user.is_anonymous) throw Error('Guest session unavailable')
+  return data.session
+}
 export async function isAdminAccount(accountId: string) {
   if (!client || !navigator.onLine) return false
   try {
@@ -19,7 +45,7 @@ export async function isAdminAccount(accountId: string) {
     return !check.error && check.data === true
   } catch { return false }
 }
-export type Account = { id: string; email?: string; online?: boolean }
+export type Account = { id: string; demoSlot?: string; email?: string; online?: boolean }
 async function verifier(password: string, salt: string) {
   const enc = new TextEncoder()
   const material = await crypto.subtle.importKey(
@@ -81,6 +107,21 @@ export async function authenticate(
   return { id, email, online }
 }
 export async function logout(a: Account, remove = false, clear = () => {}) {
+  if (a.demoSlot) {
+    // Leaving a Demo keeps its guest session for the next visit.
+    if (remove) {
+      if (a.online && guest) {
+        const { data, error } = await guest.auth.getUser()
+        if (error || data.user?.id !== a.id || !data.user.is_anonymous) throw Error('Cannot verify guest')
+        const deleted = await guest.rpc('delete_own_account')
+        if (deleted.error) throw deleted.error
+        await guest.auth.signOut({ scope: 'local' })
+      }
+      clear()
+    }
+    location.reload()
+    return
+  }
   if (remove) {
     if (a.email && !a.online && !a.id.startsWith('local:'))
       throw Error('Log in online to delete this account.')

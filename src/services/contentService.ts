@@ -1,3 +1,4 @@
+import { syncFailed, syncOk, syncStatus } from './syncStatus.ts'
 import { getSupabaseClient } from './authService.ts'
 import type { Lang } from './storageService.ts'
 import { localCheckoutDialogues, type WorkplaceDialogue } from '../game/shift.ts'
@@ -42,13 +43,20 @@ function normalizeLearningItem(row: Row, level: number): LearningItem | null {
 
 async function queryRows(table: string, language: Lang, level: number): Promise<Row[]> {
   const client = getSupabaseClient()
-  if (!client || (typeof navigator !== 'undefined' && !navigator.onLine)) return []
-  for (const rank of [level, `N${level}`]) {
-    try {
-      const { data, error } = await client.from(table).select('*').eq('language', language).eq('level', rank)
-      if (!error && Array.isArray(data) && data.length) return data as Row[]
-    } catch { /* Try the local pack or next level representation. */ }
-  }
+  if (!client || syncStatus() === 'local-fallback') return []
+  const operation = table + ' select'
+  try {
+    for (const rank of [level, `N${level}`]) {
+      const query = client.from(table).select('*').eq('language', language).eq('level', rank)
+      const { data, error } = await (table === 'workplace_dialogues' ? query.order('id') : query)
+      if (error) throw error
+      if (Array.isArray(data) && data.length) {
+        syncOk(operation)
+        return data as Row[]
+      }
+    }
+    syncOk(operation)
+  } catch (error) { syncFailed(operation, error) }
   return []
 }
 
