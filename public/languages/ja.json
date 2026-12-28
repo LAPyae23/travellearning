@@ -594,7 +594,7 @@
       "words": [
         {
           "text": "時",
-          "meaning": "とき · (1) time; hour (N3)"
+          "meaning": "とき · time; moment"
         },
         {
           "text": "来",
@@ -912,12 +912,12 @@
       "meaning": "ブラザヴィル",
       "words": [
         {
-          "text": "共和",
-          "meaning": "きょうわ · republicanism; cooperation (N1)"
+          "text": "共和国",
+          "meaning": "きょうわこく · republic"
         },
         {
           "text": "民主",
-          "meaning": "みんしゅ · democratic; the head of the nation (N1)"
+          "meaning": "みんしゅ · democracy"
         }
       ],
       "source": "JSQuAD / Japanese Wikipedia: コンゴ共和国"
@@ -1055,7 +1055,7 @@
       "words": [
         {
           "text": "棟",
-          "meaning": "とう · place; section (N1)"
+          "meaning": "とう · building; block; counter for buildings"
         },
         {
           "text": "階",
@@ -1159,8 +1159,8 @@
           "meaning": "しんか · evolution; progress (N1)"
         },
         {
-          "text": "誘導",
-          "meaning": "ゆうどう · guidance; leading (N1)"
+          "text": "誘導体",
+          "meaning": "ゆうどうたい · chemical derivative"
         },
         {
           "text": "形成",

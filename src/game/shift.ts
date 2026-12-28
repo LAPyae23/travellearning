@@ -4,7 +4,7 @@ export const prices=[150,240,180,520]
 export const money=[1000,500,100,50,10,1]
 type Task={question:string,answers:string[],en?:string,my?:string}
 type Card = [string,string,string,string]
-export type WorkplaceDialogue={kind?:'checkout'|'career'|'interview'|'office';level?:number;title?:string;question:string;answer:string;distractor:string;en?:string;my?:string}
+export type WorkplaceDialogue={kind?:'checkout'|'career'|'interview'|'office';level?:number;title?:string;question:string;answer:string;distractor:string;alternatives?:string[];en?:string;my?:string}
 const burmeseHints: Record<string,string> = {
  Checkout:'အော်ဒါတင်ခြင်း', Price:'စျေးနှုန်း', Bag:'အိတ်', Count:'အရေအတွက်', Receipt:'ပြေစာ',
  Payment:'ငွေပေးချေခြင်း', Heat:'အပူပေးခြင်း', Change:'အမ်းငွေ', Points:'အမှတ်', Directions:'တည်နေရာ',
@@ -101,7 +101,7 @@ export function duty(level:number,index:number,item:string,total:number,paid:num
  const slots={item,total:String(total),paid:String(paid),change:String(paid-total),wrong:String(level===5?total+100:paid-total+100),
  reason:index<5?'包装が破れています':'中身が違います',time:index<5?'10時':'14時'}
  return {en:row?.en??title,my:row?.my??burmeseHints[title.split(' · ')[0]] ?? 'ဖောက်သည်နှင့် စကားပြောပါ',question:swap(q,slots),
- answers:[swap(a,slots),swap(b,slots),'こちらは駐車場です。']}
+ answers:row?.alternatives ? [a,...row.alternatives].map(text=>swap(text,slots)) : [swap(a,slots),swap(b,slots),'こちらは駐車場です。']}
 }
 export const shiftMinutes=(seconds:number,start=540)=>Math.min(17*60,start+seconds*480/210)
 
@@ -161,7 +161,7 @@ export type Person=ReturnType<typeof shopper>
 function daily(){return {served:0,sales:0,replies:0,right:0,approvals:0,exact:0,xp:0,coins:0}}
 export const rate=(a:number,b:number)=>b?Math.round(100*a/b)+'%':'—'
 export function morningReady(count:number){return count>=3}
-export function eveningReady(read:boolean,lab:boolean,tv:boolean){return read&&lab&&tv}
+export function eveningReady(read:boolean,lab:boolean){return read&&lab}
 
 export const stations={
  sign:['Door sign · Open store',0,2.5,-4.7],
@@ -246,7 +246,7 @@ export class Shift{
   }else if(id==='left'||id==='right'){this.complete(id);this.beep(true)}
   else if(id==='parcel'||id==='complaint'||id==='exchange'||id==='hire'){
    this.task=duty(this.level,id==='hire'?1:0,goods[3],520,1000,this.workplaceDialogues)
-   this.options=[...this.task.answers];this.correct=Math.floor(Math.random()*3)
+   this.options=[...this.task.answers];this.correct=Math.floor(Math.random()*this.task.answers.length)
    this.options.splice(this.correct,0,this.options.shift()!)
    this.dialogue=true;this.elapsed=this.tries=0;this.render();this.speak(this.question)
   }else return false
@@ -419,7 +419,7 @@ export class Shift{
   this.total=p.items.reduce((a,i)=>a+prices[i],0);this.paid=p.id%2?5000:1000
   this.drawer.length=0
   this.task=duty(this.level===2?5:this.level,this.level===4?(this.progress===2?3:1):p.card,goods[p.items[0]],this.total,this.paid,this.workplaceDialogues)
-  this.correct=Math.floor(Math.random()*3);this.options=[...this.task.answers]
+  this.correct=Math.floor(Math.random()*this.task.answers.length);this.options=[...this.task.answers]
   this.options.splice(this.correct,0,this.options.shift()!)
   this.render();this.speak(this.question)
  }

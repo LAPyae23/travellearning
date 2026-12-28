@@ -54,18 +54,15 @@ create table if not exists public.learning_items (
 );
 
 create table if not exists public.workplace_dialogues (
-  id          bigint generated always as identity primary key,
-  language    text not null check (language in ('ja', 'en', 'ko', 'zh', 'fr', 'es')),
-  level       text not null, -- accepts both '5' and 'N5'
-  kind        text not null default 'checkout'
-              check (kind in ('checkout', 'interview', 'office', 'career')),
-  title       text not null default 'Workplace Dialogue',
-  question    text not null,
-  answer      text not null,
-  distractor  text not null,
-  en          text not null default '',
-  my          text not null default '',
-  created_at  timestamptz not null default now()
+  id uuid primary key default gen_random_uuid(),
+  language text not null,
+  level text not null,
+  station text not null,
+  npc_text text not null,
+  choices jsonb not null,
+  correct_index integer not null,
+  hint_mm text not null,
+  created_at timestamptz default now()
 );
 
 -- Admin allowlist mirrored by VITE_ADMIN_EMAILS for the "Export all CSV" button.

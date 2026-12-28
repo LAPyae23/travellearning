@@ -384,7 +384,26 @@ export function build(zone=-1,stock:string[]=[],words:string[]=[],signs:Signs={}
   })
   obj.castShadow=obj.receiveShadow=!ink;group.add(obj)
  }
- return {group,walls,display,close:()=>{if(open)sign.userData.hit.use()},update:(dt:number,cash=false)=>{moving.visible=!cash;moving.position.z=T.MathUtils.damp(moving.position.z,drawer?-3.02:-2.51,12,dt)}}
+ function dispose(){
+  const geometries=new Set<T.BufferGeometry>()
+  const materials=new Set<T.Material>()
+  const maps=new Set<T.Texture>(textures.values())
+  group.traverse(obj=>{
+   if(!(obj instanceof T.Mesh || obj instanceof T.Line))return
+   if(obj instanceof T.InstancedMesh)obj.dispose()
+   if(![cube,ball,can,rice].some(shared=>shared===obj.geometry))geometries.add(obj.geometry)
+   for(const material of Array.isArray(obj.material)?obj.material:[obj.material]){
+    materials.add(material)
+    if(material.map)maps.add(material.map)
+   }
+  })
+  geometries.forEach(g=>g.dispose())
+  materials.forEach(m=>m.dispose())
+  maps.forEach(t=>t.dispose())
+  textures.clear()
+  group.clear()
+ }
+ return {dispose,group,walls,display,close:()=>{if(open)sign.userData.hit.use()},update:(dt:number,cash=false)=>{moving.visible=!cash;moving.position.z=T.MathUtils.damp(moving.position.z,drawer?-3.02:-2.51,12,dt)}}
 }
 
 export function blocked(x:number,z:number,walls:number[][]){

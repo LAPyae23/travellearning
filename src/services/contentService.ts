@@ -46,13 +46,19 @@ async function queryRows(table: string, language: Lang, level: number): Promise<
   if (!client || syncStatus() === 'local-fallback') return []
   const operation = table + ' select'
   try {
-    for (const rank of [level, `N${level}`]) {
-      const query = client.from(table).select('*').eq('language', language).eq('level', rank)
-      const { data, error } = await (table === 'workplace_dialogues' ? query.order('id') : query)
+    const select = () => client.from(table).select('*').eq('language', language)
+    if (table === 'workplace_dialogues') {
+      const { data, error } = await select().in('level', [String(level), `N${level}`]).order('id')
       if (error) throw error
-      if (Array.isArray(data) && data.length) {
+      syncOk(operation)
+      return data ?? []
+    }
+    for (const rank of [level, `N${level}`]) {
+      const { data, error } = await select().eq('level', rank)
+      if (error) throw error
+      if (data?.length) {
         syncOk(operation)
-        return data as Row[]
+        return data
       }
     }
     syncOk(operation)
@@ -76,22 +82,27 @@ export async function loadLearningItems(
   return source.map(row => normalizeLearningItem(row, level)).filter((item): item is LearningItem => !!item)
 }
 
-function normalizeDialogue(row: Row, level: number): WorkplaceDialogue | null {
-  const question = stringField(row, 'question', 'prompt')
-  const answer = stringField(row, 'answer', 'correct', 'correct_answer', 'reply')
-  const distractor = stringField(row, 'distractor', 'wrong', 'wrong_answer')
+export function normalizeDialogue(row: Row, level: number): WorkplaceDialogue | null {
+  const question = stringField(row, 'npc_text', 'question', 'prompt')
+  const choices = row.choices
+  const index = row.correct_index
+  if (choices !== undefined && (!Array.isArray(choices) || !choices.every(c => typeof c === 'string' && c.trim())
+    || typeof index !== 'number' || !Number.isInteger(index) || index < 0 || index >= choices.length)) return null
+  const answer = Array.isArray(choices) ? choices[Number(index)] : stringField(row, 'answer', 'correct', 'correct_answer', 'reply')
+  const alternatives = Array.isArray(choices) ? choices.filter(c => c !== answer) : undefined
+  const distractor = alternatives ? alternatives[0] : stringField(row, 'distractor', 'wrong', 'wrong_answer')
   if (!question || !answer || !distractor) return null
-  const tag = stringField(row, 'kind', 'type', 'category').toLowerCase()
+  const tag = stringField(row, 'station', 'kind', 'type', 'category').toLowerCase()
   const kind: WorkplaceDialogue['kind'] = tag.includes('interview') ? 'interview' : tag.includes('office') ? 'office' : tag.includes('career')||tag.includes('manager') ? 'career' : 'checkout'
   return {
-    kind,
+    kind, alternatives,
     level: rankNumber(row.level) ?? level,
     title: stringField(row, 'title', 'label') || 'Workplace Dialogue',
     question,
     answer,
     distractor,
     en: stringField(row, 'en', 'meaning_en', 'english'),
-    my: stringField(row, 'my', 'meaning_mm', 'burmese'),
+    my: stringField(row, 'hint_mm', 'my', 'meaning_mm', 'burmese'),
   }
 }
 

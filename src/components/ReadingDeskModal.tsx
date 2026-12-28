@@ -96,7 +96,7 @@ function ReadingAttempt({p, pack, enabled, close, entry}: DeskProps & {entry?: P
       </style>
       <small>STUDY DESK · DAY {p.day}</small>
       <div>
-        <button aria-pressed={!lab} onClick={() => switchTab(false)}>
+        <button autoFocus aria-pressed={!lab} onClick={() => switchTab(false)}>
           Daily reading
         </button>
         <button aria-pressed={lab} onClick={() => switchTab(true)}>
@@ -117,7 +117,9 @@ function ReadingAttempt({p, pack, enabled, close, entry}: DeskProps & {entry?: P
               {entry.words.map((w) => <div key={w.text}>{w.text} · {w.meaning}</div>)}
             </details>
           )}
-          {entry.source && <small>Source: {entry.source} · CC BY / BY-SA</small>}
+          <small>{entry.source && <>Source: {entry.source} · </>}
+            <a className="underline" href="/languages/NOTICE-readings.txt" target="_blank" rel="noopener noreferrer">Sources &amp; Licenses</a>
+          </small>
           {entry.keyword && step < 3 && (
             <button onClick={() => hint(step + 1)}>
               Hint {step + 1}/3 ·{' '}

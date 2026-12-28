@@ -1,7 +1,7 @@
-import { ReadingDeskModal, type Passage } from './ReadingDeskModal'
-import { morningReady } from '../game/shift'
-import { KanjiLabTab, type Card } from './KanjiLabTab'
-import { useEffect, useRef, useState } from 'react'
+import type { Passage } from './ReadingDeskModal'
+import { morningReady, eveningReady } from '../game/shift'
+import type { Card } from './KanjiLabTab'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { ApartmentScene, furniture } from '../game/ApartmentScene'
 import type { Shift } from '../game/shift'
@@ -18,6 +18,9 @@ import {
 import { entries, field } from './packFields'
 import { SleepReportModal } from './SleepReportModal'
 import { speak } from '../services/speechService'
+
+const ReadingDeskModal = lazy(() => import('./ReadingDeskModal').then(m => ({default:m.ReadingDeskModal})))
+const KanjiLabTab = lazy(() => import('./KanjiLabTab').then(m => ({default:m.KanjiLabTab})))
 
 export type DailyPack = {
   apartmentVocab?: unknown
@@ -102,7 +105,7 @@ export function DailyHud({
   }, [p.phase])
   const progress=p as Profile & {labDay?:number,readingDay?:number}
   const evening=[progress.readingDay===p.day,progress.labDay===p.day]
-  const sleepReady=evening.every(Boolean)
+  const sleepReady=eveningReady(evening[0],evening[1])
   const street = p.phase.startsWith('COMMUTE')
   const late = p.phase === 'COMMUTE_HOME' || p.phase === 'EVENING_APARTMENT'
   const modal = dailyModal(p.phase, prop==='Picture Board'?'Study Desk':prop)
@@ -294,8 +297,10 @@ export function DailyHud({
             {modal === 'sleep' ? (
               <SleepReportModal p={p} wake={next} />
             ) : late && prop === 'Study Desk' ? (
-              lab?<><KanjiLabTab p={p} cards={pack?.kanjiLab?.length?pack.kanjiLab:today}/><button onClick={close}>Close</button></>:
-              <ReadingDeskModal p={p} pack={pack} enabled={s.ruby} close={close} />
+              <Suspense fallback={<p role="status">Loading study desk…</p>}>
+              {lab?<><KanjiLabTab p={p} cards={pack?.kanjiLab?.length?pack.kanjiLab:today}/><button onClick={close}>Close</button></>:
+              <ReadingDeskModal p={p} pack={pack} enabled={s.ruby} close={close} />}
+              </Suspense>
             ) : (
               <>
                 <small>{prop}</small>

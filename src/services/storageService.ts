@@ -197,7 +197,7 @@ export function advanceDay(p: Profile) {
 }
 export function dailyModal(phase: Phase, prop: string) {
   if (phase === 'SLEEP_REPORT') return 'sleep'
-  if (phase === 'EVENING_APARTMENT' && prop === 'TV') return 'tv'
+  if (phase === 'EVENING_APARTMENT' && prop === 'TV') return null
   return prop ? 'review' : null
 }
 

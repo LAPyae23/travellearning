@@ -1,19 +1,7 @@
-import {useEffect,useMemo,useRef,useState} from 'react'
-import {useFrame} from '@react-three/fiber'
-import * as T from 'three'
+import {useEffect,useRef,useState} from 'react'
 import type {Shift} from './shift'
 import {interview} from './career'
-import {mastery} from '../ml/engine'
 import {Microphone} from '../components/Microphone'
-
-export function Rain(){
- const ref=useRef<T.Points>(null!)
- const positions=useMemo(()=>Float32Array.from({length:540},(_,i)=>i%3===0?Math.random()*18-9:i%3===1?Math.random()*6:-5.4-Math.random()*4),[])
- useFrame((_,dt)=>{for(let i=1;i<positions.length;i+=3)positions[i]=(positions[i]+6-Math.min(dt,.2)*4)%6;ref.current.geometry.attributes.position.needsUpdate=true})
- return <points ref={ref}><bufferGeometry><bufferAttribute attach="attributes-position" args={[positions,3]}/></bufferGeometry><pointsMaterial color="#c7e8ff" size={.025}/></points>
-}
-
-export const eligible=(s:Shift)=>mastery(s.logs.filter(l=>l.level===s.level))>=.8
 
 export function Interview({s}:{s:Shift}){
  const level=s.level
@@ -56,9 +44,10 @@ export function Interview({s}:{s:Shift}){
  <small>面接　{round+1}/{prompts.length}</small>
  <progress aria-label="Patience" value={remaining} max={25}/>
  <p>{question}</p>
+ {s.hints===2&&remoteInterview[round]?.my&&<p>{remoteInterview[round].my}</p>}
  <button onClick={()=>s.speak(question)}>▶ Replay</button>
  <Microphone key={round} target={correct} result={(accuracy,confidence)=>{s.speechResult={accuracy,confidence};answer(accuracy>=.72)}}/>
- {(round%2?[wrong,correct]:[correct,wrong]).map(o=><button key={o} onClick={()=>answer(o===correct)}>{o}</button>)}
+ {(round%2?[...(remoteInterview[round]?.alternatives??[wrong]),correct]:[correct,...(remoteInterview[round]?.alternatives??[wrong])]).map(o=><button key={o} onClick={()=>answer(o===correct)}>{o}</button>)}
  </>}
  </section>
 }
@@ -74,8 +63,8 @@ export function OfficeDuty({s}:{s:Shift}){
  const [reverse]=useState(()=>Math.random()<.5)
  return <section className="career-panel z-40">
  <b>{title}</b><p>{prompt}</p>
- {hint&&<p>もう少しです。{s.level===2?'在庫を引いてみましょう。':'双方の条件を考えましょう。'}</p>}
- {(reverse?[wrong,correct]:[correct,wrong]).map(a=><button key={a} onClick={()=>{
+ {(hint||s.hints===2)&&remote?.my?<p>{remote.my}</p>:hint&&<p>もう少しです。{s.level===2?'在庫を引いてみましょう。':'双方の条件を考えましょう。'}</p>}
+ {(reverse?[...(remote?.alternatives??[wrong]),correct]:[correct,...(remote?.alternatives??[wrong])]).map(a=><button key={a} onClick={()=>{
   s.record(3,a===correct)
   if(a!==correct){setHint(true);return}
   s.officeDone=true;s.pc=false;s.complete(s.level===1?'hq':'order');s.save();s.render()

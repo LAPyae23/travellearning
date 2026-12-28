@@ -2,6 +2,24 @@ import {build} from '../src/game/world.ts'
 import {Raycaster,Vector3} from 'three'
 import assert from 'node:assert/strict'
 global.document={createElement:()=>({getContext:()=>({fillRect(){},fillText(){}})})}
+// Per-world resources are released once, while shared shapes survive teardown.
+const first=build(), second=build()
+const otherGeometries=new Set(), shared=new Set()
+second.group.traverse(o=>{if(o.geometry)otherGeometries.add(o.geometry)})
+const owned=new Set()
+first.group.traverse(o=>{
+ if(o.isInstancedMesh)owned.add(o)
+ if(o.geometry)(otherGeometries.has(o.geometry)?shared:owned).add(o.geometry)
+ if(o.material)owned.add(o.material)
+ if(o.material?.map)owned.add(o.material.map)
+})
+let released=0
+for(const asset of shared)asset.addEventListener('dispose',()=>assert.fail('shared geometry disposed'))
+for(const asset of owned)asset.addEventListener('dispose',()=>released++)
+first.dispose()
+assert(owned.size>0&&shared.size>0)
+assert.equal(released,owned.size)
+second.dispose()
 const {group,walls,display}=build()
 group.updateMatrixWorld()
 function test(from,to,expected){
@@ -143,7 +161,7 @@ for(const phase of ['COMMUTE_TO_WORK','KONBINI_SHIFT','COMMUTE_HOME','EVENING_AP
  study.advanceDay(daily)
  assert.equal(daily.phase,phase)
 }
-assert.equal(study.dailyModal(daily.phase,'TV'),'tv')
+assert.equal(study.dailyModal(daily.phase,'TV'),null)
 assert.equal(study.dailyModal(daily.phase,''),null)
 study.advanceDay(daily)
 const slept=study.restore(daily.id,'ja')
@@ -225,8 +243,8 @@ for (const lang of Object.keys(study.languages))
 import {morningReady,eveningReady,stations,shopper} from '../src/game/shift.ts'
 import {readFileSync} from 'node:fs'
 assert.deepEqual([0,1,2,3,4].map(morningReady),[false,false,false,true,true])
-for(let bits=0;bits<8;bits++)
- assert.equal(eveningReady(!!(bits&1),!!(bits&2),!!(bits&4)),bits===7)
+for(let bits=0;bits<4;bits++)
+ assert.equal(eveningReady(!!(bits&1),!!(bits&2)),bits===3)
 
 function locked(s){
  s.end()

@@ -11,8 +11,19 @@ const {forecast}=await import('../src/ml/forecast.ts')
 const localValues=new Map()
 globalThis.localStorage={getItem:key=>localValues.get(key)??null,setItem:(key,value)=>localValues.set(key,String(value)),removeItem:key=>localValues.delete(key)}
 const {profile,restore,record,recordPeek,resetDemoProgress,key}=await import('../src/services/storageService.ts')
-const {loadLearningItems,loadWorkplaceDialogues}=await import('../src/services/contentService.ts')
+const {loadLearningItems,loadWorkplaceDialogues,normalizeDialogue}=await import('../src/services/contentService.ts')
 await loadTrainedModel()
+
+const liveRow={level:'N4',station:'checkout',npc_text:'袋は？',choices:['いいえ','はい','後で'],correct_index:1,hint_mm:'အိတ်'}
+const live=normalizeDialogue(liveRow,5)
+assert.equal(live.level,4)
+assert.equal(live.kind,'checkout')
+assert.equal(live.question,liveRow.npc_text)
+assert.equal(live.my,liveRow.hint_mm)
+assert.equal(normalizeDialogue({...liveRow,station:'office'},5).kind,'office')
+assert.equal(normalizeDialogue({...liveRow,correct_index:3},5),null)
+const {duty}=await import('../src/game/shift.ts')
+assert.deepEqual(duty(4,0,'',0,0,[live]).answers,['はい','いいえ','後で'])
 
 const jaPack=JSON.parse(readFileSync(new URL('../public/languages/ja.json',import.meta.url),'utf8'))
 assert.equal(jaPack.kanjiLab.length,100)
