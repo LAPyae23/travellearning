@@ -12,6 +12,7 @@ import {
   record,
   skills,
   isDemoAccount,
+  activateProfile,
   resetDemoProgress,
   type Lang,
   type Profile,
@@ -106,6 +107,7 @@ export function AuthScreen({
     let data = restore(a.id, lang)
     if (a.online) data = await loadCloudProfile(data)
     if (chosen) Object.assign(data, { lang })
+    activateProfile(data, !!a.online)
     save(data)
     if (data.day) start(data)
     login(a)
@@ -195,16 +197,16 @@ export function AuthScreen({
         </details>
       </main>
     )
-  function jump(n: number) {
-    if (!p) return
-    p.level = n
+  function applyApprovedLevel(n: number) {
+    if (!p || !ranks.includes(n)) return
     p.interview = false
     if (!p.day) {
+      p.level = n
       p.day = 1
       start(p)
+    } else {
+      rank(n)
     }
-    rank(n)
-    save(p)
     test(false)
     open(false)
     update()
@@ -221,7 +223,7 @@ export function AuthScreen({
       <nav className="study toolbar" onKeyDown={(e) => e.stopPropagation()}>
         {account.id === 'examiner' &&
           ranks.map((n) => (
-            <button key={n} onClick={() => jump(n)}>
+            <button key={n} onClick={() => { if (account.id === 'examiner') applyApprovedLevel(n) }}>
               N{n}
             </button>
           ))}
@@ -304,7 +306,7 @@ export function AuthScreen({
               key={lang}
               p={p}
               pack={pack}
-              finish={jump}
+              onPass={applyApprovedLevel}
               cancel={() => (skip ? test(false) : leave())}
             />
           ) : (

@@ -86,7 +86,7 @@ export function getTrainedModel() { return active }
 export function modelMetrics() { return active.meta.metrics }
 export function bktMastery(profile: Profile, skill: Skill, model = active): number {
   const i = MODEL_SKILLS.indexOf(skill)
-  const logs = (profile.logs ?? []).filter(r => r.skill === skill && !r.retries)
+  const logs = (profile.logs ?? []).filter(r => r.hint !== 'peek' && r.skill === skill && !r.retries)
   const stored = Number(profile.mastery?.[skill] ?? 0)
   let p = logs.length ? model.hmm_bkt.p_init[i]
     : stored > 0 ? Math.max(0.001, Math.min(0.999, stored / 100)) : model.hmm_bkt.p_init[i]
@@ -99,16 +99,20 @@ export function bktMastery(profile: Profile, skill: Skill, model = active): numb
   }
   return Math.max(0, Math.min(1, p))
 }
-function features(p: Profile, model: TrainedModel) {
-  const mastery = MODEL_SKILLS.map(skill => bktMastery(p, skill, model))
+function features(p: Profile, model: TrainedModel, mastery: number[]) {
   const accuracy = MODEL_SKILLS.map(skill => {
-    const rows = (p.logs ?? []).filter(r => r.skill === skill && !r.retries).slice(-20)
+    const rows = (p.logs ?? []).filter(r => r.hint !== 'peek' && r.skill === skill && !r.retries).slice(-20)
     return rows.length ? rows.filter(r => r.correct).length / rows.length : mastery[MODEL_SKILLS.indexOf(skill)]
   })
-  const logs = p.logs ?? []
+  const history = p.logs ?? []
+  const logs = history.filter(row => row.hint !== 'peek')
   const meanRt = logs.length ? logs.reduce((sum, row) => sum + row.response_time_ms, 0) / logs.length : 1000
   const meanRetries = logs.length ? logs.reduce((sum, row) => sum + row.retries, 0) / logs.length : 0
-  const hintRate = logs.length ? logs.filter(row => row.hint === 'peek').length / logs.length : 0
+  // Legacy peek events contribute only to the hint feature.
+  const since = history.length >= 1000 ? Date.parse(history[0].timestamp) : 0
+  const peeks = (p.peekTimes ?? []).filter(time => time >= since).length
+  const hints = history.reduce((n, row) => n + (row.hint === 'peek' ? 1 : row.hint_count ?? 0), peeks)
+  const hintRate = hints / Math.max(1, logs.length)
   const named: Record<string, number> = {
     prior_acc: accuracy.reduce((sum, value) => sum + value, 0) / accuracy.length,
     log_rt: Math.log(Math.max(0.1, meanRt / 1000)), retries: meanRetries,
@@ -134,7 +138,8 @@ function mlpForward(input: number[], model: TrainedModel) {
   return Math.max(0, Math.min(1, outputs[0] ?? 0.5))
 }
 export function infer(profile: Profile, model = active) {
-  const input = features(profile, model)
+  const mastery = MODEL_SKILLS.map(skill => bktMastery(profile, skill, model))
+  const input = features(profile, model, mastery)
   const scaled = normalizeFeatures(input, model)
   const centers = model.kmeans.centers
   const nearest = centers.map((c, i) => ({ i, d: distance(scaled.slice(0, c.length), c) })).sort((a, b) => a.d - b.d)[0]?.i ?? 0
@@ -143,7 +148,7 @@ export function infer(profile: Profile, model = active) {
   const label = model.kmeans.labels[nearest]
   const cluster: Cluster = label === 'Struggling' || label === 'Fast-Track' || label === 'Steady'
     ? label : tier === 0 ? 'Struggling' : tier === ordered.length - 1 ? 'Fast-Track' : 'Steady'
-  return { cluster, y_hat: mlpForward(scaled, model), mastery: Object.fromEntries(MODEL_SKILLS.map((skill, i) => [skill, input[i]])) as Record<Skill, number> }
+  return { cluster, y_hat: mlpForward(scaled, model), mastery: Object.fromEntries(MODEL_SKILLS.map((skill, i) => [skill, mastery[i]])) as Record<Skill, number> }
 }
 export function adaptation(profile: Profile) {
   const result = infer(profile)

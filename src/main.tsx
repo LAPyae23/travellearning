@@ -1,6 +1,6 @@
 import {AuthScreen} from './components/AuthScreen'
 import {DailyHud,Tracker,Banner,type DailyPack} from './components/DailyHud'
-import {key,record,save,advanceDay,type Phase,type Profile} from './services/storageService'
+import {isActiveProfile,key,record,save,advanceDay,type Phase,type Profile} from './services/storageService'
 import {jobs} from './game/career'
 import {Interview,OfficeDuty,Rain,eligible} from './game/Workplace'
 
@@ -25,37 +25,49 @@ import {loadLearningItems,loadWorkplaceDialogues} from './services/contentServic
 
 const s=new Shift(),stack=s.drawer
 let student:Profile|undefined
+function refreshDialogues(p:Profile){
+ const {lang,level}=p
+ void s.reloadDialogues(()=>loadWorkplaceDialogues(lang,level))
+}
+window.addEventListener('pagehide',()=>{
+ if(student && isActiveProfile(student) && localStorage.getItem(key(student.id)))s.save()
+})
 function start(p:Profile){
  student=p
  p.phase??="MORNING_APARTMENT"
  s.storageKey=key(p.id)+':shift'
  s.day=p.day
  s.level=s.workplace=p.level
- s.ruby=p.level!==1
+ s.ruby=p.level>=4
  s.load()
  s.examiner=p.id==='examiner'
- if(s.level!==p.level){s.level=s.workplace=p.level;s.resetQuest()}
+ if(s.level!==p.level)s.applyLevel(p.level)
+ s.day=p.day
  if(!s.progress&&s.level<=3&&s.stage==='walk')s.open=true
  s.onRecord=(skill,ok,seconds,retries,spoken)=>{
   record(p,spoken?'Speaking':skill===2?'Listening':skill===1?'Vocab':'Reading',ok,seconds*1000,retries,p.lang)
   s.shoplifterBoost=adaptation(p).shoplifterBoost
  }
  s.onSave=()=>{
- const changed=p.level!==s.level
- p.day=s.day;p.level=s.level;save(p)
- if(changed){
-  window.dispatchEvent(new Event('rank-change'))
-  void loadWorkplaceDialogues(p.lang,p.level).then(rows=>{if(student===p&&s.level===p.level){s.workplaceDialogues=rows;s.render()}})
+  const changed=p.level!==s.level
+  p.day=s.day
+  p.level=s.level
+  save(p)
+  if(changed){
+   refreshDialogues(p)
+   window.dispatchEvent(new Event('rank-change'))
+  }
  }
- }
- void loadWorkplaceDialogues(p.lang,p.level).then(rows=>{if(student===p&&s.level===p.level){s.workplaceDialogues=rows;s.render()}})
- window.addEventListener('pagehide',()=>{if(localStorage.getItem(key(p.id)))s.save()})
+ refreshDialogues(p)
  s.save()
 }
 function rank(n:number){
- if(!s.examiner)return
- s.workplace=s.level=n;s.resetQuest()
- s.interviewing=false;s.ruby=n!==1;s.hints=1;s.lastSpeech='';s.save();s.render()
+ if(!student)return
+ const same=student.level===n
+ s.applyLevel(n)
+ if(same)refreshDialogues(student)
+ s.save()
+ s.render()
 }
 const ray=new T.Raycaster(),center=new T.Vector2()
 ray.far=2.65

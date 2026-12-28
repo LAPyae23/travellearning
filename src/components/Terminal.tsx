@@ -3,8 +3,7 @@ import { Shift } from '../game/shift'
 import { coin, cost, drills, packs } from '../ml/engine'
 import { adaptation, getTrainedModel, modelMetrics } from '../ml/mlEngine'
 import { forecast } from '../ml/forecast'
-import { exportAllTelemetryCsv, exportTelemetryCsv, type Profile } from '../services/storageService'
-import { isAdminAccount } from '../services/authService'
+import { canExportAll, exportAllTelemetryCsv, exportTelemetryCsv, type Profile } from '../services/storageService'
 
 const pct = (value: number) => Math.round(value * 100) + '%'
 function downloadCsv(filename: string, contents: string) {
@@ -35,13 +34,25 @@ function Trajectory({ p }: { p: Profile }) {
 }
 function Lab({ s, p }: { s: Shift; p: Profile }) {
   const [admin, setAdmin] = useState(false)
-  useEffect(() => { void isAdminAccount().then(setAdmin) }, [])
+  const [exportError, setExportError] = useState('')
+  useEffect(() => {
+    let current = true
+    setAdmin(false)
+    void canExportAll(p).then(ok => { if (current) setAdmin(ok) })
+    return () => { current = false }
+  }, [p])
   const learned = adaptation(p), model = getTrainedModel()
   const metrics = modelMetrics()
   const metricText = Object.entries(metrics).map(([key, value]) => `${key}: ${value}`).join(' · ')
-  const userId = p.id
-  async function exportMine() { downloadCsv('thesis-telemetry.csv', await exportTelemetryCsv(userId)) }
-  async function exportAll() { downloadCsv('thesis-pilot-students.csv', await exportAllTelemetryCsv()) }
+  async function exportCsv(all: boolean) {
+    setExportError('')
+    try {
+      const contents = await (all ? exportAllTelemetryCsv(p) : exportTelemetryCsv(p))
+      downloadCsv(all ? 'thesis-pilot-students.csv' : 'thesis-telemetry.csv', contents)
+    } catch {
+      setExportError('Export unavailable. Check your connection and account permissions.')
+    }
+  }
   return <><h2>AI Learning Lab · {s.logs.length} checkout attempts</h2>
     <p>Offline trained-model inference · {model.meta.metrics.source ?? 'trained model'}</p>
     <div className="tiles">
@@ -52,8 +63,9 @@ function Lab({ s, p }: { s: Shift; p: Profile }) {
       <article><Trajectory p={p}/></article>
     </div>
     <div className="mt-3 flex flex-wrap gap-2">
-      <button onClick={() => void exportMine()}>Export My Thesis CSV</button>
-      {(s.examiner || admin) && <button onClick={() => void exportAll()}>Export All Pilot Students CSV</button>}
+      <button onClick={() => void exportCsv(false)}>Export My Thesis CSV</button>
+      {exportError && <p role="alert">{exportError}</p>}
+      {admin && <button onClick={() => void exportCsv(true)}>Export All Pilot Students CSV</button>}
       <button onClick={() => { s.audioOnly = !s.audioOnly; s.render() }}>Audio-only checkout · {s.audioOnly ? 'On' : 'Off'}</button>
     </div>
   </>

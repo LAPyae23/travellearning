@@ -161,9 +161,37 @@ learner.words.明 = .70
 assert(!study.showRuby(learner,'明'))
 study.gradeWord(learner,'明','bright','peek')
 const peeked = study.restore(learner.id,'ja')
-assert.equal(peeked.logs.at(-1).hint,'peek')
-assert.equal(peeked.cards[study.reviewKey('ja','明')],'Again')
-assert(peeked.words[study.reviewKey('ja','明')] < .70)
+assert.equal(peeked.peekTimes.length,1)
+assert.equal(peeked.logs.length,0)
+assert.equal(peeked.cards[study.reviewKey('ja','明')],undefined)
+assert.equal(peeked.words[study.reviewKey('ja','明')],.70)
+for (const n of [1,2,3,4,5]) {
+ const player = study.profile('examiner','ja')
+ player.level=n
+ player.mastery.Kanji=0
+ assert.equal(study.showRuby(player,'月'), n>=4)
+}
+study.activateProfile(other,false)
+assert.equal(await study.canExportAll(other),false)
+assert.match(await study.exportTelemetryCsv(other),/demo_n2/)
+await assert.rejects(study.exportTelemetryCsv(a))
+await assert.rejects(study.exportAllTelemetryCsv(other))
+study.resetDemoProgress(other.id,other.lang)
+assert(!study.isActiveProfile(other))
+await assert.rejects(study.exportTelemetryCsv(other))
+const switching = new Shift()
+switching.applyLevel(3)
+assert.deepEqual([switching.level,switching.workplace,switching.ruby],[3,3,false])
+switching.workplaceDialogues=[{level:5}]
+let resolveOld
+const oldRequest=switching.reloadDialogues(()=>new Promise(resolve=>{resolveOld=resolve}))
+assert.deepEqual(switching.workplaceDialogues,[])
+switching.applyLevel(4)
+assert(switching.ruby)
+await switching.reloadDialogues(async()=>[{level:4}])
+resolveOld([{level:3}])
+await oldRequest
+assert.deepEqual(switching.workplaceDialogues,[{level:4}])
 const legacy=study.profile('legacy-review','ja')
 legacy.words={明:.4};legacy.cards={明:'Again'};legacy.glosses={明:'bright'};legacy.reviewed={明:1}
 memory.set(study.key(legacy.id),JSON.stringify(legacy))

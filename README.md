@@ -37,7 +37,7 @@ The app works offline out of the box. To enable cloud accounts, progress sync an
 
 1. Run `supabase/migrations/*.sql` in your Supabase project (in order), or `supabase db push`.
 2. Copy `.env.example` to `.env.local` and fill `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-3. Optionally set `VITE_ADMIN_EMAILS` (comma-separated) and insert the same emails into `public.admin_emails` to allow "Export all CSV".
+3. For cross-user CSV export, assign the admin role in trusted app metadata or add the confirmed account email to the protected `public.admin_emails` table. Apply the secure admin migration before enabling exports.
 4. Import `LAPyae23/travellearning` in Vercel as a Vite project (build `npm run build`, output `dist`) and add the same `VITE_*` variables in Project Settings → Environment Variables. Never commit real keys; `.env*` is ignored except `.env.example`.
 
 Tables created by the migration: `profiles`, `telemetry`, `learning_items`, `workplace_dialogues`, `admin_emails`. RLS restricts profiles and telemetry to their owner (admins can read all telemetry for CSV export); content tables are read-only for browsers.

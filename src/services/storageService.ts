@@ -1,4 +1,4 @@
-import { getSupabaseClient } from './authService.ts'
+import { getSupabaseClient, isAdminAccount } from './authService.ts'
 import { adaptation, bktMastery, getTrainedModel } from '../ml/mlEngine.ts'
 
 export const languages = {
@@ -54,8 +54,10 @@ export function profile(id: string, lang: Lang) {
     words: {} as Record<string, number>,
     glosses: {} as Record<string, string>,
     cards: {} as Record<string, 'Again' | 'I know it'>,
+    peekTimes: [] as number[],
     logs: [] as {
-      hint?: 'peek'
+      hint?: 'peek' // legacy lookup events
+      hint_count?: number
       user_id: string
       lang: Lang
       skill: Skill
@@ -73,6 +75,17 @@ export function profile(id: string, lang: Lang) {
   return result
 }
 export type Profile = ReturnType<typeof profile>
+// A persisted Supabase session can coexist with a local Demo or Examiner login.
+let activeProfile: Profile | undefined
+let onlineLogin = false
+export function activateProfile(p: Profile, online: boolean) {
+  activeProfile = p
+  onlineLogin = online
+}
+export function isActiveProfile(p: Profile) { return activeProfile === p }
+export async function canExportAll(p: Profile) {
+  return onlineLogin && isActiveProfile(p) && await isAdminAccount(p.id) && isActiveProfile(p)
+}
 export const key = (id: string) => 'komorebi:' + id
 export const reviewKey = (lang: Lang, word: string) => `${lang}:${word}`
 function migrateReviewMap<T>(source: Record<string, T> | undefined, lang: Lang) {
@@ -105,6 +118,10 @@ export function restore(id: string, lang: Lang): Profile {
 }
 export function resetDemoProgress(id: string, lang: Lang): Profile {
   if (!isDemoAccount(id)) throw new Error('Only demo accounts can be reset here')
+  if (activeProfile?.id === id) {
+    activeProfile = undefined
+    onlineLogin = false
+  }
   const fresh = profile(id, lang)
   localStorage.removeItem(key(id) + ':shift')
   save(fresh)
@@ -117,6 +134,7 @@ export function record(
   ms: number,
   retries = 0,
   lang = p.lang,
+  hintCount = 0,
 ) {
   const model = getTrainedModel()
   const skillIndex = skills.indexOf(skill)
@@ -140,6 +158,7 @@ export function record(
     correct,
     response_time_ms: Math.round(ms),
     retries,
+    hint_count: hintCount,
     hmm_mastery_after: p.mastery[skill] / 100,
     mlp_yhat: adapted.y_hat,
     cluster: adapted.cluster,
@@ -178,7 +197,14 @@ export function masteryOf(p: Profile, word: string): number {
   return p.words?.[reviewKey(p.lang, word)] ?? p.words?.[word] ?? p.mastery.Kanji / 100
 }
 export function showRuby(p: Profile, word: string, enabled = true) {
-  return enabled && p.id !== 'demo_n1' && masteryOf(p, word) < 0.7
+  return enabled && p.level >= 4 && masteryOf(p, word) < 0.7
+}
+// Keep lookups separate from graded answers, including when there is no next answer.
+export function recordPeek(p: Profile) {
+  p.peekTimes ??= []
+  p.peekTimes.push(Date.now())
+  if (p.peekTimes.length > 1000) p.peekTimes.shift()
+  save(p)
 }
 export function gradeWord(
   p: Profile,
@@ -186,6 +212,7 @@ export function gradeWord(
   meaning: string,
   grade: 'Again' | 'I know it' | 'peek',
 ) {
+  if (grade === 'peek') return recordPeek(p)
   const prior = masteryOf(p, word)
   const known = grade === 'I know it'
   p.words ??= {}
@@ -196,21 +223,7 @@ export function gradeWord(
     : Math.max(0, prior - 0.05)
   p.cards[id] = known ? grade : 'Again'
   p.glosses[id] = meaning
-  if (grade === 'peek') {
-    p.logs.push({
-      user_id: p.id,
-      lang: p.lang,
-      skill: 'Kanji',
-      hint: 'peek',
-      correct: false,
-      retries: 0,
-      response_time_ms: 0,
-      timestamp: new Date().toISOString(),
-    })
-    if (p.logs.length > 1000) p.logs.shift()
-  }
   save(p)
-  if (grade === 'peek') void syncPendingTelemetry(p)
 }
 const client = getSupabaseClient()
 async function currentCloudUser() {
@@ -219,7 +232,7 @@ async function currentCloudUser() {
   return data.session?.user ?? null
 }
 function localTelemetry(p: Profile) {
-  return (p.logs ?? []).map(row => ({
+  return (p.logs ?? []).filter(row => row.hint !== 'peek').map(row => ({
     user_id: p.id, lang: row.lang, rank: row.rank ?? p.level, skill: row.skill,
     correct: row.correct, response_time_ms: row.response_time_ms, retries: row.retries,
     hmm_mastery_after: row.hmm_mastery_after ?? p.mastery[row.skill] / 100,
@@ -246,7 +259,7 @@ async function syncPendingTelemetry(p: Profile) {
       const user = await currentCloudUser()
       if (!user || user.id !== p.id) return
       const marker = localStorage.getItem(key(p.id) + ':telemetry-sync') ?? ''
-      const pending = p.logs.filter(row => row.timestamp > marker)
+      const pending = p.logs.filter(row => row.hint !== 'peek' && row.timestamp > marker)
       if (!pending.length) return
       const { error } = await client!.from('telemetry').insert(localTelemetry({ ...p, logs: pending }))
       if (!error) localStorage.setItem(key(p.id) + ':telemetry-sync', pending.at(-1)!.timestamp)
@@ -281,37 +294,24 @@ export function csv(rows: Record<string, unknown>[]) {
   }
   return [TELEMETRY_COLUMNS.join(','), ...rows.map(row => TELEMETRY_COLUMNS.map(col => quote(row[col])).join(','))].join('\r\n')
 }
-export async function exportTelemetryCsv(userId: string) {
-  let rows: Record<string, unknown>[] = localTelemetry(restore(userId, 'ja')) as Record<string, unknown>[]
+export async function exportTelemetryCsv(p: Profile) {
+  if (!isActiveProfile(p)) throw Error('Account changed. Reopen the terminal.')
+  const userId = p.id
+  let rows: Record<string, unknown>[] = localTelemetry(p) as Record<string, unknown>[]
   try {
     const user = await currentCloudUser()
-    if (user?.id === userId) {
+    if (onlineLogin && user?.id === userId) {
       const { data } = await client!.from('telemetry').select(TELEMETRY_COLUMNS.join(',')).eq('user_id', userId).order('timestamp')
       if (data) rows = [...data as unknown as Record<string, unknown>[], ...rows]
     }
   } catch { /* Export the local copy. */ }
+  if (!isActiveProfile(p)) throw Error('Account changed. Reopen the terminal.')
   const unique = new Map(rows.map(row => [`${row.user_id}:${row.timestamp}:${row.skill}:${row.retries}`, row]))
   return csv([...unique.values()])
 }
-export async function exportAllTelemetryCsv() {
-  let rows: Record<string, unknown>[] = []
-  try {
-    const user = await currentCloudUser()
-    if (user) {
-      const { data } = await client!.from('telemetry').select(TELEMETRY_COLUMNS.join(',')).order('timestamp')
-      if (data) rows = data as unknown as Record<string, unknown>[]
-    }
-  } catch { /* Merge the offline profiles below. */ }
-  if (!rows.length) {
-    for (let i = 0; i < localStorage.length; i++) {
-      const storageKey = localStorage.key(i)
-      if (!storageKey?.startsWith('komorebi:') || storageKey.endsWith(':shift')) continue
-      try {
-        const p = JSON.parse(localStorage.getItem(storageKey) || 'null') as Profile | null
-        if (p?.id && Array.isArray(p.logs)) rows.push(...localTelemetry(p))
-      } catch { /* Skip malformed local profiles. */ }
-    }
-  }
-  return csv(rows)
+export async function exportAllTelemetryCsv(p: Profile) {
+  if (!client || !(await canExportAll(p))) throw Error('Verified online administrator required.')
+  const { data, error } = await client.from('telemetry').select(TELEMETRY_COLUMNS.join(',')).order('timestamp')
+  if (error || !data || !isActiveProfile(p)) throw Error('Unable to export telemetry.')
+  return csv(data as unknown as Record<string, unknown>[])
 }
-

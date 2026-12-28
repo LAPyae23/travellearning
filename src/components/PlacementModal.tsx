@@ -19,12 +19,12 @@ export type Pack = {
 export function PlacementModal({
   p,
   pack,
-  finish,
+  onPass,
   cancel,
 }: {
   p: Profile
   pack: Pack
-  finish: (n: number) => void
+  onPass: (n: number) => void
   cancel: () => void
 }) {
   const skip = p.day > 0
@@ -76,7 +76,7 @@ export function PlacementModal({
           <h2>
             {score}/{total} · {pass ? 'N' + level : 'Keep practising'}
           </h2>
-          {pass && <button onClick={() => finish(level)}>Continue →</button>}
+          {pass && <button onClick={() => onPass(level)}>Continue →</button>}
           {!skip && (
             <button onClick={() => show(true)}>Try another level</button>
           )}

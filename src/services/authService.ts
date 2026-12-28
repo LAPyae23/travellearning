@@ -10,13 +10,13 @@ const client =
       })
     : null
 export function getSupabaseClient() { return client }
-export async function isAdminAccount() {
-  if (!client) return false
+export async function isAdminAccount(accountId: string) {
+  if (!client || !navigator.onLine) return false
   try {
-    const { data } = await client.auth.getUser()
-    const user = data.user
-    const allow = (env.VITE_ADMIN_EMAILS ?? '').split(',').map(value => value.trim().toLowerCase()).filter(Boolean)
-    return !!user && (user.app_metadata?.role === 'admin' || user.user_metadata?.role === 'admin' || allow.includes((user.email ?? '').toLowerCase()))
+    const { data, error } = await client.auth.getUser()
+    if (error || data.user?.id !== accountId) return false
+    const check = await client.rpc('can_export_telemetry', { account_id: accountId })
+    return !check.error && check.data === true
   } catch { return false }
 }
 export type Account = { id: string; email?: string; online?: boolean }

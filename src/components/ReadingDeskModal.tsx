@@ -147,7 +147,7 @@ function ReadingAttempt({p, pack, enabled, close, entry}: DeskProps & {entry?: P
                           p.cards[reviewKey(p.lang, w.text)] === 'Again'),
                     ),
                   )
-                  record(p, 'Reading', c === correct, Date.now() - start, step + Number(vocabularyUsed))
+                  record(p, 'Reading', c === correct, Date.now() - start, 0, p.lang, step + Number(vocabularyUsed))
                 }}
               >
                 {c}

@@ -47,7 +47,7 @@ export function Interview({s}:{s:Shift}){
  function finish(){
   if(wins>=required){
    if(!s.promotions.includes(level))s.promotions.push(level)
-   s.level=s.workplace=Math.max(1,level-1);s.resetQuest()
+   s.applyLevel(Math.max(1,level-1))
   }
   s.interviewing=false;s.save();s.render()
  }

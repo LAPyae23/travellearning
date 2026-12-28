@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { gradeWord, reviewKey, showRuby, type Profile } from '../services/storageService'
+import { recordPeek, reviewKey, showRuby, type Profile } from '../services/storageService'
 import { speak } from '../services/speechService'
 import dictionary from './kanji.json'
 
@@ -26,8 +26,8 @@ export function FuriganaText({
 }) {
   const [selected, select] = useState('')
   const [on, kun, meaning, mnemonic, examples] = cards[selected] ?? []
-  function inspect(char: string, word: string) {
-    gradeWord(p, char, cards[char]?.[2] || readings[word] || word, 'peek')
+  function inspect(char: string) {
+    recordPeek(p)
     select(char)
   }
   return (
@@ -46,12 +46,12 @@ export function FuriganaText({
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()
                 e.stopPropagation()
-                inspect(char, word)
+                inspect(char)
               }
             }}
             onClick={(e) => {
               e.stopPropagation()
-              inspect(char, word)
+              inspect(char)
             }}
           >
             {char}

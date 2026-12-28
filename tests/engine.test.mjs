@@ -6,11 +6,11 @@ globalThis.fetch=async path=>{
  assert.equal(String(path),'/data/trained_models.json')
  return {ok:true,json:async()=>trainedData}
 }
-const {adaptation,infer,getTrainedModel,loadTrainedModel,MODEL_SKILLS}=await import('../src/ml/mlEngine.ts')
+const {adaptation,infer,bktMastery,getTrainedModel,loadTrainedModel,MODEL_SKILLS}=await import('../src/ml/mlEngine.ts')
 const {forecast}=await import('../src/ml/forecast.ts')
 const localValues=new Map()
 globalThis.localStorage={getItem:key=>localValues.get(key)??null,setItem:(key,value)=>localValues.set(key,String(value)),removeItem:key=>localValues.delete(key)}
-const {profile,restore,resetDemoProgress,key}=await import('../src/services/storageService.ts')
+const {profile,restore,record,recordPeek,resetDemoProgress,key}=await import('../src/services/storageService.ts')
 const {loadLearningItems,loadWorkplaceDialogues}=await import('../src/services/contentService.ts')
 await loadTrainedModel()
 
@@ -83,3 +83,18 @@ assert(outlook.whatIfDaily.at(-1).daily>=outlook.whatIfDaily[0].daily)
 assert(outlook.whatIfAlternateDays.at(-1).alternateDays>=outlook.whatIfAlternateDays[0].alternateDays)
 console.log('Offline trained inference and mastery forecast passed')
 
+
+// Exercise the actual five-feature model rather than only the fallback scaler.
+const reader=profile('reader','ja')
+record(reader,'Reading',true,700,0,'ja',3)
+assert.equal(reader.logs[0].hint_count,3)
+assert.equal(reader.logs[0].retries,0)
+for(const skill of MODEL_SKILLS)
+ assert.equal(infer(reader).mastery[skill],bktMastery(reader,skill))
+const baseline=structuredClone(reader)
+recordPeek(reader)
+assert.deepEqual(infer(reader).mastery,infer(baseline).mastery)
+const legacyLookup={...baseline,logs:[...baseline.logs,{skill:'Kanji',hint:'peek',correct:false,retries:0,response_time_ms:0}]}
+assert.deepEqual(infer(legacyLookup),infer(reader))
+const withoutHintFeature={...model,scaler:{...model.scaler,features:model.scaler.features.map(f=>f==='hints'?'Kanji':f)}}
+assert.deepEqual(infer(reader,withoutHintFeature),infer(baseline,withoutHintFeature))

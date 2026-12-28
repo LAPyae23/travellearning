@@ -187,6 +187,23 @@ const duties:Record<number,Station[]>={
 }
 export class Shift{
  workplaceDialogues:WorkplaceDialogue[]=[]
+ private dialogueRequest=0
+ async reloadDialogues(load:()=>Promise<WorkplaceDialogue[]>){
+  const request=++this.dialogueRequest
+  this.workplaceDialogues=[]
+  const rows=await load()
+  if(request!==this.dialogueRequest)return
+  this.workplaceDialogues=rows
+  this.render()
+ }
+ applyLevel(n:number){
+  this.level=this.workplace=n
+  this.ruby=n>=4
+  this.interviewing=false
+  this.hints=1
+  this.lastSpeech=''
+  this.resetQuest()
+ }
  examiner=false
  progress=0
  heating=0
@@ -288,6 +305,7 @@ export class Shift{
     if(!data.shiftVersion||data.shiftVersion<2)this.resetQuest()
     if(this.nextDuty==='catch')this.theft=new Theft()}
   }catch{this.storageError=true}
+  this.ruby=this.level>=4 && this.ruby
  }
  record(skill:number,ok:boolean){
   const speech=this.speechResult
